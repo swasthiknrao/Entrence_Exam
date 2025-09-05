@@ -1,13 +1,18 @@
 from flask import Flask, render_template, jsonify, session, redirect, url_for, send_from_directory, request
 import pandas as pd
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 import firebase_admin
 from firebase_admin import credentials, firestore
 import json
 
 app = Flask(__name__)
-app.secret_key = 'your-secret-key-here'  # Required for session
+# Set a strong secret key for session security
+
+# Configure session to be more secure and persistent
+app.config['SESSION_TYPE'] = 'filesystem'
+app.config['SESSION_PERMANENT'] = True
+app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=5)  # Exam session lifetime
 
 # Initialize Firebase
 cred = credentials.Certificate('serviceAccountKey.json')
@@ -162,6 +167,8 @@ def login():
 @app.route('/submit-login', methods=['POST'])
 def submit_login():
     try:
+        print("\n=== Starting submit-login route ===")
+        
         # Get sections from Excel
         excel_data = read_excel_data()
         sections = excel_data['sections']
@@ -178,30 +185,59 @@ def submit_login():
                 'marks': 0
             }
 
+        # Get student data from form
+        name = request.form.get('name')
+        dob = request.form.get('dob')
+        puCollege = request.form.get('puCollege')
+        stream = request.form.get('stream')
+        mobile = request.form.get('mobile')
+        address = request.form.get('address')
+        
+        print(f"Student info: {name}, {puCollege}, {stream}")
+
         student_data = {
-            'name': request.form.get('name'),
-            'dob': request.form.get('dob'),
-            'puCollege': request.form.get('puCollege'),
-            'stream': request.form.get('stream'),
-            'mobile': request.form.get('mobile'),
-            'address': request.form.get('address'),
+            'name': name,
+            'dob': dob,
+            'puCollege': puCollege,
+            'stream': stream,
+            'mobile': mobile,
+            'address': address,
             'exam_date': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             'scores': initial_scores,  # Initialize with correct totals from Excel
             'total_questions': total_sum  # Add total sum of all questions
         }
         
         # Store in Firebase
-        student_ref = db.collection('students').document()
-        student_id = student_ref.id
-        student_ref.set(student_data)
-        
-        # Store student_id in session
-        session['student_id'] = student_id
-        
-        # Redirect to exam page
-        return redirect(url_for('exam'))
+        try:
+            student_ref = db.collection('students').document()
+            student_id = student_ref.id
+            print(f"Generated student ID: {student_id}")
+            
+            student_ref.set(student_data)
+            print(f"Student data stored in Firebase")
+            
+            # Verify the document was created
+            student_doc = student_ref.get()
+            if student_doc.exists:
+                print(f"Verification: Student document exists in Firebase")
+            else:
+                print(f"ERROR: Student document was not created in Firebase")
+            
+            # Store student_id in session
+            session['student_id'] = student_id
+            print(f"Student ID stored in session: {session.get('student_id')}")
+            
+            # Redirect to exam page
+            return redirect(url_for('exam'))
+        except Exception as firebase_error:
+            print(f"Firebase error in submit_login: {str(firebase_error)}")
+            print(f"Error type: {type(firebase_error).__name__}")
+            # If there's an error, still redirect to exam
+            # The client-side has already saved data in sessionStorage
+            return redirect(url_for('exam'))
     except Exception as e:
         print(f"Error in submit_login: {str(e)}")
+        print(f"Error type: {type(e).__name__}")
         # If there's an error, still redirect to exam
         # The client-side has already saved data in sessionStorage
         return redirect(url_for('exam'))
@@ -345,12 +381,20 @@ def submit_exam():
         data = request.json
         student_id = session.get('student_id')
         
+        print(f"\n=== Starting submit-exam route ===")
+        print(f"Student ID from session: {student_id}")
+        
         if not student_id:
+            print("ERROR: No student ID found in session")
             return jsonify({'error': 'No student session found'}), 400
 
         # Get student answers and completion time
         answers = data.get('answers', {})
         completion_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        
+        print(f"Answers received: {len(answers)} sections")
+        for section, section_answers in answers.items():
+            print(f"Section {section}: {len(section_answers)} answers")
 
         # Get the questions for scoring and section counts from Excel
         questions = load_questions()
@@ -359,6 +403,7 @@ def submit_exam():
         
         # Calculate total sum of all questions
         total_sum = sum(section_counts.values())
+        print(f"Total questions from Excel: {total_sum}")
         
         # Initialize scores structure
         scores = {}
@@ -370,6 +415,7 @@ def submit_exam():
             
             # Get total questions from Excel data
             total_questions = section_counts.get(section_name, 0)
+            print(f"Processing section {section_name}: {len(section_questions)} questions, {total_questions} from Excel")
             
             # Initialize section scores with correct total from Excel
             scores[section_name] = {
@@ -401,19 +447,117 @@ def submit_exam():
                     debug_entry['match'] = True
 
                 scores[section_name]['debug'].append(debug_entry)
+        
+        print(f"Scores calculated: {scores}")
+        print(f"Attempting to update student document in Firebase...")
 
-        # Update student document in Firebase
-        student_ref = db.collection('students').document(student_id)
-        student_ref.update({
-            'completion_time': completion_time,
-            'scores': scores,
-            'question_details': question_details,
-            'total_questions': total_sum  # Add total sum of all questions
-        })
+        try:
+            # Update student document in Firebase
+            student_ref = db.collection('students').document(student_id)
+            
+            # Check if student document exists
+            student_doc = student_ref.get()
+            if not student_doc.exists:
+                print(f"ERROR: Student document with ID {student_id} does not exist in Firebase")
+                return jsonify({'error': 'Student record not found'}), 404
+                
+            # Update the document
+            update_data = {
+                'completion_time': completion_time,
+                'scores': scores,
+                'question_details': question_details,
+                'total_questions': total_sum
+            }
+            
+            student_ref.update(update_data)
+            print(f"Firebase update successful")
+            
+            # Verify the update
+            updated_doc = student_ref.get()
+            updated_data = updated_doc.to_dict()
+            if 'scores' in updated_data:
+                print(f"Verification: Scores are present in the updated document")
+            else:
+                print(f"ERROR: Scores not found in the updated document")
+                
+        except Exception as firebase_error:
+            print(f"Firebase update error: {str(firebase_error)}")
+            print(f"Error type: {type(firebase_error).__name__}")
+            return jsonify({'error': f'Firebase update failed: {str(firebase_error)}'}), 500
 
-        return jsonify({'success': True})
+        # Check if results should be shown to students
+        try:
+            # Get the config document from Firebase
+            config_ref = db.collection('config').document('exam_settings')
+            config = config_ref.get()
+            show_results = False
+            
+            if config.exists:
+                config_data = config.to_dict()
+                show_results = config_data.get('show_results', False)
+            
+            # If results should be shown, prepare result data
+            if show_results:
+                # Process scores for display
+                section_scores = {}
+                total_score = 0
+                total_questions = 0
+                
+                # Sort sections alphabetically for consistent display
+                sorted_sections = sorted(scores.keys())
+                
+                for section in sorted_sections:
+                    section_data = scores.get(section, {})
+                    section_total = section_data.get('total_questions', 0)
+                    section_score = section_data.get('marks', 0)
+                    
+                    if isinstance(section_score, (int, float)) and section_total > 0:
+                        normalized_section_score = round((section_score / section_total * 100) if section_total > 0 else 0)
+                        section_scores[section] = {
+                            'raw_score': section_score,
+                            'total': section_total,
+                            'normalized_score': normalized_section_score
+                        }
+                        total_score += section_score
+                        total_questions += section_total
+                
+                # Get student data
+                student_data = student_ref.get().to_dict()
+                
+                # Format student results
+                results = {
+                    'name': student_data.get('name', 'Unknown'),
+                    'exam_date': student_data.get('exam_date', ''),
+                    'completion_time': completion_time,
+                    'raw_score': total_score,
+                    'total_questions': total_questions,
+                    'percentage': round((total_score / total_questions * 100) if total_questions > 0 else 0),
+                    'section_scores': section_scores
+                }
+                
+                print(f"Results prepared for display, redirecting to thank-you page")
+                # Redirect to thank you page with results
+                return jsonify({
+                    'success': True,
+                    'show_results': True,
+                    'redirect': '/thank-you'
+                })
+            
+            print(f"Results display disabled, redirecting to thank-you page")
+            # If results should not be shown, just redirect to thank you page
+            return jsonify({
+                'success': True,
+                'show_results': False,
+                'redirect': '/thank-you'
+            })
+        except Exception as e:
+            print(f"Error checking config: {str(e)}")
+            # If there's an error checking config, default to not showing results
+            return jsonify({'success': True, 'show_results': False, 'redirect': '/thank-you'})
+            
     except Exception as e:
         print(f"Error submitting exam: {str(e)}")
+        print(f"Error type: {type(e).__name__}")
         return jsonify({'error': 'Failed to submit exam'}), 500
 
 @app.route('/admin/results')
@@ -495,5 +639,88 @@ def debug_test_scoring():
     
     return jsonify(debug_info)
 
+@app.route('/thank-you')
+def thank_you():
+    student_id = session.get('student_id')
+    
+    if not student_id:
+        return redirect(url_for('login'))
+    
+    try:
+        # Check if results should be shown to students
+        config_ref = db.collection('config').document('exam_settings')
+        config = config_ref.get()
+        show_results = False
+        
+        if config.exists:
+            config_data = config.to_dict()
+            show_results = config_data.get('show_results', False)
+        
+        # Get student data
+        student_ref = db.collection('students').document(student_id)
+        student = student_ref.get()
+        
+        if not student.exists:
+            return render_template('thank_you.html', show_results=False)
+        
+        student_data = student.to_dict()
+        
+        # If results should be shown, prepare result data
+        if show_results:
+            scores = student_data.get('scores', {})
+            
+            # Process scores for display
+            section_scores = {}
+            total_score = 0
+            total_questions = 0
+            
+            # Sort sections alphabetically for consistent display
+            sorted_sections = sorted(scores.keys())
+            
+            for section in sorted_sections:
+                section_data = scores.get(section, {})
+                if isinstance(section_data, dict):
+                    section_total = section_data.get('total_questions', 0)
+                    section_score = section_data.get('marks', 0)
+                    
+                    if isinstance(section_score, (int, float)) and section_total > 0:
+                        normalized_section_score = round((section_score / section_total * 100) if section_total > 0 else 0)
+                        section_scores[section] = {
+                            'raw_score': section_score,
+                            'total': section_total,
+                            'normalized_score': normalized_section_score
+                        }
+                        total_score += section_score
+                        total_questions += section_total
+            
+            # Format student results
+            results = {
+                'name': student_data.get('name', 'Unknown'),
+                'exam_date': student_data.get('exam_date', ''),
+                'completion_time': student_data.get('completion_time', ''),
+                'raw_score': total_score,
+                'total_questions': total_questions,
+                'percentage': round((total_score / total_questions * 100) if total_questions > 0 else 0),
+                'section_scores': section_scores
+            }
+            
+            return render_template('thank_you.html', 
+                                  show_results=True,
+                                  results=results)
+        
+        return render_template('thank_you.html', show_results=False)
+    except Exception as e:
+        print(f"Error in thank_you route: {str(e)}")
+        return render_template('thank_you.html', show_results=False)
+
+# Add route to check session status
+@app.route('/check-session')
+def check_session():
+    student_id = session.get('student_id')
+    return jsonify({
+        'has_session': student_id is not None,
+        'student_id': student_id
+    })
+
 if __name__ == '__main__':
-    app.run(port=5000) 
+    app.run(host='0.0.0.0', port=5000)

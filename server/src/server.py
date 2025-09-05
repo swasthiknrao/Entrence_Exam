@@ -1,4 +1,4 @@
-from flask import Flask, render_template, jsonify, session, redirect, url_for, send_from_directory, request
+from flask import Flask, render_template, jsonify, session, redirect, url_for, send_from_directory
 import firebase_admin
 from firebase_admin import credentials, firestore
 import os
@@ -172,5 +172,6 @@ def admin_dashboard():
         print(f"Full error details: {e}")
         return render_template('index.html', data={'students': [], 'stats': {'total_students': 0, 'highest_score': 0, 'average_score': 0}})
 
+
 if __name__ == '__main__':
-    app.run(debug=True) 
+    app.run(host='0.0.0.0', port=3000)
