@@ -10,7 +10,7 @@ class MainWindow(QMainWindow):
     def setup_ui(self):
         """Setup the main window UI."""
         # Set window properties
-        self.setWindowTitle("Dr.B.B. Hegde College Examination System")
+        self.setWindowTitle("Freshers Day IT Quiz")
         self.setMinimumSize(1200, 800)
         
         # Create stacked widget for views

@@ -3,9 +3,9 @@ from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
                              QScrollArea, QMessageBox)
 from PyQt6.QtCore import Qt, QTimer, QEvent
 from PyQt6.QtGui import QFont
-import firebase_admin
 from firebase_admin import firestore
 import json
+from firebase_config import get_firestore_client
 
 class ExamView(QWidget):
     def __init__(self, parent=None):
@@ -14,7 +14,7 @@ class ExamView(QWidget):
         
         # Initialize Firebase
         try:
-            self.db = firestore.client()
+            self.db = get_firestore_client()
         except Exception as e:
             print(f"Firebase initialization error: {str(e)}")
             self.db = None

@@ -8,22 +8,23 @@
         console[key] = () => {};
     });
 
-    // Detect DevTools opening through console
-    const devtools = {
-        isOpen: false,
-        orientation: undefined
-    };
+    const isMobileOrTouch = (
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+    );
 
-    // Detect through console.log timing
-    setInterval(() => {
-        const widthThreshold = window.outerWidth - window.innerWidth > 160;
-        const heightThreshold = window.outerHeight - window.innerHeight > 160;
-        
-        if (widthThreshold || heightThreshold) {
-            document.body.innerHTML = '<h1 style="text-align:center;margin-top:40px;">Developer Tools are not allowed!</h1>';
-            document.body.style.background = '#fff';
-        }
-    }, 1000);
+    // Detect DevTools opening through window dimension diff (desktop only — soft keyboards shrink innerHeight on mobile)
+    if (!isMobileOrTouch) {
+        setInterval(() => {
+            const widthThreshold = window.outerWidth - window.innerWidth > 160;
+            const heightThreshold = window.outerHeight - window.innerHeight > 160;
+
+            if (widthThreshold || heightThreshold) {
+                document.body.innerHTML = '<h1 style="text-align:center;margin-top:40px;color:#f4f4f5;font-family:sans-serif;">Developer Tools are not allowed!</h1>';
+                document.body.style.background = '#0a0a0c';
+            }
+        }, 1000);
+    }
 
     // Detect F12 and common dev tool shortcuts
     document.addEventListener('keydown', function(event) {
@@ -93,8 +94,10 @@
         return false;
     }
 
-    // Run detection periodically
-    setInterval(detectDevTools, 1000);
+    // Run detection periodically on desktop
+    if (!isMobileOrTouch) {
+        setInterval(detectDevTools, 1000);
+    }
 
     // Additional protection against view source
     document.onkeypress = function(event) {

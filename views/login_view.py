@@ -1,11 +1,9 @@
 from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, 
-                             QPushButton, QFrame, QLineEdit, QDateEdit, 
-                             QTextEdit, QGridLayout, QMessageBox)
+                             QPushButton, QFrame, QLineEdit, QMessageBox)
 from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QFont, QIcon
+from PyQt6.QtGui import QFont
 from datetime import datetime
-import firebase_admin
-from firebase_admin import credentials, firestore
+from firebase_config import get_firestore_client
 
 class LoginView(QWidget):
     def __init__(self, parent=None):
@@ -14,9 +12,7 @@ class LoginView(QWidget):
         
         # Initialize Firebase
         try:
-            cred = credentials.Certificate('serviceAccountKey.json')
-            firebase_admin.initialize_app(cred)
-            self.db = firestore.client()
+            self.db = get_firestore_client()
         except Exception as e:
             print(f"Firebase initialization error: {str(e)}")
             self.db = None
@@ -36,19 +32,15 @@ class LoginView(QWidget):
         banner_side.setObjectName("bannerSide")
         banner_layout = QVBoxLayout(banner_side)
         
-        # Add college logo and info
+        # Add quiz header and info
         college_header = QFrame()
         college_header.setObjectName("collegeHeader")
         header_layout = QHBoxLayout(college_header)
         
-        logo_label = QLabel()
-        logo_label.setPixmap(QIcon("static/clglogo.png").pixmap(100, 100))
-        header_layout.addWidget(logo_label)
-        
         college_info = QVBoxLayout()
-        college_name = QLabel("Dr.B.B. Hegde College")
+        college_name = QLabel("Freshers Day IT Quiz")
         college_name.setObjectName("collegeName")
-        society_name = QLabel("Society Name")
+        society_name = QLabel("Participant Registration & Quiz Portal")
         society_name.setObjectName("societyName")
         college_info.addWidget(college_name)
         college_info.addWidget(society_name)
@@ -93,27 +85,21 @@ class LoginView(QWidget):
         
         # Add form fields
         self.name_input = QLineEdit()
-        self.name_input.setPlaceholderText("Full Name")
-        self.dob_input = QDateEdit()
-        self.dob_input.setCalendarPopup(True)
-        self.pu_college_input = QLineEdit()
-        self.pu_college_input.setPlaceholderText("PU College Name")
-        self.stream_input = QLineEdit()
-        self.stream_input.setPlaceholderText("Stream")
-        self.mobile_input = QLineEdit()
-        self.mobile_input.setPlaceholderText("Mobile Number")
-        self.address_input = QTextEdit()
-        self.address_input.setPlaceholderText("Home Address")
+        self.name_input.setPlaceholderText("Name")
+        self.class_input = QLineEdit()
+        self.class_input.setPlaceholderText("Class")
+        self.augs_id_input = QLineEdit()
+        self.augs_id_input.setPlaceholderText("AUGS ID")
+        self.section_input = QLineEdit()
+        self.section_input.setPlaceholderText("Section")
         
         form_layout.addWidget(self.name_input)
-        form_layout.addWidget(self.dob_input)
-        form_layout.addWidget(self.pu_college_input)
-        form_layout.addWidget(self.stream_input)
-        form_layout.addWidget(self.mobile_input)
-        form_layout.addWidget(self.address_input)
+        form_layout.addWidget(self.class_input)
+        form_layout.addWidget(self.augs_id_input)
+        form_layout.addWidget(self.section_input)
         
         # Add submit button
-        submit_btn = QPushButton("Begin Examination")
+        submit_btn = QPushButton("Start IT Quiz")
         submit_btn.setObjectName("submitBtn")
         submit_btn.clicked.connect(self.handle_submit)
         form_layout.addWidget(submit_btn)
@@ -144,30 +130,21 @@ class LoginView(QWidget):
         try:
             # Get form data
             name = self.name_input.text().strip()
-            dob = self.dob_input.date().toString("yyyy-MM-dd")
-            pu_college = self.pu_college_input.text().strip()
-            stream = self.stream_input.text().strip()
-            mobile = self.mobile_input.text().strip()
-            address = self.address_input.toPlainText().strip()
+            student_class = self.class_input.text().strip()
+            augs_id = self.augs_id_input.text().strip()
+            section = self.section_input.text().strip()
             
             # Validate required fields
-            if not all([name, dob, pu_college, stream, mobile, address]):
+            if not all([name, student_class, augs_id, section]):
                 QMessageBox.warning(self, "Validation Error", "Please fill in all fields")
-                return
-                
-            # Validate mobile number
-            if not mobile.isdigit() or len(mobile) != 10:
-                QMessageBox.warning(self, "Validation Error", "Please enter a valid 10-digit mobile number")
                 return
             
             # Create student data
             student_data = {
                 'name': name,
-                'dob': dob,
-                'puCollege': pu_college,
-                'stream': stream,
-                'mobile': mobile,
-                'address': address,
+                'studentClass': student_class,
+                'augsId': augs_id,
+                'section': section,
                 'exam_date': datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             }
             
@@ -211,8 +188,6 @@ class LoginView(QWidget):
                 # Adjust form field sizes
                 for widget in self.findChildren(QLineEdit):
                     widget.setFixedWidth(int(width * 0.8))
-                for widget in self.findChildren(QTextEdit):
-                    widget.setFixedWidth(int(width * 0.8))
                     
                 # Adjust font sizes
                 self.adjust_fonts()
@@ -238,7 +213,7 @@ class LoginView(QWidget):
                 label.setFont(font)
                 
             # Adjust input fields
-            for input_field in self.findChildren((QLineEdit, QTextEdit)):
+            for input_field in self.findChildren(QLineEdit):
                 font = input_field.font()
                 font.setPointSize(base_size)
                 input_field.setFont(font)

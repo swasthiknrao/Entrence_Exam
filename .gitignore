@@ -1,0 +1,7 @@
+serviceAccountKey.json
+__pycache__/
+*.pyc
+.env
+~$*
+5C130100
+

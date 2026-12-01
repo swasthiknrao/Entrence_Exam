@@ -2,195 +2,507 @@ class ExamSecurity {
     constructor() {
         this.warningCount = 0;
         this.maxWarnings = 3;
+        this.awayLimitMs = 5000;
         this.isExamActive = false;
+        this.lastViolationAt = 0;
+        this.violationCooldownMs = 800;
+        this.hiddenAt = null;
+        this.awayTimer = null;
+        this.heartbeatTimer = null;
+        this.lastTickAt = Date.now();
+        this.wakeLock = null;
+        this.overlayEl = null;
+        this.isMobileTouch = (
+            (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+            /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+        );
         this.setupEventListeners();
     }
 
     setupEventListeners() {
-        // Fullscreen change detection
         document.addEventListener('fullscreenchange', () => this.handleFullscreenChange());
         document.addEventListener('webkitfullscreenchange', () => this.handleFullscreenChange());
         document.addEventListener('mozfullscreenchange', () => this.handleFullscreenChange());
         document.addEventListener('MSFullscreenChange', () => this.handleFullscreenChange());
 
-        // Tab visibility detection
         document.addEventListener('visibilitychange', () => this.handleVisibilityChange());
-
-        // Window focus detection
+        document.addEventListener('freeze', () => this.handleAppBackgrounded('App suspended or switched'));
         window.addEventListener('blur', () => this.handleWindowBlur());
-        window.addEventListener('focus', () => this.handleWindowFocus());
+        window.addEventListener('focus', () => this.handleReturnToQuiz());
+        window.addEventListener('pagehide', () => this.handleAppBackgrounded('Switched away from quiz app'));
+        window.addEventListener('resize', () => this.handleMobileSplitScreen());
 
-        // Prevent keyboard shortcuts
-        document.addEventListener('keydown', (e) => this.handleKeydown(e));
+        window.addEventListener('popstate', () => {
+            if (this.isExamActive) {
+                history.pushState({ quizLocked: true }, '', window.location.href);
+                this.handleSecurityViolation('Back navigation is locked until submission');
+            }
+        });
 
-        // Prevent right-click context menu
+        document.addEventListener('keydown', (e) => this.handleKeydown(e), true);
+        document.addEventListener('keypress', (e) => this.blockAnyKey(e), true);
+        document.addEventListener('keyup', (e) => this.handleSystemKeyUp(e), true);
+
         document.addEventListener('contextmenu', (e) => {
             e.preventDefault();
             return false;
         });
 
-        // Prevent copy/paste
-        document.addEventListener('copy', (e) => e.preventDefault());
-        document.addEventListener('paste', (e) => e.preventDefault());
-        document.addEventListener('cut', (e) => e.preventDefault());
-
-        // Prevent drag and drop
-        document.addEventListener('dragstart', (e) => e.preventDefault());
-        document.addEventListener('drop', (e) => e.preventDefault());
+        ['copy', 'paste', 'cut', 'dragstart', 'drop', 'selectstart'].forEach((evt) => {
+            document.addEventListener(evt, (e) => {
+                if (this.isExamActive) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        });
     }
 
     startExam() {
+        if (this.isExamActive) return;
         this.isExamActive = true;
         this.warningCount = 0;
+        this.lastViolationAt = 0;
+        this.hiddenAt = null;
+        this.lastTickAt = Date.now();
+        try {
+            history.pushState({ quizLocked: true }, '', window.location.href);
+        } catch (e) {
+            // Ignore history restrictions
+        }
+        this.requestWakeLock();
+        this.startHeartbeat();
         this.enterFullscreen();
-        this.showNotification('Exam started. Please do not exit fullscreen mode.', 'info');
     }
 
     endExam() {
         this.isExamActive = false;
+        this.hiddenAt = null;
+        if (this.awayTimer) {
+            clearTimeout(this.awayTimer);
+            this.awayTimer = null;
+        }
+        if (this.heartbeatTimer) {
+            clearInterval(this.heartbeatTimer);
+            this.heartbeatTimer = null;
+        }
+        this.releaseWakeLock();
+        this.hideLockOverlay();
         this.exitFullscreen();
     }
 
-    enterFullscreen() {
-        const element = document.documentElement;
-        if (element.requestFullscreen) {
-            element.requestFullscreen();
-        } else if (element.webkitRequestFullscreen) {
-            element.webkitRequestFullscreen();
-        } else if (element.mozRequestFullScreen) {
-            element.mozRequestFullScreen();
-        } else if (element.msRequestFullscreen) {
-            element.msRequestFullscreen();
+    async requestWakeLock() {
+        try {
+            if ('wakeLock' in navigator && navigator.wakeLock) {
+                this.wakeLock = await navigator.wakeLock.request('screen');
+            }
+        } catch (err) {
+            // Wake lock unsupported or denied
         }
     }
 
-    exitFullscreen() {
-        if (!this.isExamActive) {
-            if (document.exitFullscreen) {
-                document.exitFullscreen();
-            } else if (document.webkitExitFullscreen) {
-                document.webkitExitFullscreen();
-            } else if (document.mozCancelFullScreen) {
-                document.mozCancelFullScreen();
-            } else if (document.msExitFullscreen) {
-                document.msExitFullscreen();
+    releaseWakeLock() {
+        try {
+            if (this.wakeLock) {
+                this.wakeLock.release().catch(() => {});
+                this.wakeLock = null;
+            }
+        } catch (err) {
+            // Ignore
+        }
+    }
+
+    startHeartbeat() {
+        if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+        this.lastTickAt = Date.now();
+        this.heartbeatTimer = setInterval(() => {
+            if (!this.isExamActive) return;
+            const now = Date.now();
+            const gap = now - this.lastTickAt;
+            this.lastTickAt = now;
+            if (gap >= this.awayLimitMs) {
+                this.warningCount = this.maxWarnings;
+                this.updateStrikeBadge();
+                this.reportViolationToServer(`Left quiz app for ${Math.round(gap / 1000)}s — auto-submitted`);
+                this.hideLockOverlay();
+                this.submitExamAutomatically();
+            } else if (gap >= 2500) {
+                this.handleSecurityViolation('Quiz app backgrounded or frozen');
+            }
+        }, 1000);
+    }
+
+    lockSystemKeys() {
+        if (navigator.keyboard && typeof navigator.keyboard.lock === 'function') {
+            navigator.keyboard.lock([
+                'MetaLeft', 'MetaRight', 'OSLeft', 'OSRight',
+                'AltLeft', 'AltRight', 'ControlLeft', 'ControlRight',
+                'Tab', 'Escape', 'ContextMenu'
+            ]).catch(() => {});
+        }
+    }
+
+    unlockSystemKeys() {
+        if (navigator.keyboard && typeof navigator.keyboard.unlock === 'function') {
+            try {
+                navigator.keyboard.unlock();
+            } catch (err) {
+                // Ignore
             }
         }
     }
 
+    enterFullscreen() {
+        if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) return;
+        const element = document.documentElement;
+        try {
+            let req = null;
+            if (element.requestFullscreen) {
+                req = element.requestFullscreen();
+            } else if (element.webkitRequestFullscreen) {
+                req = element.webkitRequestFullscreen();
+            } else if (element.mozRequestFullScreen) {
+                req = element.mozRequestFullScreen();
+            } else if (element.msRequestFullscreen) {
+                req = element.msRequestFullscreen();
+            }
+            if (req && typeof req.then === 'function') {
+                req.then(() => this.lockSystemKeys()).catch(() => {});
+            } else {
+                this.lockSystemKeys();
+            }
+        } catch (err) {
+            // Ignore gesture requirement until next tap
+        }
+    }
+
+    exitFullscreen() {
+        this.unlockSystemKeys();
+        try {
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                if (document.exitFullscreen) {
+                    Promise.resolve(document.exitFullscreen()).catch(() => {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        } catch (err) {
+            // Ignore
+        }
+    }
+
     handleFullscreenChange() {
-        if (this.isExamActive && !document.fullscreenElement && 
-            !document.webkitFullscreenElement && 
-            !document.mozFullScreenElement && 
-            !document.msFullscreenElement) {
-            this.handleSecurityViolation('Fullscreen mode was exited');
-            this.enterFullscreen();
+        if (
+            this.isExamActive &&
+            !document.fullscreenElement &&
+            !document.webkitFullscreenElement &&
+            !document.mozFullScreenElement &&
+            !document.msFullscreenElement
+        ) {
+            this.handleSecurityViolation('Fullscreen mode exited');
+        }
+    }
+
+    handleAppBackgrounded(reason) {
+        if (!this.isExamActive) return;
+        if (!this.hiddenAt) {
+            this.hiddenAt = Date.now();
+        }
+        if (!this.awayTimer) {
+            this.awayTimer = setTimeout(() => {
+                this.awayTimer = null;
+                if (this.isExamActive && document.hidden) {
+                    this.warningCount = this.maxWarnings;
+                    this.reportViolationToServer('Stayed in another app over 6s — auto-submitted');
+                    this.hideLockOverlay();
+                    this.submitExamAutomatically();
+                }
+            }, this.awayLimitMs);
+        }
+        this.handleSecurityViolation(reason || 'Switched away from quiz app');
+    }
+
+    handleReturnToQuiz() {
+        if (!this.isExamActive) return;
+        if (this.awayTimer) {
+            clearTimeout(this.awayTimer);
+            this.awayTimer = null;
+        }
+        if (this.hiddenAt) {
+            const awayMs = Date.now() - this.hiddenAt;
+            this.hiddenAt = null;
+            if (awayMs >= this.awayLimitMs) {
+                this.warningCount = this.maxWarnings;
+                this.reportViolationToServer(`Left quiz app for ${Math.round(awayMs / 1000)}s — auto-submitted`);
+                this.hideLockOverlay();
+                this.submitExamAutomatically();
+                return;
+            }
+        }
+        this.requestWakeLock();
+    }
+
+    handleMobileSplitScreen() {
+        if (!this.isExamActive || !this.isMobileTouch) return;
+        if (window.screen && window.screen.height && window.screen.width) {
+            const heightRatio = window.innerHeight / window.screen.height;
+            const widthRatio = window.innerWidth / window.screen.width;
+            if (heightRatio < 0.5 || widthRatio < 0.65) {
+                this.handleSecurityViolation('Split-screen or floating window detected');
+            }
         }
     }
 
     handleVisibilityChange() {
-        if (this.isExamActive && document.hidden) {
-            this.handleSecurityViolation('Tab change detected');
+        if (!this.isExamActive) return;
+        if (document.hidden) {
+            this.handleAppBackgrounded('Tab or app switch detected');
+        } else {
+            this.handleReturnToQuiz();
         }
     }
 
     handleWindowBlur() {
         if (this.isExamActive) {
-            this.handleSecurityViolation('Window focus lost');
+            this.handleSecurityViolation('Switched away from quiz window');
         }
     }
 
-    handleWindowFocus() {
-        if (this.isExamActive) {
-            this.enterFullscreen();
+    isWindowsOrSystemKey(e) {
+        const key = e.key || '';
+        const code = e.code || '';
+        return (
+            key === 'Meta' ||
+            key === 'OS' ||
+            key === 'Win' ||
+            key === 'Windows' ||
+            key === 'ContextMenu' ||
+            code === 'MetaLeft' ||
+            code === 'MetaRight' ||
+            code === 'OSLeft' ||
+            code === 'OSRight' ||
+            code === 'ContextMenu' ||
+            e.keyCode === 91 ||
+            e.keyCode === 92 ||
+            e.keyCode === 93 ||
+            e.metaKey
+        );
+    }
+
+    blockAnyKey(e) {
+        if (!this.isExamActive) return;
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+    }
+
+    handleSystemKeyUp(e) {
+        if (!this.isExamActive) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (this.isWindowsOrSystemKey(e) || e.key === 'Alt' || e.key === 'Tab' || e.key === 'Escape') {
+            this.handleSecurityViolation('Keyboard / system key blocked — use cursor only');
         }
+        return false;
     }
 
     handleKeydown(e) {
-        if (this.isExamActive) {
-            // Allow specific keys for exam navigation and form submission
-            const allowedKeys = ['Tab', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
-            if (!allowedKeys.includes(e.key)) {
-                if ((e.ctrlKey || e.metaKey || e.altKey) && e.key !== 'Control' && e.key !== 'Meta' && e.key !== 'Alt') {
-                    e.preventDefault();
-                    this.handleSecurityViolation('Keyboard shortcut detected');
-                    return false;
-                }
+        if (!this.isExamActive) return;
+
+        // Cursor/touch-only mode: block every keyboard input on the quiz page
+        e.preventDefault();
+        e.stopPropagation();
+
+        const key = (e.key || '').toLowerCase();
+        const isFunctionKey = /^f([1-9]|1[0-2])$/i.test(e.key || '') || (e.keyCode >= 112 && e.keyCode <= 123);
+        const isSystemOrSwitchKey =
+            this.isWindowsOrSystemKey(e) ||
+            e.ctrlKey ||
+            e.metaKey ||
+            e.altKey ||
+            isFunctionKey ||
+            ['alt', 'control', 'tab', 'escape', 'printscreen', 'contextmenu'].includes(key);
+
+        if (isSystemOrSwitchKey) {
+            if (e.key === 'Escape') {
+                this.enterFullscreen();
             }
+            this.handleSecurityViolation('Keyboard / system key blocked — use cursor only');
         }
+        return false;
+    }
+
+    reportViolationToServer(message) {
+        try {
+            const studentInfo = typeof window.getStudentInfo === 'function'
+                ? window.getStudentInfo()
+                : {
+                    name: sessionStorage.getItem('name') || '',
+                    studentClass: sessionStorage.getItem('studentClass') || '',
+                    augsId: sessionStorage.getItem('augsId') || '',
+                    section: sessionStorage.getItem('section') || '',
+                    deviceType: sessionStorage.getItem('deviceType') || '',
+                    deviceDetail: sessionStorage.getItem('deviceDetail') || ''
+                };
+
+            const payload = JSON.stringify({
+                reason: message,
+                warningCount: this.warningCount,
+                studentInfo: studentInfo,
+                deviceType: studentInfo.deviceType || '',
+                deviceDetail: studentInfo.deviceDetail || ''
+            });
+
+            fetch('/api/report-violation', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                keepalive: true,
+                body: payload
+            }).catch(() => {
+                if (navigator.sendBeacon) {
+                    const blob = new Blob([payload], { type: 'application/json' });
+                    navigator.sendBeacon('/api/report-violation', blob);
+                }
+            });
+        } catch (err) {
+            // Ignore reporting errors
+        }
+    }
+
+    updateStrikeBadge() {
+        const badge = document.getElementById('strikeCounterBadge');
+        if (!badge) return;
+        badge.textContent = `Strikes: ${this.warningCount}/${this.maxWarnings}`;
+        badge.classList.toggle('has-strikes', this.warningCount > 0);
     }
 
     handleSecurityViolation(message) {
-        this.warningCount++;
-        this.showNotification(`Warning ${this.warningCount}/${this.maxWarnings}: ${message}`, 'warning');
+        if (!this.isExamActive) return;
+
+        const now = Date.now();
+        if (now - this.lastViolationAt < this.violationCooldownMs) {
+            return;
+        }
+        this.lastViolationAt = now;
+        this.warningCount += 1;
+        this.updateStrikeBadge();
+
+        this.reportViolationToServer(message);
 
         if (this.warningCount >= this.maxWarnings) {
+            this.hideLockOverlay();
             this.submitExamAutomatically();
+            return;
+        }
+
+        this.showLockOverlay(message);
+    }
+
+    ensureOverlay() {
+        if (this.overlayEl) return this.overlayEl;
+
+        const overlay = document.createElement('div');
+        overlay.id = 'securityLockModal';
+        overlay.style.cssText = `
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 8, 10, 0.92);
+            backdrop-filter: blur(10px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'DM Sans', -apple-system, sans-serif;
+        `;
+
+        overlay.innerHTML = `
+            <div style="
+                background: #131316;
+                border: 1px solid rgba(240, 136, 74, 0.45);
+                border-radius: 14px;
+                padding: 26px 24px;
+                max-width: 420px;
+                width: 100%;
+                text-align: center;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+                color: #f4f4f5;
+            ">
+                <div id="secStrikeTag" style="
+                    display: inline-block;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 0.72rem;
+                    font-weight: 600;
+                    letter-spacing: 0.08em;
+                    text-transform: uppercase;
+                    color: #f0884a;
+                    background: rgba(240, 136, 74, 0.14);
+                    border: 1px solid rgba(240, 136, 74, 0.35);
+                    padding: 4px 10px;
+                    border-radius: 6px;
+                    margin-bottom: 12px;
+                "></div>
+                <h3 style="font-size: 1.2rem; font-weight: 600; margin-bottom: 8px;">Quiz Focus Required</h3>
+                <p id="secViolationMsg" style="font-size: 0.9rem; color: #a1a1aa; line-height: 1.5; margin-bottom: 18px;"></p>
+                <button id="secResumeBtn" type="button" style="
+                    width: 100%;
+                    min-height: 46px;
+                    border: none;
+                    border-radius: 8px;
+                    background: #f3a678;
+                    color: #111113;
+                    font-family: inherit;
+                    font-size: 0.94rem;
+                    font-weight: 600;
+                    cursor: pointer;
+                ">Return to Quiz &rarr;</button>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+        overlay.querySelector('#secResumeBtn').addEventListener('click', () => {
+            this.hideLockOverlay();
+            this.enterFullscreen();
+        });
+
+        this.overlayEl = overlay;
+        return overlay;
+    }
+
+    showLockOverlay(message) {
+        const overlay = this.ensureOverlay();
+        const remaining = this.maxWarnings - this.warningCount;
+        overlay.querySelector('#secStrikeTag').textContent = `Warning ${this.warningCount} of ${this.maxWarnings}`;
+        overlay.querySelector('#secViolationMsg').textContent =
+            `${message}. Leaving the quiz screen is prohibited (${remaining} ${remaining === 1 ? 'warning' : 'warnings'} left before auto-submit).`;
+        overlay.style.display = 'flex';
+    }
+
+    hideLockOverlay() {
+        if (this.overlayEl) {
+            this.overlayEl.style.display = 'none';
         }
     }
 
-    showNotification(message, type) {
-        const notification = document.createElement('div');
-        notification.className = `exam-notification ${type}`;
-        notification.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 25px;
-            background: ${type === 'warning' ? '#ff4444' : '#4CAF50'};
-            color: white;
-            border-radius: 5px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-            z-index: 10000;
-            animation: slideIn 0.5s ease-out;
-        `;
-        notification.textContent = message;
-
-        document.body.appendChild(notification);
-        setTimeout(() => {
-            notification.style.animation = 'slideOut 0.5s ease-in';
-            setTimeout(() => notification.remove(), 500);
-        }, 3000);
-    }
-
     submitExamAutomatically() {
-        this.showNotification('Maximum warnings reached. Exam will be submitted.', 'warning');
-        // Trigger exam submission
-        const submitButton = document.querySelector('#submit-exam-btn');
+        if (typeof window.forceSubmitQuiz === 'function') {
+            window.forceSubmitQuiz('security_violation', this.warningCount);
+            return;
+        }
+        const submitButton = document.querySelector('#submitBtn');
         if (submitButton) {
             submitButton.click();
         }
     }
 }
 
-// Add CSS animations
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes slideIn {
-        from { transform: translateX(100%); opacity: 0; }
-        to { transform: translateX(0); opacity: 1; }
-    }
-    @keyframes slideOut {
-        from { transform: translateX(0); opacity: 1; }
-        to { transform: translateX(100%); opacity: 0; }
-    }
-    .exam-notification {
-        font-family: 'Poppins', sans-serif;
-        font-size: 14px;
-        line-height: 1.4;
-    }
-    @media (max-width: 768px) {
-        .exam-notification {
-            width: 90%;
-            left: 5%;
-            right: 5%;
-            text-align: center;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        if (!window.examSecurity) {
+            window.examSecurity = new ExamSecurity();
         }
-    }
-`;
-document.head.appendChild(style);
-
-// Initialize security when DOM is loaded
-document.addEventListener('DOMContentLoaded', () => {
+    });
+} else {
     window.examSecurity = new ExamSecurity();
-}); 
+}

@@ -2,1321 +2,1250 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Online Examination - Login</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <script src="/static/security.js"></script>
-    <script>
-        // Function to handle loading screen
-        window.onload = function() {
-            // Show loading screen for 3 seconds
-            setTimeout(function() {
-                const loadingScreen = document.querySelector('.loading-screen');
-                const pageContainer = document.querySelector('.page-container');
-                
-                loadingScreen.style.opacity = '0';
-                pageContainer.style.display = 'grid';
-                
-                setTimeout(function() {
-                    loadingScreen.style.display = 'none';
-                }, 500);
-            }, 3000);
-        };
-    </script>
-    <script src="/static/init.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Freshers Day IT Quiz — Acharya Institute of Graduate Studies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <script type="module" src="/static/firebase-config.js?v=4"></script>
+    <script src="/static/security.js?v=4"></script>
+    <script src="/static/init.js?v=4"></script>
     <style>
+        :root {
+            --bg: #0a0a0c;
+            --surface: #131316;
+            --surface-elevated: #1a1a1f;
+            --surface-subtle: #101013;
+            --ink: #f4f4f5;
+            --ink-muted: #a1a1aa;
+            --ink-faint: #71717a;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --copper: #f0884a;
+            --copper-soft: #f3a678;
+            --copper-glow: rgba(240, 136, 74, 0.18);
+            --gold-title: #e6d38a;
+            --emerald: #34d399;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html,
+        body {
+            max-width: 100%;
+            overflow-x: hidden;
         }
 
         body {
-            background: #f5f5f5;
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 50% -10%, rgba(240, 136, 74, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 50% 0%, #17151a 0%, var(--bg) 55%);
+            color: var(--ink);
             min-height: 100vh;
-            margin: 0;
-            padding: 0;
-            overflow-y: auto;
-            background-image: 
-                linear-gradient(90deg, transparent 79px, #abced4 79px, #abced4 81px, transparent 81px),
-                linear-gradient(#eee .1em, transparent .1em);
-            background-size: 100% 1.2em;
-        }
-
-        .page-wrapper {
-            min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .page-container {
-            flex: 1;
-            display: none;
-            grid-template-columns: 40% 60%;
-            min-height: 100vh;
-            max-width: 1800px;
-            margin: 0 auto;
-            padding: 1.5rem;
-            gap: 1.5rem;
-            position: relative;
-            padding-bottom: 4rem;
-        }
-
-        .banner-side {
-            flex: 0.4;
-            padding: 20px;
-            padding-top: 40px;
-            background: linear-gradient(135deg, #8b4513 0%, #5c2c0c 100%);
-            color: white;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            position: relative;
-            overflow: visible;
-            height: calc(100vh - 3rem);
-            margin-bottom: 3.5rem;
-        }
-
-        .exam-details {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 15vh;
-            overflow: visible;
-            padding-bottom: 20px;
-            padding-top: 0;
-        }
-
-        .exam-title-banner {
-            background: linear-gradient(135deg, rgba(139, 69, 19, 0.95), rgba(160, 82, 45, 0.95));
-            padding: 2rem;
-            border-radius: 15px;
-            margin-top: 20px;
-            margin-bottom: 2rem;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 
-                0 10px 30px rgba(139, 69, 19, 0.2),
-                inset 0 0 20px rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            transform: translateY(0);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            min-height: 160px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .exam-title-banner::before {
-            content: '';
-            position: absolute;
+        /* Top Institutional Header */
+        .institution-header {
+            position: sticky;
             top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, 
-                transparent 0%, 
-                rgba(255, 255, 255, 0.5) 50%, 
-                transparent 100%
-            );
-            animation: shimmer 3s infinite;
+            z-index: 20;
+            background: rgba(13, 13, 16, 0.92);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 28px;
+            padding-top: calc(14px + env(safe-area-inset-top, 0px));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
         }
 
-        .exam-title-banner h2 {
-            color: #fff;
-            font-size: 2.5rem;
+        .institution-header-inner {
+            max-width: 1020px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+        }
+
+        .header-logo-left {
+            height: 52px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .header-logo-right {
+            height: 56px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .institution-meta {
+            text-align: center;
+            min-width: 0;
+        }
+
+        .institution-meta h1 {
+            font-size: 1.15rem;
             font-weight: 700;
-            margin: 0;
-            margin-bottom: 15px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-            letter-spacing: 0.5px;
-            animation: titlePop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-            opacity: 0;
-            margin-top: 20px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--gold-title);
+            margin-bottom: 4px;
+            line-height: 1.25;
         }
 
-        .exam-title-banner p {
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 1.4rem;
-            margin: 0.8rem 0 0;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
-            letter-spacing: 0.5px;
-            animation: subtitleSlide 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s forwards;
-            opacity: 0;
+        .institution-meta p {
+            font-size: 0.76rem;
+            color: var(--ink-muted);
+            line-height: 1.45;
         }
 
-        .exam-title-banner .badge {
-            position: absolute;
-            bottom: -15px;
-            right: 20px;
-            background: linear-gradient(135deg, #ffd700, #ffa500);
-            color: #8b4513;
-            padding: 0.5rem 1.5rem;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 1.1rem;
-            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
-            animation: badgePop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s forwards;
-            opacity: 0;
-            transform-origin: center;
-            z-index: 2;
-            border: 2px solid rgba(255, 255, 255, 0.3);
+        .institution-subtitle-mobile {
+            display: none;
         }
 
-        @keyframes titlePop {
-            0% {
-                opacity: 0;
-                transform: scale(0.8) translateY(20px);
-                filter: blur(5px);
-            }
-            100% {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-                filter: blur(0);
-            }
+        /* Main Workspace */
+        .workspace {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 24px calc(48px + env(safe-area-inset-bottom, 0px));
+            width: 100%;
         }
 
-        @keyframes subtitleSlide {
-            0% {
-                opacity: 0;
-                transform: translateY(30px) scale(0.95);
-                filter: blur(3px);
-            }
-            50% {
-                opacity: 0.5;
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-                filter: blur(0);
-            }
+        .portal-grid {
+            max-width: 980px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.02fr 1fr;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(240, 136, 74, 0.08);
         }
 
-        @keyframes badgePop {
-            0% {
-                opacity: 0;
-                transform: scale(0.5) rotate(-180deg);
-                filter: blur(3px);
-            }
-            100% {
-                opacity: 1;
-                transform: scale(1) rotate(0);
-                filter: blur(0);
-            }
+        .portal-grid > * {
+            min-width: 0;
         }
 
-        @keyframes shimmer {
-            0% {
-                transform: translateX(-100%);
-            }
-            100% {
-                transform: translateX(100%);
-            }
-        }
-
-        .excel-box {
-            margin-top: 0;
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 12px;
-            padding: 10px;
-            position: relative;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+        /* Left Column: Event Brief */
+        .brief-panel {
+            padding: 36px 34px;
+            background: linear-gradient(160deg, #16161a 0%, #101013 100%);
+            border-right: 1px solid var(--border);
             display: flex;
             flex-direction: column;
+            justify-content: space-between;
+            gap: 28px;
+        }
+
+        .eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--copper);
+            display: inline-flex;
+            align-items: center;
             gap: 8px;
             margin-bottom: 12px;
         }
 
-        .excel-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding-bottom: 6px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        .eyebrow-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--copper);
+            box-shadow: 0 0 10px var(--copper);
+            flex-shrink: 0;
         }
 
-        .excel-header i {
-            font-size: 1.2rem;
-            color: #4CAF50;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 6px;
-            border-radius: 6px;
+        .event-title {
+            font-size: 2.05rem;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            color: var(--ink);
+            margin-bottom: 12px;
         }
 
-        .excel-header h3 {
-            color: white;
-            font-size: 1.1rem;
-            margin: 0;
+        .event-desc {
+            font-size: 0.92rem;
+            color: var(--ink-muted);
+            line-height: 1.6;
         }
 
-        .excel-cell {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            padding: 10px;
-            text-align: center;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
+        .meta-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 24px;
         }
 
-        .cell-label {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.9);
-            display: flex;
-            align-items: center;
-            gap: 6px;
+        .meta-item {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
         }
 
-        .cell-label i {
-            color: #FFC107;
-            font-size: 0.9rem;
-        }
-
-        .cell-value {
-            font-size: 2.2rem;
-            font-weight: bold;
-            color: #4CAF50;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-            font-family: 'Courier New', monospace;
-            line-height: 1;
-            margin: 4px 0;
-        }
-
-        .cell-unit {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.9);
+        .meta-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.08em;
+            color: var(--ink-faint);
+            margin-bottom: 4px;
         }
 
-        .cell-note {
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.7);
-            margin-top: 2px;
-            font-style: italic;
+        .meta-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--ink);
         }
 
-        .question-pattern {
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 15px;
-            padding: 15px;
-            position: relative;
-            overflow: visible;
+        .rounds-block {
+            margin-top: 22px;
         }
 
-        .question-pattern::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, #4CAF50, #FFC107, #2196F3);
-        }
-
-        .question-pattern h3 {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: white;
-            font-size: 1.2rem;
-            margin-bottom: 15px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .question-pattern h3 i {
-            color: #FFC107;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 8px;
-            border-radius: 8px;
+        .rounds-heading {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-faint);
+            margin-bottom: 10px;
         }
 
         .subject-grid {
-            display: grid;
-            gap: 10px;
-            max-height: calc(100vh - 450px);
-            overflow-y: auto;
-            padding-right: 5px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface-subtle);
+            overflow: hidden;
         }
 
         .subject-card {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            padding: 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            transition: all 0.3s ease;
-            margin-bottom: 5px;
+            gap: 10px;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+        }
+
+        .subject-card:last-child {
+            border-bottom: none;
         }
 
         .subject-info {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
+            min-width: 0;
         }
 
-        .subject-icon {
-            width: 35px;
-            height: 35px;
-            min-width: 35px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 8px;
-            font-size: 1.1rem;
-            background: rgba(255, 255, 255, 0.2);
-            color: #FFC107;
+        .round-index {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--copper);
+            flex-shrink: 0;
         }
 
         .subject-name {
-            color: white;
-            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--ink);
+            overflow-wrap: anywhere;
         }
 
         .question-count {
-            background: rgba(255, 255, 255, 0.15);
-            padding: 8px 15px;
-            border-radius: 20px;
-            color: white;
-            font-weight: bold;
-            font-family: 'Courier New', monospace;
-            min-width: 60px;
-            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            color: var(--ink-muted);
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            padding: 2px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
-        .loading {
-            animation: pulse 1.5s infinite;
-        }
-
-        @keyframes pulse {
-            0% { opacity: 1; }
-            50% { opacity: 0.5; }
-            100% { opacity: 1; }
-        }
-
-        .exam-section {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 1.5rem;
-            border-radius: 12px;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            position: relative;
-            z-index: 2;
-        }
-
-        .exam-header {
-            background: #fff;
-            padding: 30px;
-            border-radius: 20px;
-            margin-bottom: 40px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-        }
-
-        .exam-title {
-            color: #8B4513;
-            font-size: 38px;
-            font-weight: 600;
-            margin-bottom: 15px;
-            position: relative;
-            display: inline-block;
-        }
-
-        .exam-title::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: -8px;
-            width: 60%;
-            height: 4px;
-            background: linear-gradient(to right, #8B4513, transparent);
-            border-radius: 2px;
-        }
-
-        .exam-subtitle {
-            color: #666;
-            font-size: 24px;
-            margin-top: 20px;
-            font-weight: 500;
-        }
-
-        .section-tabs {
-            display: flex;
-            gap: 15px;
-            margin: 30px 0;
-        }
-
-        .section-tab {
-            padding: 12px 25px;
-            border-radius: 50px;
-            font-size: 18px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            background: #fff;
-            color: #8B4513;
-            border: 2px solid #8B4513;
-        }
-
-        .section-tab.active {
-            background: #8B4513;
-            color: #fff;
-            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.3);
-        }
-
-        .section-tab:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.2);
-        }
-
-        .exam-info-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-            margin-top: 30px;
-        }
-
-        .info-card {
-            background: #fff;
-            padding: 20px;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
-            transition: all 0.3s ease;
-        }
-
-        .info-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-        }
-
-        .info-icon {
-            width: 50px;
-            height: 50px;
-            background: rgba(139, 69, 19, 0.1);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 15px;
-        }
-
-        .info-icon i {
-            font-size: 24px;
-            color: #8B4513;
-        }
-
-        .info-title {
-            font-size: 18px;
-            color: #333;
-            margin-bottom: 8px;
-            font-weight: 600;
-        }
-
-        .info-value {
-            font-size: 24px;
-            color: #8B4513;
-            font-weight: bold;
-        }
-
-        .exam-features {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1.5rem;
-        }
-
-        .feature {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 1.5rem;
-            border-radius: 10px;
-            text-align: center;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            transition: all 0.3s ease;
-        }
-
-        .feature:hover {
-            transform: translateY(-5px);
-            background: rgba(255, 255, 255, 0.15);
-        }
-
-        .feature i {
-            font-size: 2rem;
-            color: #fff;
-            margin-bottom: 1rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
-
-        .feature span {
-            color: #fff;
-            font-size: 1.1rem;
-            font-weight: 600;
-            display: block;
-            margin-bottom: 0.5rem;
-        }
-
-        .feature small {
-            color: rgba(255, 255, 255, 0.8);
-            font-size: 0.9rem;
-        }
-
-        .login-side {
-            padding: 1.5rem;
+        .rules-note {
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
             display: flex;
             flex-direction: column;
-            justify-content: flex-start;
-            padding-bottom: 3.5rem;
-            height: 100%;
-            margin-bottom: 0;
-            padding-top: 0;
+            gap: 6px;
         }
 
-        .college-name-header {
+        .rules-note span {
+            font-size: 0.8rem;
+            color: var(--ink-faint);
             display: flex;
             align-items: flex-start;
-            gap: 20px;
-            margin-bottom: 1rem;
-            background: white;
-            padding: 15px 25px;
-            position: relative;
-            margin-top: 0;
+            gap: 8px;
+            line-height: 1.45;
         }
 
-        .college-name-header img {
-            width: 100px;
-            height: 100px;
-            object-fit: contain;
-            background: white;
-            border-radius: 50%;
+        .rules-note span::before {
+            content: '—';
+            color: var(--copper);
+            flex-shrink: 0;
         }
 
-        .college-name-header .header-content {
-            flex: 1;
-            text-align: right;
+        /* Right Column: Form */
+        .form-panel {
+            padding: 36px 34px;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
         }
 
-        .college-name-header h1 {
-            color: #8B0000;
-            font-size: 2.2rem;
-            font-weight: bold;
-            margin: 0;
-            line-height: 1.2;
-            border-bottom: 2px solid #000;
-            padding-bottom: 5px;
-            margin-bottom: 5px;
+        .form-header {
+            margin-bottom: 22px;
         }
 
-        .college-name-header p {
-            margin: 5px 0;
-            line-height: 1.3;
+        .step-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--copper);
+            margin-bottom: 6px;
         }
 
-        .college-name-header .society-text {
-            color: #000;
+        .form-header h2 {
             font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            margin-bottom: 4px;
         }
 
-        .college-name-header .affiliation-text {
-            color: #0066cc;
-            font-size: 1.2rem;
-        }
-
-        .login-container {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            padding: 2rem 1.5rem;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(139, 69, 19, 0.1);
-            margin-bottom: 1rem;
-            margin-top: 0;
-        }
-
-        .login-container h2 {
-            color: #8b4513;
-            font-size: 2rem;
-            margin-bottom: 2rem;
-            text-align: center;
-            position: relative;
-            padding-bottom: 1rem;
-        }
-
-        .login-container h2::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100px;
-            height: 4px;
-            background: linear-gradient(to right, #8b4513, transparent);
-            border-radius: 2px;
+        .form-header p {
+            font-size: 0.88rem;
+            color: var(--ink-muted);
+            line-height: 1.45;
         }
 
         .login-form {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.8rem;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 15px;
+            width: 100%;
+        }
+
+        .login-form > * {
+            min-width: 0;
         }
 
         .form-group {
-            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .form-group.full-span,
+        .login-error-banner,
+        .gate-status-banner {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--ink-muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .label-counter {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--ink-faint);
+            letter-spacing: 0.04em;
+        }
+
+        .label-counter.complete {
+            color: var(--emerald);
         }
 
         .form-group input,
         .form-group select {
             width: 100%;
-            padding: 0.8rem 1rem;
-            border: 2px solid #e0d5c5;
-            border-radius: 8px;
-            background: #fff;
-            color: #5d4037;
-            font-size: 1rem;
-            transition: all 0.3s ease;
+            max-width: 100%;
+            padding: 11px 13px;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            background: var(--surface-subtle);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 0.94rem;
+            touch-action: manipulation;
+            -webkit-user-select: text;
+            user-select: text;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+
+        .form-group select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 34px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f0884a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 11px center;
+            cursor: pointer;
+        }
+
+        .form-group input::placeholder {
+            color: #52525b;
         }
 
         .form-group input:focus,
         .form-group select:focus {
-            border-color: #8b4513;
-            box-shadow: 0 8px 15px rgba(139, 69, 19, 0.1);
-            transform: translateY(-2px);
             outline: none;
+            border-color: var(--copper);
+            background: var(--surface-elevated);
+            box-shadow: 0 0 0 3px var(--copper-glow);
         }
 
-        .form-group i {
+        .form-group input.mono-input {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.94rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* Section Quick-Tap Segmented Control (works cleanly on mobile + desktop) */
+        .section-picker-wrap {
+            position: relative;
+        }
+
+        .sr-select {
             position: absolute;
-            right: 1.2rem;
-            top: 3rem;
-            color: #8b4513;
-            font-size: 1.2rem;
-            opacity: 0.7;
-            transition: all 0.3s ease;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
         }
 
-        .form-group:hover i {
-            transform: scale(1.1);
-            opacity: 1;
+        .section-segment-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
         }
 
-        .form-group.full-width {
-            grid-column: span 3;
+        .section-seg-btn {
+            min-height: 44px;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            background: var(--surface-subtle);
+            color: var(--ink-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            touch-action: manipulation;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+        }
+
+        .section-seg-btn:hover {
+            border-color: rgba(240, 136, 74, 0.45);
+            color: var(--ink);
+        }
+
+        .section-seg-btn.active {
+            border-color: var(--copper);
+            background: rgba(240, 136, 74, 0.16);
+            color: var(--copper-soft);
+            box-shadow: 0 0 0 2px rgba(240, 136, 74, 0.14);
+        }
+
+        .section-seg-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Creative 4-Part AUID Pattern Meter */
+        .auid-segments {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .auid-seg {
+            padding: 4px 6px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            text-align: center;
+            color: var(--ink-faint);
+            letter-spacing: 0.05em;
+            transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .auid-seg.match {
+            border-color: rgba(240, 136, 74, 0.45);
+            background: rgba(240, 136, 74, 0.1);
+            color: var(--copper-soft);
+        }
+
+        .auid-seg.valid {
+            border-color: rgba(52, 211, 153, 0.45);
+            background: rgba(52, 211, 153, 0.1);
+            color: var(--emerald);
+        }
+
+        .auid-seg.bad {
+            border-color: rgba(248, 113, 113, 0.45);
+            background: rgba(248, 113, 113, 0.1);
+            color: #fca5a5;
+        }
+
+        .field-hint {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--ink-faint);
+            min-height: 16px;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .field-hint.ok {
+            color: var(--emerald);
+        }
+
+        .field-hint.err {
+            color: #f87171;
+        }
+
+        .login-error-banner {
+            padding: 10px 13px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            background: rgba(248, 113, 113, 0.12);
+            color: #fecaca;
+            line-height: 1.45;
+        }
+
+        .gate-status-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 10px;
+            padding: 10px 13px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            border: 1px solid var(--border);
+            background: var(--surface-subtle);
+            color: var(--ink-muted);
+        }
+
+        .gate-status-banner.live {
+            border-color: rgba(52, 211, 153, 0.35);
+            background: rgba(52, 211, 153, 0.08);
+            color: #a7f3d0;
+        }
+
+        .gate-status-banner.locked {
+            border-color: rgba(240, 136, 74, 0.38);
+            background: rgba(240, 136, 74, 0.08);
+            color: #fed7aa;
+        }
+
+        .gate-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1 1 180px;
+        }
+
+        .gate-left span:last-child {
+            line-height: 1.35;
+        }
+
+        .gate-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--copper);
+            flex-shrink: 0;
+        }
+
+        .gate-status-banner.live .gate-dot {
+            background: var(--emerald);
+            box-shadow: 0 0 8px var(--emerald);
+            animation: pulseDot 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.72; }
+        }
+
+        .gate-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            white-space: nowrap;
         }
 
         .begin-btn {
-            background: linear-gradient(45deg, #8b4513, #a0522d);
-            color: #fff;
+            margin-top: 6px;
+            width: 100%;
+            min-height: 48px;
+            padding: 13px 18px;
             border: none;
-            border-radius: 50px;
-            font-size: 1.2rem;
-            font-weight: 600;
-            padding: 1.2rem 2.5rem;
-            cursor: not-allowed;
-            position: relative;
-            overflow: hidden;
-            display: flex;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--copper-soft) 0%, var(--copper) 100%);
+            color: #111113;
+            font-family: inherit;
+            font-size: 0.96rem;
+            font-weight: 700;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.3),
-                        inset 0 2px 10px rgba(255, 255, 255, 0.2);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-top: 2rem;
-            width: 100%;
-            opacity: 0.7;
+            gap: 8px;
+            cursor: not-allowed;
+            touch-action: manipulation;
+            opacity: 0.34;
+            transition: filter 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
         }
 
         .begin-btn.enabled {
             cursor: pointer;
             opacity: 1;
-            background: linear-gradient(45deg, #8b4513, #a0522d);
+            box-shadow: 0 10px 26px rgba(240, 136, 74, 0.25);
         }
 
         .begin-btn.enabled:hover {
-            transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 8px 25px rgba(139, 69, 19, 0.4);
-            background: linear-gradient(45deg, #a0522d, #cd853f);
+            filter: brightness(1.06);
+            box-shadow: 0 12px 30px rgba(240, 136, 74, 0.34);
         }
 
-        .begin-btn i {
-            font-size: 1.4rem;
-            transition: all 0.4s ease;
-            margin-left: 1rem;
-            position: relative;
-            top: 1px;
+        .begin-btn.enabled:active {
+            transform: translateY(1px);
         }
 
-        .begin-btn.enabled:hover i {
-            transform: translateX(5px);
-        }
-
-        .important-notice {
-            background: linear-gradient(135deg, rgba(139, 69, 19, 0.1), rgba(160, 82, 45, 0.1));
-            border-radius: 15px;
-            padding: 1rem;
-            margin-bottom: 1rem;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
-        }
-
-        .important-notice p {
-            display: flex;
-            align-items: center;
-            gap: 0.8rem;
-            color: #8b4513;
-            font-size: 0.9rem;
-            padding: 0.8rem;
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 10px;
-            transition: all 0.3s ease;
-        }
-
-        .important-notice p:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 10px rgba(139, 69, 19, 0.1);
-        }
-
-        .important-notice i {
-            font-size: 1.2rem;
-            color: #8b4513;
-            background: rgba(139, 69, 19, 0.1);
-            padding: 0.8rem;
-            border-radius: 50%;
-            transition: all 0.3s ease;
-        }
-
-        .important-notice p:hover i {
-            transform: scale(1.1);
-            background: rgba(139, 69, 19, 0.2);
-        }
-
-        .exam-instructions {
-            margin-top: 1rem;
-            padding: 0.5rem;
-            margin-bottom: 0;
-            padding-bottom: 2rem;
-        }
-
-        .exam-instructions h3 {
-            color: #8b4513;
-            font-size: 1.3rem;
-            margin-bottom: 1.5rem;
-            padding-bottom: 0.8rem;
-            border-bottom: 2px solid rgba(139, 69, 19, 0.2);
-            text-align: center;
-        }
-
-        .instruction-list {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.8rem;
-        }
-
-        .instruction-list li {
-            margin-bottom: 0;
-            padding: 0.8rem;
-        }
-
-        .instruction-list li i {
-            color: #8b4513;
-            font-size: 1.2rem;
-            background: rgba(139, 69, 19, 0.1);
-            padding: 0.8rem;
-            border-radius: 50%;
-        }
-
-        .banner-guidelines {
-            margin-top: 1rem;
-            padding: 1rem;
-        }
-
-        .banner-guidelines h3 {
-            color: #fff;
-            font-size: 1.5rem;
-            margin-bottom: 1.5rem;
-            text-align: center;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-            position: relative;
-        }
-
-        .guideline-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.8rem;
-        }
-
-        .guideline-card {
-            padding: 0.8rem;
-            gap: 0.8rem;
-        }
-
-        .guideline-card:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: translateY(-2px);
-        }
-
-        .guideline-card i {
-            color: #fff;
-            font-size: 1.4rem;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 0.8rem;
-            border-radius: 50%;
-        }
-
-        .guideline-card p {
-            color: #fff;
-            font-size: 0.95rem;
-            margin: 0;
-            line-height: 1.4;
-        }
-
-        .time-details span, 
-        .question-details span {
-            background: rgba(255, 255, 255, 0.15);
-            padding: 0.4rem 0.8rem;
-            border-radius: 15px;
-            color: #fff;
-            font-size: 0.9rem;
-            display: inline-block;
-            margin: 0.3rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        @media (max-width: 1400px) {
-            .login-form,
-            .instruction-list,
-            .important-notice {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            
-            .form-group.full-width,
-            .begin-btn {
-                grid-column: span 2;
-            }
-        }
-
-        @media (max-width: 1024px) {
-            .page-container {
-                grid-template-columns: 1fr;
-            }
-            
-            .guideline-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            
-            .login-form,
-            .instruction-list,
-            .important-notice {
-                grid-template-columns: 1fr;
-            }
-            
-            .form-group.full-width,
-            .begin-btn {
-                grid-column: span 1;
-            }
-            
-            .begin-btn {
-                font-size: 1.1rem;
-                padding: 1rem 2rem;
-            }
-        }
-
-        /* Loading Screen Styles */
-        .loading-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            transition: opacity 0.8s ease;
-            padding: 20px;
-        }
-
-        .loading-logo {
-            width: 180px;
-            height: 180px;
-            object-fit: contain;
-            margin-bottom: 40px;
-            opacity: 0;
-            animation: logoFade 2s ease-out forwards;
-        }
-
-        .neet-banner {
-            background: linear-gradient(45deg, #8B4513, #D2691E);
-            color: white;
-            padding: 20px 40px;
-            border-radius: 50px;
-            font-size: 32px;
-            font-weight: bold;
-            margin: 20px 0;
-            opacity: 0;
-            transform: scale(0.9);
-            animation: bannerPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.5s forwards;
-            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.3);
-            text-align: center;
-            line-height: 1.4;
-            letter-spacing: 2px;
-        }
-
-        @keyframes logoFade {
-            0% {
-                opacity: 0;
-                transform: scale(0.8) translateY(-20px);
-            }
-            50% {
-                opacity: 0.5;
-                transform: scale(1.1) translateY(0);
-            }
-            100% {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
-        }
-
-        @keyframes bannerPop {
-            0% {
-                transform: scale(0.9);
-                opacity: 0;
-            }
-            50% {
-                transform: scale(1.1);
-                opacity: 0.5;
-            }
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-
-        .loading-text {
-            text-align: center;
-            max-width: 800px;
-            margin: 0 auto;
-            opacity: 0;
-            animation: textFadeIn 1s ease-out 0.5s forwards;
-        }
-
-        .loading-text h1 {
-            color: #8B4513;
-            font-size: 42px;
-            font-weight: 600;
-            margin: 0 0 15px 0;
-            font-family: 'Segoe UI', sans-serif;
-            transform: translateY(20px);
-            animation: slideUp 0.8s ease-out 0.8s forwards;
-        }
-
-        .loading-text p:nth-of-type(1) {
-            color: #666666;
-            font-size: 20px;
-            margin: 0 0 10px 0;
-            transform: translateY(20px);
-            animation: slideUp 0.8s ease-out 1s forwards;
-        }
-
-        .loading-text p:nth-of-type(2) {
-            color: #888888;
-            font-size: 16px;
-            margin: 0;
-            line-height: 1.5;
-            transform: translateY(20px);
-            animation: slideUp 0.8s ease-out 1.2s forwards;
-        }
-
-        .loading-line {
-            width: 0;
-            height: 4px;
-            background: linear-gradient(to right, #8B4513, #D2691E);
-            margin: 40px auto;
-            border-radius: 2px;
-            animation: lineGrow 1.5s ease-in-out forwards;
-        }
-
-        @keyframes textFadeIn {
-            0% {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes slideUp {
-            0% {
-                transform: translateY(20px);
-                opacity: 0;
-            }
-            100% {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-
-        @keyframes lineGrow {
-            0% {
-                width: 0;
-            }
-            100% {
-                width: 200px;
-            }
-        }
-
-        /* Remove the spinner and use the line instead */
-        .loading-spinner {
+        /* Creative Mobile Hero + Brief Drawer (hidden on desktop) */
+        .mobile-hero {
             display: none;
         }
 
-        @media (max-width: 768px) {
-            .loading-text h1 {
-                font-size: 32px;
+        .mobile-brief-toggle {
+            display: none;
+        }
+
+        @media (max-width: 860px) {
+            .workspace {
+                padding: 16px 14px calc(28px + env(safe-area-inset-bottom, 0px));
+                align-items: flex-start;
             }
-            
-            .loading-text p:nth-of-type(1) {
-                font-size: 18px;
+
+            .portal-grid {
+                grid-template-columns: 1fr;
+                border-radius: 16px;
             }
-            
-            .loading-text p:nth-of-type(2) {
-                font-size: 14px;
+
+            .form-panel {
+                order: -1;
+                padding: 20px 18px 22px;
+                border-bottom: none;
             }
-            
-            .loading-logo {
-                width: 140px;
-                height: 140px;
+
+            .mobile-hero {
+                display: block;
+                margin-bottom: 18px;
+                padding: 14px;
+                border-radius: 12px;
+                background:
+                    radial-gradient(circle at 100% 0%, rgba(240, 136, 74, 0.14) 0%, transparent 60%),
+                    linear-gradient(155deg, #19191f 0%, #101014 100%);
+                border: 1px solid rgba(240, 136, 74, 0.22);
+            }
+
+            .mobile-hero-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 6px;
+            }
+
+            .mobile-eyebrow {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.66rem;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--copper);
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+
+            .mobile-hero-title {
+                font-size: 1.28rem;
+                font-weight: 700;
+                letter-spacing: -0.02em;
+                color: var(--ink);
+                margin-bottom: 10px;
+            }
+
+            .mobile-chips {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .mobile-chip {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.72rem;
+                color: var(--ink-muted);
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid var(--border);
+                padding: 5px 9px;
+                border-radius: 999px;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+            }
+
+            .mobile-chip strong {
+                color: var(--copper-soft);
+                font-weight: 600;
+            }
+
+            .mobile-brief-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                padding: 13px 18px;
+                background: #101014;
+                border: none;
+                border-top: 1px solid var(--border);
+                color: var(--ink-muted);
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.74rem;
+                font-weight: 600;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                cursor: pointer;
+                touch-action: manipulation;
+            }
+
+            .mobile-brief-toggle:hover {
+                color: var(--copper-soft);
+            }
+
+            .mobile-brief-chevron {
+                color: var(--copper);
+                transition: transform 0.2s ease;
+                font-size: 0.9rem;
+            }
+
+            .mobile-brief-toggle[aria-expanded="true"] .mobile-brief-chevron {
+                transform: rotate(180deg);
+            }
+
+            .brief-panel {
+                border-right: none;
+                border-top: 1px solid var(--border);
+                padding: 18px;
+                gap: 18px;
+            }
+
+            .brief-panel.mobile-collapsed {
+                display: none;
             }
         }
 
-        /* Updated footer styles */
-        .footer {
-            background: linear-gradient(135deg, #8b4513, #5c2c0c);
-            color: #FFE4B5;
-            text-align: center;
-            padding: 8px 15px;
-            width: 100%;
-            font-size: 0.85rem;
-            backdrop-filter: blur(10px);
-            border-top: 1px solid rgba(255, 215, 0, 0.3);
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            z-index: 1000;
-        }
-
-        .footer::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.5), transparent);
-        }
-
-        @media (max-width: 768px) {
-            .footer {
-                font-size: 0.8rem;
-                padding: 12px 15px;
+        @media (max-width: 680px) {
+            .institution-header {
+                padding: 10px 12px;
+                padding-top: calc(10px + env(safe-area-inset-top, 0px));
             }
-            .page-container {
-                padding-bottom: 5rem;
+
+            .institution-header-inner {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr) auto;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .header-logo-left {
+                height: 34px;
+            }
+
+            .header-logo-right {
+                height: 36px;
+            }
+
+            .institution-meta h1 {
+                font-size: 0.82rem;
+                letter-spacing: 0.03em;
+                margin-bottom: 2px;
+            }
+
+            .institution-subtitle-desktop {
+                display: none;
+            }
+
+            .institution-subtitle-mobile {
+                display: block;
+                font-size: 0.67rem;
+                color: var(--ink-muted);
+                line-height: 1.3;
+            }
+
+            .form-header {
+                margin-bottom: 16px;
+            }
+
+            .form-header h2 {
+                font-size: 1.24rem;
+            }
+
+            .form-header p {
+                font-size: 0.83rem;
+            }
+
+            .form-group input,
+            .form-group select {
+                font-size: 16px;
+                min-height: 48px;
+                padding: 11px 12px;
+            }
+
+            .section-seg-btn {
+                min-height: 48px;
+                font-size: 0.92rem;
+            }
+
+            .begin-btn {
+                min-height: 50px;
+                font-size: 0.98rem;
+            }
+
+            .event-title {
+                font-size: 1.48rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .workspace {
+                padding: 12px 10px calc(24px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .form-panel {
+                padding: 16px 14px 18px;
+            }
+
+            .login-form {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .header-logo-left {
+                height: 28px;
+            }
+
+            .header-logo-right {
+                height: 30px;
+            }
+
+            .institution-meta h1 {
+                font-size: 0.74rem;
+            }
+
+            .auid-segments {
+                gap: 4px;
+            }
+
+            .auid-seg {
+                font-size: 0.62rem;
+                padding: 4px 3px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="page-wrapper">
-        <!-- Loading Screen -->
-        <div class="loading-screen">
-            <img src="/static/clglogo.png" alt="College Logo" class="loading-logo">
-            <div class="neet-banner">
-                Scholarship Exam 2025<br>
-                for CA/CS/CMA Aspirants
+    <header class="institution-header">
+        <div class="institution-header-inner">
+            <img src="/static/acharya-logo.png" alt="Acharya" class="header-logo-left">
+            <div class="institution-meta">
+                <h1>Acharya Institute of Graduate Studies</h1>
+                <p class="institution-subtitle-desktop">NAAC Re-Accredited 'A+' · Affiliated to Dr. Manmohan Singh Bengaluru City University<br>Soladevanahalli, Bengaluru - 560107</p>
+                <p class="institution-subtitle-mobile">NAAC 'A+' · Infinite Acuity · Bengaluru</p>
             </div>
-            <div class="loading-text">
-                <h1>Dr. B. B. Hegde First Grade College, Kundapura</h1>
-                <p>A Unit of Coondapur Education Society(R)</p>
-                <p>Accredited by NAAC with B++ Grade, Affiliated to Mangalore University, Karnataka</p>
-            </div>
-            <div class="loading-line"></div>
+            <img src="/static/infinite-acuity-logo.png" alt="Infinite Acuity" class="header-logo-right">
         </div>
+    </header>
 
-        <div class="page-container">
-            <div class="banner-side">
-                <div class="exam-title-banner">
-                    <h2>Scholarship Exam</h2>
-                    <p>for CA/CS/CMA Aspirants</p>
-                    <span class="badge">2025</span>
-                </div>
-                <div class="excel-box">
-                    <div class="excel-header">
-                        <i class="fas fa-file-excel"></i>
-                        <h3>Examination Duration</h3>
+    <main class="workspace">
+        <div class="portal-grid">
+            <section class="brief-panel mobile-collapsed" id="briefPanel">
+                <div>
+                    <div class="eyebrow">
+                        <span class="eyebrow-dot"></span>
+                        <span>Infinite Acuity · Freshers Day {{ year }}</span>
                     </div>
-                    <div class="excel-cell">
-                        <div class="cell-label">
-                            <i class="fas fa-hourglass-half"></i>
-                            Total Time
-                        </div>
-                        <div class="cell-value" id="examDuration">--</div>
-                        <div class="cell-unit">minutes</div>
-                        <div class="cell-note">Complete all sections within allotted time</div>
-                    </div>
-                </div>
-                
-                <div class="question-pattern">
-                    <h3>
-                        <i class="fas fa-question-circle"></i>
-                        Question Pattern
-                    </h3>
-                    <div class="subject-grid" id="subjectGrid">
-                        <!-- Subject cards will be dynamically added here -->
-                    </div>
-                </div>
-            </div>
+                    <h2 class="event-title">Freshers Day IT Quiz</h2>
+                    <p class="event-desc">
+                        Welcome to the department IT quiz. Enter your student details to launch your session.
+                    </p>
 
-            <div class="login-side">
-                <div class="college-name-header">
-                    <img src="/static/clglogo.png" alt="College Logo">
-                    <div class="header-content">
-                        <h1>Dr. B. B. Hegde First Grade College, Kundapura</h1>
-                        <p class="society-text">A Unit of Coondapur Education Society(R)</p>
-                        <p class="affiliation-text">Accredited by NAAC with B++ Grade, Affiliated to Mangalore University, Karnataka</p>
+                    <div class="meta-strip">
+                        <div class="meta-item">
+                            <div class="meta-label">Time Limit</div>
+                            <div class="meta-value"><span id="examDuration">--</span> min</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">Total Rounds</div>
+                            <div class="meta-value" id="totalRounds">--</div>
+                        </div>
+                    </div>
+
+                    <div class="rounds-block">
+                        <div class="rounds-heading">Quiz Structure</div>
+                        <div class="subject-grid" id="subjectGrid"></div>
                     </div>
                 </div>
-                <div class="login-container">
-                    <h2>Examination Login</h2>
-                    <div class="important-notice">
-                        <p><i class="fas fa-clock"></i> Exam starts exactly at scheduled time</p>
-                        <p><i class="fas fa-door-open"></i> Lab allocation displayed at entrance</p>
-                        <p><i class="fas fa-headset"></i> Lab administrator available for assistance</p>
+
+                <div class="rules-note">
+                    <span>Keep the window in fullscreen throughout the quiz</span>
+                    <span>Tab switching and app switching trigger security strikes</span>
+                    <span>Answers auto-save and submit when the timer ends</span>
+                </div>
+            </section>
+
+            <button type="button" class="mobile-brief-toggle" id="mobileBriefToggle" aria-expanded="false" aria-controls="briefPanel">
+                <span>Quiz Structure &amp; Rules</span>
+                <span class="mobile-brief-chevron">&#9662;</span>
+            </button>
+
+            <section class="form-panel">
+                <div class="mobile-hero">
+                    <div class="mobile-hero-top">
+                        <span class="mobile-eyebrow">
+                            <span class="eyebrow-dot"></span>
+                            <span>Infinite Acuity · Freshers {{ year }}</span>
+                        </span>
                     </div>
-                    <form class="login-form" action="/submit-login" method="POST" onsubmit="return handleLoginAndSubmit(event)" id="loginForm">
-                        <div class="form-group">
-                            <label for="name">Full Name</label>
-                            <input type="text" id="name" name="name" placeholder="Enter your full name" required>
-                            <i class="fas fa-user"></i>
-                        </div>
-                        <div class="form-group">
-                            <label for="dob">Date of Birth</label>
-                            <input type="date" id="dob" name="dob" min="1900-01-01" max="2100-12-31" required>
-                            <i class="fas fa-calendar"></i>
-                        </div>
-                        <div class="form-group">
-                            <label for="stream">Stream in PU</label>
-                            <select id="stream" name="stream" required>
-                                <option value="">Select your stream</option>
-                                <option value="Commerce">Commerce</option>
-                                <option value="Arts">Arts</option>
-                                <option value="Science">Science</option>
+                    <div class="mobile-hero-title">Freshers Day IT Quiz</div>
+                    <div class="mobile-chips">
+                        <span class="mobile-chip">Time <strong id="mobileDuration">--</strong> min</span>
+                        <span class="mobile-chip">Rounds <strong id="mobileRounds">--</strong></span>
+                        <span class="mobile-chip">Course <strong>MCA</strong></span>
+                    </div>
+                </div>
+                <div class="form-header">
+                    <div class="step-tag">Step 01</div>
+                    <h2>Participant Check-In</h2>
+                    <p>Enter your full name, MCA section (A or B), and unique 12-character AUID.</p>
+                </div>
+
+                <form class="login-form" action="/submit-login" method="POST" onsubmit="return handleLoginAndSubmit(event)" id="loginForm">
+                    {% if error %}
+                    <div class="login-error-banner" id="serverErrorBanner">{{ error }}</div>
+                    {% endif %}
+
+                    <div class="form-group full-span">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" placeholder="Enter your full name" autocomplete="name" autocapitalize="words" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentClass">Course</label>
+                        <select id="studentClass" name="studentClass" required>
+                            <option value="MCA" selected>MCA</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="section">Section</label>
+                        <div class="section-picker-wrap">
+                            <select id="section" name="section" class="sr-select" required tabindex="-1" aria-hidden="true">
+                                <option value="">Select Section</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
                             </select>
-                            <i class="fas fa-graduation-cap"></i>
+                            <div class="section-segment-group" role="group" aria-label="Choose Section A or B">
+                                <button type="button" class="section-seg-btn" data-section="A" aria-pressed="false">Sec A</button>
+                                <button type="button" class="section-seg-btn" data-section="B" aria-pressed="false">Sec B</button>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="mobile">Mobile Number</label>
-                            <input type="tel" id="mobile" name="mobile" pattern="[0-9]{10}" placeholder="Enter your 10-digit mobile number" required>
-                            <i class="fas fa-phone"></i>
-                        </div>
-                        <div class="form-group">
-                            <label for="address">Place</label>
-                            <input type="text" id="address" name="address" placeholder="Enter your place" required>
-                            <i class="fas fa-home"></i>
-                        </div>
-                        <div class="form-group">
-                            <label for="puCollege">PU College Name</label>
-                            <input type="text" id="puCollege" name="puCollege" placeholder="Enter your PU college name" required>
-                            <i class="fas fa-school"></i>
-                        </div>
-                        <div class="form-group" style="grid-column: span 3;">
-                            <button type="submit" class="begin-btn" id="beginBtn" disabled>
-                                <span>Begin Examination</span>
-                                <i class="fas fa-arrow-circle-right"></i>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-                
-                <div class="exam-instructions">
-                    <h3>Important Instructions</h3>
-                    <ul class="instruction-list">
-                        <li>
-                            <i class="fas fa-ban"></i>
-                            Electronic devices, calculators, or any study materials are not permitted
-                        </li>
-                        <li>
-                            <i class="fas fa-clock"></i>
-                            Arrive 30 minutes before the scheduled examination time
-                        </li>
-                        <li>
-                            <i class="fas fa-water"></i>
-                            Only water bottles with clear labels are allowed
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+                    </div>
 
-        <footer class="footer">
-            Developed by Swasthik, Raveendra and Nithish under the guidance of Mr. Pranam R Betrabet
-        </footer>
-    </div>
+                    <div class="form-group full-span">
+                        <label for="augsId">
+                            <span>AUID</span>
+                            <span class="label-counter" id="auidCounter">0 / 12</span>
+                        </label>
+                        <input type="text" id="augsId" name="augsId" class="mono-input" maxlength="12" placeholder="AGSxxxMCAxxx" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" required>
+                        <div class="auid-segments" aria-hidden="true">
+                            <div class="auid-seg" id="segPrefix">AGS</div>
+                            <div class="auid-seg" id="segMid1">XXX</div>
+                            <div class="auid-seg" id="segMid2">MCA</div>
+                            <div class="auid-seg" id="segSuffix">XXX</div>
+                        </div>
+                        <span class="field-hint" id="auidHint">12 characters · Format: AGSxxxMCAxxx</span>
+                    </div>
+
+                    <input type="hidden" id="deviceType" name="deviceType" value="">
+                    <input type="hidden" id="deviceDetail" name="deviceDetail" value="">
+
+                    <div class="gate-status-banner {{ 'live' if exam_enabled else 'locked' }}" id="gateStatusBanner">
+                        <div class="gate-left">
+                            <span class="gate-dot"></span>
+                            <span id="gateStatusText">{{ 'Quiz is live — ready to enter' if exam_enabled else 'Waiting for admin to start the quiz...' }}</span>
+                        </div>
+                        <span class="gate-code" id="gateStatusCode">{{ 'LIVE' if exam_enabled else 'LOCKED' }}</span>
+                    </div>
+
+                    <div class="form-group full-span">
+                        <button type="submit" class="begin-btn" id="beginBtn" disabled>
+                            <span id="beginBtnLabel">{{ 'Start Quiz' if exam_enabled else 'Waiting for Host' }}</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
 
     <script>
-        // Initialize with data from Flask
+        let examEnabled = {{ 'true' if exam_enabled else 'false' }};
+
+        function detectClientDevice() {
+            const ua = navigator.userAgent || '';
+            const isTablet = /iPad|Tablet|PlayBook|Silk/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua));
+            const isMobile = !isTablet && (/Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 768));
+            const deviceType = isTablet ? 'Tablet' : (isMobile ? 'Mobile' : 'Laptop / Desktop');
+
+            let os = 'Unknown OS';
+            if (/Android/i.test(ua)) os = 'Android';
+            else if (/iPhone|iPad|iOS/i.test(ua)) os = 'iOS';
+            else if (/Windows/i.test(ua)) os = 'Windows';
+            else if (/Mac/i.test(ua)) os = 'macOS';
+            else if (/Linux/i.test(ua)) os = 'Linux';
+
+            let browser = 'Browser';
+            if (/Edg/i.test(ua)) browser = 'Edge';
+            else if (/Chrome/i.test(ua)) browser = 'Chrome';
+            else if (/Safari/i.test(ua)) browser = 'Safari';
+            else if (/Firefox/i.test(ua)) browser = 'Firefox';
+
+            return { deviceType, deviceDetail: `${os} · ${browser}` };
+        }
+
+        function updateGateUI(enabled) {
+            examEnabled = Boolean(enabled);
+            const banner = document.getElementById('gateStatusBanner');
+            const statusText = document.getElementById('gateStatusText');
+            const statusCode = document.getElementById('gateStatusCode');
+            const btnLabel = document.getElementById('beginBtnLabel');
+            if (banner) {
+                banner.classList.toggle('live', examEnabled);
+                banner.classList.toggle('locked', !examEnabled);
+            }
+            if (statusText) {
+                statusText.textContent = examEnabled
+                    ? 'Quiz is live — ready to enter'
+                    : 'Waiting for admin to start the quiz...';
+            }
+            if (statusCode) {
+                statusCode.textContent = examEnabled ? 'LIVE' : 'LOCKED';
+            }
+            if (btnLabel) {
+                btnLabel.textContent = examEnabled ? 'Start Quiz' : 'Waiting for Host';
+            }
+            validateForm();
+        }
+
+        async function pollQuizGate() {
+            try {
+                const resp = await fetch('/api/quiz-status', { cache: 'no-store' });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    updateGateUI(data.exam_enabled);
+                }
+            } catch (err) {
+                // Keep current state on transient poll failure
+            }
+        }
+
+        function syncSectionPills(selectedSection) {
+            const sectionSelect = document.getElementById('section');
+            if (sectionSelect) {
+                sectionSelect.value = selectedSection;
+            }
+            document.querySelectorAll('.section-seg-btn').forEach(btn => {
+                const active = btn.dataset.section === selectedSection;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            validateForm();
+        }
+
+        function updateAuidSegments(val, isAvailable) {
+            const counter = document.getElementById('auidCounter');
+            if (counter) {
+                counter.textContent = `${val.length} / 12`;
+                counter.classList.toggle('complete', val.length === 12 && isAvailable);
+            }
+
+            const p1 = val.slice(0, 3);
+            const p2 = val.slice(3, 6);
+            const p3 = val.slice(6, 9);
+            const p4 = val.slice(9, 12);
+
+            const applySeg = (id, fallback, text, expectedExact) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = text || fallback;
+                el.className = 'auid-seg';
+                if (!text) return;
+                if (expectedExact) {
+                    if (text.length === 3 && text === expectedExact) {
+                        el.classList.add(isAvailable ? 'valid' : 'match');
+                    } else if (expectedExact.startsWith(text)) {
+                        el.classList.add('match');
+                    } else {
+                        el.classList.add('bad');
+                    }
+                } else if (text.length === 3) {
+                    el.classList.add(isAvailable ? 'valid' : 'match');
+                }
+            };
+
+            applySeg('segPrefix', 'AGS', p1, 'AGS');
+            applySeg('segMid1', 'XXX', p2, null);
+            applySeg('segMid2', 'MCA', p3, 'MCA');
+            applySeg('segSuffix', 'XXX', p4, null);
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
-            // Get data from server-rendered variables
+            sessionStorage.removeItem('quizSubmitted');
+            sessionStorage.removeItem('name');
+            sessionStorage.removeItem('studentClass');
+            sessionStorage.removeItem('augsId');
+            sessionStorage.removeItem('section');
+
+            const dev = detectClientDevice();
+            document.getElementById('deviceType').value = dev.deviceType;
+            document.getElementById('deviceDetail').value = dev.deviceDetail;
+            sessionStorage.setItem('deviceType', dev.deviceType);
+            sessionStorage.setItem('deviceDetail', dev.deviceDetail);
+
             const duration = '{{ duration }}' === 'None' ? null : Number('{{ duration }}');
             const sections = JSON.parse('{{ sections|tojson }}');
-            
-            // Update duration display
+
             const durationElement = document.getElementById('examDuration');
             if (durationElement) {
-                durationElement.textContent = duration ? String(duration) : 'Not set';
+                durationElement.textContent = duration ? String(duration) : '--';
             }
-            
-            // Update question pattern display
+            const mobileDurationEl = document.getElementById('mobileDuration');
+            if (mobileDurationEl) {
+                mobileDurationEl.textContent = duration ? String(duration) : '--';
+            }
+
+            const roundCountStr = String(Object.keys(sections).length).padStart(2, '0');
+            const totalRoundsElement = document.getElementById('totalRounds');
+            if (totalRoundsElement) {
+                totalRoundsElement.textContent = roundCountStr;
+            }
+            const mobileRoundsEl = document.getElementById('mobileRounds');
+            if (mobileRoundsEl) {
+                mobileRoundsEl.textContent = roundCountStr;
+            }
+
             const subjectGrid = document.getElementById('subjectGrid');
             if (subjectGrid) {
-                // Clear existing content
                 subjectGrid.innerHTML = '';
-                
-                if (Object.keys(sections).length === 0) {
-                    subjectGrid.innerHTML = '<div class="subject-card"><div class="subject-info"><div class="subject-icon"><i class="fas fa-info-circle"></i></div><span class="subject-name">No courses available</span></div></div>';
-                    return;
-                }
-                
-                // Add course cards
-                Object.entries(sections).forEach(([course, count]) => {
-                    const card = document.createElement('div');
-                    card.className = 'subject-card';
-                    
-                    card.innerHTML = `
-                        <div class="subject-info">
-                            <div class="subject-icon">
-                                <i class="fas fa-book-open"></i>
+                const entries = Object.entries(sections);
+
+                if (entries.length === 0) {
+                    subjectGrid.innerHTML = '<div class="subject-card"><span class="subject-name">No quiz rounds loaded yet</span></div>';
+                } else {
+                    entries.forEach(([roundName, count], index) => {
+                        const card = document.createElement('div');
+                        card.className = 'subject-card';
+                        card.innerHTML = `
+                            <div class="subject-info">
+                                <span class="round-index">${String(index + 1).padStart(2, '0')}</span>
+                                <span class="subject-name">${roundName}</span>
                             </div>
-                            <span class="subject-name">${course}</span>
-                        </div>
-                        <span class="question-count">${count}</span>
-                    `;
-                    subjectGrid.appendChild(card);
+                            <span class="question-count">${count} Qs</span>
+                        `;
+                        subjectGrid.appendChild(card);
+                    });
+                }
+            }
+
+            // Collapsible brief drawer toggle on mobile
+            const briefToggle = document.getElementById('mobileBriefToggle');
+            const briefPanel = document.getElementById('briefPanel');
+            if (briefToggle && briefPanel) {
+                briefToggle.addEventListener('click', function() {
+                    const expanded = briefToggle.getAttribute('aria-expanded') === 'true';
+                    briefToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+                    briefPanel.classList.toggle('mobile-collapsed', expanded);
                 });
             }
 
-            // Add form submission prevention
+            // Section quick-tap buttons
+            document.querySelectorAll('.section-seg-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    syncSectionPills(this.dataset.section || '');
+                });
+            });
+
             const form = document.getElementById('loginForm');
             let isSubmitting = false;
 
@@ -1328,96 +1257,113 @@
                 isSubmitting = true;
                 const submitButton = form.querySelector('button[type="submit"]');
                 submitButton.disabled = true;
-                submitButton.innerHTML = '<span>Submitting...</span><i class="fas fa-spinner fa-spin"></i>';
+                submitButton.innerHTML = '<span>Starting...</span>';
             });
+
+            validateForm();
+            updateAuidSegments('', false);
+            setInterval(pollQuizGate, 3000);
         });
 
+        const AUID_REGEX = /^AGS[A-Z0-9]{3}MCA[A-Z0-9]{3}$/;
+        let auidAvailable = false;
+        let auidCheckTimer = null;
+
+        async function checkAuidAvailability(auid) {
+            const hint = document.getElementById('auidHint');
+            if (!AUID_REGEX.test(auid)) {
+                auidAvailable = false;
+                updateAuidSegments(auid, false);
+                if (hint) {
+                    if (!auid) {
+                        hint.textContent = '12 characters · Format: AGSxxxMCAxxx';
+                        hint.className = 'field-hint';
+                    } else {
+                        hint.textContent = 'Must be 12 alphanumeric chars matching AGSxxxMCAxxx';
+                        hint.className = 'field-hint err';
+                    }
+                }
+                validateForm();
+                return;
+            }
+
+            if (hint) {
+                hint.textContent = 'Checking AUID uniqueness...';
+                hint.className = 'field-hint';
+            }
+
+            try {
+                const resp = await fetch(`/api/check-auid?auid=${encodeURIComponent(auid)}`, { cache: 'no-store' });
+                const data = await resp.json();
+                auidAvailable = Boolean(data.valid_format && data.available);
+                updateAuidSegments(auid, auidAvailable);
+                if (hint) {
+                    if (auidAvailable) {
+                        hint.textContent = `${auid} · Valid & available`;
+                        hint.className = 'field-hint ok';
+                    } else {
+                        hint.textContent = `${auid} is already registered`;
+                        hint.className = 'field-hint err';
+                    }
+                }
+            } catch (err) {
+                auidAvailable = true;
+                updateAuidSegments(auid, true);
+            }
+            validateForm();
+        }
+
         function handleLoginAndSubmit(event) {
-            // Store data in session storage
-            const name = document.getElementById('name').value;
-            const dob = document.getElementById('dob').value;
-            const puCollege = document.getElementById('puCollege').value;
-            const stream = document.getElementById('stream').value;
-            const mobile = document.getElementById('mobile').value;
-            const address = document.getElementById('address').value;
+            const auidInput = document.getElementById('augsId');
+            const normalizedAuid = auidInput.value.trim().toUpperCase();
+            auidInput.value = normalizedAuid;
 
-            // Store in sessionStorage for later use
-            sessionStorage.setItem('name', name);
-            sessionStorage.setItem('dob', dob);
-            sessionStorage.setItem('puCollege', puCollege);
-            sessionStorage.setItem('stream', stream);
-            sessionStorage.setItem('mobile', mobile);
-            sessionStorage.setItem('address', address);
-            sessionStorage.setItem('phone', mobile);
-
-            // Let the form submit normally to the backend
+            if (!examEnabled || !AUID_REGEX.test(normalizedAuid) || !auidAvailable) {
+                event.preventDefault();
+                return false;
+            }
+            sessionStorage.setItem('name', document.getElementById('name').value.trim());
+            sessionStorage.setItem('studentClass', document.getElementById('studentClass').value.trim());
+            sessionStorage.setItem('augsId', normalizedAuid);
+            sessionStorage.setItem('section', document.getElementById('section').value.trim());
             return true;
         }
 
-        function handleLogin(event) {
-            event.preventDefault();
-            
-            // Get form values
-            const name = document.getElementById('name').value;
-            const dob = document.getElementById('dob').value;
-            const puCollege = document.getElementById('puCollege').value;
-            const stream = document.getElementById('stream').value;
-            const mobile = document.getElementById('mobile').value;
-            const address = document.getElementById('address').value;
-
-            // Generate a seat number
-            const seatNumber = generateSeatNumber();
-
-            // Store in sessionStorage for later use
-            sessionStorage.setItem('name', name);
-            sessionStorage.setItem('dob', dob);
-            sessionStorage.setItem('puCollege', puCollege);
-            sessionStorage.setItem('stream', stream);
-            sessionStorage.setItem('mobile', mobile);
-            sessionStorage.setItem('address', address);
-            sessionStorage.setItem('seatNumber', seatNumber);
-            sessionStorage.setItem('phone', mobile);
-
-            // Redirect to exam page
-            window.location.href = '/exam';
-            return false;
-        }
-
-        function generateSeatNumber() {
-            return Math.floor(100000 + Math.random() * 900000);
-        }
-
-        // Add this new function for form validation
         function validateForm() {
             const name = document.getElementById('name').value.trim();
-            const dob = document.getElementById('dob').value.trim();
-            const stream = document.getElementById('stream').value.trim();
-            const mobile = document.getElementById('mobile').value.trim();
-            const address = document.getElementById('address').value.trim();
-            const puCollege = document.getElementById('puCollege').value.trim();
-            
+            const studentClass = document.getElementById('studentClass').value.trim().toUpperCase();
+            const auid = document.getElementById('augsId').value.trim().toUpperCase();
+            const section = document.getElementById('section').value.trim().toUpperCase();
+
             const beginBtn = document.getElementById('beginBtn');
-            
-            // Check if all fields are filled
-            if (name && dob && stream && mobile && address && puCollege) {
-                // Additional validation for mobile number
-                if (mobile.length === 10 && /^\d+$/.test(mobile)) {
-                    beginBtn.disabled = false;
-                    beginBtn.classList.add('enabled');
-                } else {
-                    beginBtn.disabled = true;
-                    beginBtn.classList.remove('enabled');
-                }
-            } else {
-                beginBtn.disabled = true;
-                beginBtn.classList.remove('enabled');
-            }
+            const valid = Boolean(
+                examEnabled &&
+                name.length >= 2 &&
+                studentClass === 'MCA' &&
+                (section === 'A' || section === 'B') &&
+                AUID_REGEX.test(auid) &&
+                auidAvailable
+            );
+            beginBtn.disabled = !valid;
+            beginBtn.classList.toggle('enabled', valid);
         }
 
-        // Add input event listeners to all form fields
+        document.getElementById('augsId').addEventListener('input', function() {
+            const cleaned = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+            if (this.value !== cleaned) this.value = cleaned;
+            auidAvailable = false;
+            updateAuidSegments(cleaned, false);
+            validateForm();
+            clearTimeout(auidCheckTimer);
+            auidCheckTimer = setTimeout(() => checkAuidAvailability(cleaned), 250);
+        });
+
         document.querySelectorAll('.login-form input, .login-form select').forEach(input => {
-            input.addEventListener('input', validateForm);
+            if (input.id !== 'augsId') {
+                input.addEventListener('input', validateForm);
+                input.addEventListener('change', validateForm);
+            }
         });
     </script>
 </body>
-</html> 
+</html>

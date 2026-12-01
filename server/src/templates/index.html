@@ -3,1010 +3,951 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Results Dashboard</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Admin Console — Freshers Day IT Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-        
         :root {
-            --primary-color: #3DD598;
-            --secondary-color: #286053;
-            --bg-dark: #1F2128;
-            --card-dark: #2A2C35;
-            --text-light: #ffffff;
-            --text-gray: #8A8B92;
-            --border-dark: #363842;
-            --success-color: #3DD598;
-            --warning-color: #FFB572;
-            --danger-color: #FF6B6B;
+            --bg: #0a0a0c;
+            --surface: #131316;
+            --surface-elevated: #1a1a1f;
+            --surface-subtle: #101013;
+            --ink: #f4f4f5;
+            --ink-muted: #a1a1aa;
+            --ink-faint: #71717a;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --copper: #f0884a;
+            --copper-soft: #f3a678;
+            --copper-glow: rgba(240, 136, 74, 0.16);
+            --gold-title: #e6d38a;
+            --success: #34d399;
+            --success-bg: rgba(52, 211, 153, 0.12);
+            --danger: #f87171;
+            --danger-bg: rgba(248, 113, 113, 0.12);
+            --warn: #fbbf24;
+            --warn-bg: rgba(251, 191, 36, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
         body {
-            background-color: var(--bg-dark);
-            font-family: 'Inter', sans-serif;
-            color: var(--text-light);
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 50% 0%, #17151a 0%, var(--bg) 55%);
+            color: var(--ink);
             min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* Custom Scrollbar Styles */
-        ::-webkit-scrollbar {
-            width: 10px;
-            height: 10px;
+        /* Institutional Header */
+        .institution-header {
+            background: rgba(13, 13, 16, 0.94);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            backdrop-filter: blur(10px);
         }
 
-        ::-webkit-scrollbar-track {
-            background: var(--bg-dark);
-            border-radius: 5px;
+        .institution-header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
         }
 
-        ::-webkit-scrollbar-thumb {
-            background: var(--primary-color);
-            border-radius: 5px;
-            border: 2px solid var(--bg-dark);
-            transition: all 0.3s ease;
+        .header-logo-left {
+            height: 46px;
+            width: auto;
+            object-fit: contain;
+            flex-shrink: 0;
         }
 
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--secondary-color);
-            transform: scale(1.1);
+        .header-logo-right {
+            height: 50px;
+            width: auto;
+            object-fit: contain;
+            flex-shrink: 0;
         }
 
-        /* For Firefox */
-        * {
-            scrollbar-width: thin;
-            scrollbar-color: var(--primary-color) var(--bg-dark);
+        .institution-meta {
+            text-align: center;
         }
 
-        .dashboard-container {
-            display: grid;
-            grid-template-columns: 280px 1fr;
-            min-height: 100vh;
-            gap: 1.5rem;
-            padding: 1.5rem;
-        }
-
-        .sidebar {
-            background: var(--card-dark);
-            padding: 2rem;
-            border-radius: 20px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-        }
-
-        .sidebar-brand {
-            font-size: 1.75rem;
+        .institution-meta h1 {
+            font-size: 1.05rem;
             font-weight: 700;
-            color: var(--text-light);
-            margin-bottom: 3rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--gold-title);
+            margin-bottom: 2px;
+        }
+
+        .institution-meta p {
+            font-size: 0.74rem;
+            color: var(--ink-muted);
+            line-height: 1.4;
+        }
+
+        /* Sub-navigation Bar */
+        .admin-subbar {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            background: rgba(16, 16, 19, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 24px;
+        }
+
+        .admin-subbar-inner {
+            max-width: 1280px;
+            margin: 0 auto;
             display: flex;
             align-items: center;
-            gap: 1rem;
-            padding: 0.5rem;
-            border-radius: 12px;
-            background: rgba(61, 213, 152, 0.1);
-        }
-
-        .sidebar-brand i {
-            color: var(--primary-color);
-            font-size: 2rem;
-        }
-
-        .sidebar-brand span {
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .sidebar-menu {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .sidebar-menu li {
-            margin-bottom: 0.75rem;
-        }
-
-        .sidebar-menu a {
-            display: flex;
-            align-items: center;
-            padding: 1rem 1.5rem;
-            color: var(--text-gray);
-            text-decoration: none;
-            border-radius: 12px;
-            transition: all 0.3s ease;
-            gap: 1rem;
-            font-weight: 500;
-        }
-
-        .sidebar-menu a:hover,
-        .sidebar-menu a.active {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--primary-color);
-            transform: translateX(5px);
-        }
-
-        .sidebar-menu a i {
-            font-size: 1.25rem;
-        }
-
-        .main-content {
-            background: var(--card-dark);
-            border-radius: 20px;
-            padding: 2rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-        }
-
-        .dashboard-header {
-            display: flex;
             justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .brand-cluster {
+            display: flex;
             align-items: center;
-            margin-bottom: 2.5rem;
-            padding: 0 1rem;
+            gap: 12px;
+        }
+
+        .eyebrow-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--copper);
+            background: rgba(240, 136, 74, 0.12);
+            border: 1px solid rgba(240, 136, 74, 0.35);
+            padding: 3px 10px;
+            border-radius: 6px;
         }
 
         .page-title {
-            font-size: 2rem;
+            font-size: 0.96rem;
             font-weight: 600;
-            color: var(--text-light);
-            position: relative;
-            padding-left: 1rem;
+            color: var(--ink);
         }
 
-        .page-title::before {
+        .nav-tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-pill {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--ink-muted);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .nav-pill:hover {
+            border-color: var(--border-strong);
+            color: var(--ink);
+        }
+
+        .nav-pill.active {
+            background: var(--copper-soft);
+            border-color: var(--copper-soft);
+            color: #111113;
+        }
+
+        /* Main Shell */
+        .admin-shell {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Live Quiz Control Strip */
+        .quiz-controls-bar {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .control-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .control-info h4 {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .control-info p {
+            font-size: 0.82rem;
+            color: var(--ink-muted);
+        }
+
+        .control-status-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .pill-on {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+
+        .pill-off {
+            background: rgba(240, 136, 74, 0.14);
+            color: var(--copper);
+            border: 1px solid rgba(240, 136, 74, 0.35);
+        }
+
+        .switch-toggle {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .switch-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: #27272d;
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            transition: 0.2s;
+        }
+
+        .switch-slider::before {
             content: '';
             position: absolute;
-            left: 0;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 4px;
-            height: 24px;
-            background: var(--primary-color);
-            border-radius: 2px;
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: var(--ink);
+            border-radius: 50%;
+            transition: 0.2s;
         }
 
-        .search-bar {
-            position: relative;
-            width: 350px;
+        .switch-toggle input:checked + .switch-slider {
+            background: var(--copper-soft);
+            border-color: var(--copper-soft);
+        }
+
+        .switch-toggle input:checked + .switch-slider::before {
+            transform: translateX(24px);
+            background: #111113;
+        }
+
+        /* Overview Stats Grid */
+        .overview-cards {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .overview-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stat-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--ink-faint);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-label i {
+            color: var(--copper);
+        }
+
+        .overview-card h3 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.65rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        /* Panels */
+        .panel-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .live-pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--copper);
+            box-shadow: 0 0 8px var(--copper);
+            display: inline-block;
+        }
+
+        .count-chip {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--copper-soft);
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            padding: 3px 10px;
+            border-radius: 6px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .search-input {
-            width: 100%;
-            padding: 1rem 1rem 1rem 3rem;
-            background: var(--bg-dark);
-            border: 1px solid var(--border-dark);
-            border-radius: 12px;
-            color: var(--text-light);
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            color: var(--ink);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            min-width: 220px;
         }
 
         .search-input:focus {
             outline: none;
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(61, 213, 152, 0.1);
+            border-color: var(--copper);
+            box-shadow: 0 0 0 3px var(--copper-glow);
         }
 
-        .search-icon {
-            position: absolute;
-            left: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-gray);
-        }
-
-        .overview-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2.5rem;
-        }
-
-        .overview-card {
-            background: var(--bg-dark);
-            padding: 2rem;
-            border-radius: 16px;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s ease;
-            border: 1px solid var(--border-dark);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-
-        .overview-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-        }
-
-        .overview-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
-        }
-
-        .overview-card i {
-            font-size: 2.5rem;
-            color: var(--primary-color);
-            margin-bottom: 1rem;
-        }
-
-        .overview-card h3 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-            color: var(--text-light);
-        }
-
-        .overview-card p {
-            color: var(--text-gray);
-            margin: 0;
-            font-size: 1rem;
-            font-weight: 500;
-        }
-
-        .student-cards {
-            display: grid;
-            gap: 1.5rem;
-            margin-top: 1.5rem;
-            grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
-        }
-
-        .student-card {
-            background: var(--bg-dark);
-            border-radius: 16px;
-            overflow: hidden;
-            border: 1px solid var(--border-dark);
-            transition: all 0.3s ease;
-            margin-bottom: 1rem;
-            padding: 1.5rem;
-            cursor: pointer;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-        }
-
-        .student-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-        }
-
-        .student-card.active {
-            border-color: var(--primary-color);
-            background: rgba(61, 213, 152, 0.05);
-        }
-
-        .student-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-        }
-
-        .student-details h3 {
-            font-size: 1.5rem;
-            margin: 0 0 0.5rem 0;
-            color: var(--text-light);
-            font-weight: 600;
-        }
-
-        .student-meta {
-            color: var(--text-gray);
-            font-size: 0.95rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .student-meta i {
-            color: var(--primary-color);
-        }
-
-        .score-badge {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--primary-color);
-            padding: 0.75rem 1.25rem;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 1.1rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            box-shadow: 0 2px 4px rgba(61, 213, 152, 0.1);
-        }
-
-        .score-badge i {
-            font-size: 1.2rem;
-        }
-
-        .personal-details {
-            display: none;
-            margin-top: 1.5rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--border-dark);
-            animation: fadeIn 0.3s ease;
-        }
-
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .info-item {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            padding: 1rem;
-            background: rgba(61, 213, 152, 0.05);
-            border-radius: 12px;
-            transition: all 0.3s ease;
-            border: 1px solid rgba(61, 213, 152, 0.1);
-        }
-
-        .info-item:hover {
-            background: rgba(61, 213, 152, 0.1);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 6px rgba(61, 213, 152, 0.1);
-        }
-
-        .info-label {
-            color: var(--text-gray);
-            font-size: 0.9rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .info-label i {
-            color: var(--primary-color);
-        }
-
-        .info-value {
-            color: var(--text-light);
-            font-size: 1rem;
-            font-weight: 500;
-        }
-
-        .section-scores-preview {
-            background: rgba(61, 213, 152, 0.05);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-top: 1.5rem;
-            border: 1px solid rgba(61, 213, 152, 0.1);
-        }
-
-        .section-score {
-            display: grid;
-            grid-template-columns: 120px 1fr 80px;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 1rem;
-            padding: 0.75rem;
-            background: rgba(61, 213, 152, 0.05);
+        .btn-ghost {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            color: var(--ink);
             border-radius: 8px;
-            transition: all 0.3s ease;
-            border: 1px solid rgba(61, 213, 152, 0.1);
+            padding: 8px 13px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: border-color 0.15s ease;
         }
 
-        .section-score:hover {
-            background: rgba(61, 213, 152, 0.1);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 6px rgba(61, 213, 152, 0.1);
+        .btn-ghost:hover {
+            border-color: var(--copper);
         }
 
-        .section-name {
-            color: var(--text-gray);
-            font-size: 0.9rem;
-            font-weight: 500;
+        .btn-copper {
+            background: var(--copper-soft);
+            border: 1px solid var(--copper-soft);
+            color: #111113;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-copper:hover {
+            background: var(--copper);
+            border-color: var(--copper);
+        }
+
+        /* Security Feed */
+        .security-feed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .alert-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: var(--danger-bg);
+            border: 1px solid rgba(248, 113, 113, 0.28);
+            flex-wrap: wrap;
+        }
+
+        .alert-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--ink);
+            display: block;
+        }
+
+        .alert-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--ink-muted);
+        }
+
+        .alert-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Badges */
+        .device-pill,
+        .violation-badge,
+        .meta-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--surface-subtle);
+            color: var(--ink-muted);
+        }
+
+        .device-pill.mobile {
+            color: var(--copper-soft);
+            border-color: rgba(240, 136, 74, 0.35);
+            background: rgba(240, 136, 74, 0.1);
+        }
+
+        .violation-clean {
+            color: var(--success);
+            border-color: rgba(52, 211, 153, 0.3);
+            background: var(--success-bg);
+        }
+
+        .violation-warn {
+            color: var(--warn);
+            border-color: rgba(251, 191, 36, 0.35);
+            background: var(--warn-bg);
+        }
+
+        .violation-danger {
+            color: var(--danger);
+            border-color: rgba(248, 113, 113, 0.4);
+            background: var(--danger-bg);
+        }
+
+        /* Participant Cards Grid */
+        .dashboard-student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 12px;
+        }
+
+        .dashboard-student-card {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            transition: border-color 0.15s ease;
+        }
+
+        .dashboard-student-card:hover {
+            border-color: rgba(240, 136, 74, 0.45);
+        }
+
+        .student-info-dashboard {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .student-info-dashboard h3 {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+
+        .student-details-dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .score-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .score-bar {
-            height: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
+            flex: 1;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
             overflow: hidden;
         }
 
         .score-progress {
             height: 100%;
-            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
-            border-radius: 4px;
-            transition: width 0.3s ease;
-            width: 0;
-            box-shadow: 0 2px 4px rgba(61, 213, 152, 0.2);
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--copper), var(--copper-soft));
+            transition: width 0.4s ease;
         }
 
-        .score-value {
-            color: var(--primary-color);
+        .score-value-dashboard {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
             font-weight: 600;
-            font-size: 0.95rem;
-            text-align: right;
+            color: var(--copper-soft);
+            white-space: nowrap;
         }
 
-        .view-details-btn {
-            width: 100%;
-            padding: 1rem;
-            background: var(--primary-color);
-            color: var(--text-light);
-            border: none;
-            border-radius: 12px;
-            font-weight: 500;
-            display: flex;
+        .quick-view-btn {
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            color: var(--ink-muted);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .quick-view-btn:hover {
+            color: var(--copper-soft);
+            border-color: var(--copper);
+        }
+
+        .card-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-danger-icon {
+            background: var(--surface);
+            border: 1px solid rgba(248, 113, 113, 0.32);
+            color: var(--danger);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 1.5rem;
-            box-shadow: 0 4px 6px rgba(61, 213, 152, 0.2);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
         }
 
-        .view-details-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 8px rgba(61, 213, 152, 0.3);
+        .btn-danger-icon:hover {
+            background: var(--danger-bg);
+            border-color: var(--danger);
         }
 
-        .view-details-btn i {
-            font-size: 1.2rem;
+        .btn-danger {
+            background: var(--danger-bg);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            color: var(--danger);
+            border-radius: 8px;
+            padding: 8px 13px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
         }
 
-        .question-modal {
+        .btn-danger:hover {
+            background: rgba(248, 113, 113, 0.22);
+            border-color: var(--danger);
+        }
+
+        .select-checkbox {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--copper);
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .dashboard-student-card.selected-card {
+            border-color: var(--copper);
+            background: rgba(240, 136, 74, 0.06);
+        }
+
+        .bulk-action-bar {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 1000;
-            overflow-y: auto;
-            backdrop-filter: blur(5px);
-        }
-
-        .modal-content {
-            position: relative;
-            background: var(--bg-dark);
-            margin: 2rem auto;
-            width: 90%;
-            max-width: 800px;
-            border-radius: 20px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
-        }
-
-        .modal-header {
-            padding: 1.5rem;
-            border-bottom: 1px solid var(--border-dark);
-        }
-
-        .modal-header h3 {
-            color: var(--text-light);
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin: 0;
-        }
-
-        .modal-body {
-            padding: 1.5rem;
-            max-height: 70vh;
-            overflow-y: auto;
-        }
-
-        .close-modal {
-            position: absolute;
-            top: 1rem;
-            right: 1rem;
-            background: rgba(61, 213, 152, 0.1);
-            border: none;
-            color: var(--text-gray);
-            font-size: 1.5rem;
-            cursor: pointer;
-            padding: 0.5rem;
-            border-radius: 50%;
-            transition: all 0.3s ease;
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 2px 4px rgba(61, 213, 152, 0.1);
-        }
-
-        .close-modal:hover {
-            background: rgba(61, 213, 152, 0.2);
-            color: var(--text-light);
-            transform: rotate(90deg);
-        }
-
-        .total-summary {
-            background: rgba(61, 213, 152, 0.1);
-            padding: 1.5rem;
-            border-radius: 16px;
-            margin-bottom: 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border: 1px solid rgba(61, 213, 152, 0.2);
-            box-shadow: 0 4px 6px rgba(61, 213, 152, 0.1);
-        }
-
-        .summary-text {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: var(--text-light);
-        }
-
-        .summary-percentage {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--primary-color);
-        }
-
-        .section-questions {
-            background: var(--card-dark);
-            border-radius: 16px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .section-title {
-            color: var(--text-light);
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin: 0 0 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .section-title i {
-            color: var(--primary-color);
-        }
-
-        .questions-list {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .question-item {
-            background: var(--bg-dark);
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1500;
+            background: rgba(19, 19, 22, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(240, 136, 74, 0.45);
             border-radius: 12px;
-            padding: 1.25rem;
-            border-left: 4px solid transparent;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .question-item:hover {
-            transform: translateX(5px);
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        .question-item.correct {
-            border-left-color: var(--success-color);
-        }
-
-        .question-item.incorrect {
-            border-left-color: var(--danger-color);
-        }
-
-        .question-header {
-            display: flex;
+            padding: 10px 16px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
             align-items: center;
-            gap: 1rem;
-            margin-bottom: 1rem;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
-        .question-number {
-            background: rgba(61, 213, 152, 0.1);
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            color: var(--primary-color);
-            font-weight: 500;
-        }
-
-        .question-text {
-            color: var(--text-light);
-            font-weight: 500;
-            font-size: 1.1rem;
-        }
-
-        .answers-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-
-        .answer-item {
-            padding: 1rem;
-            border-radius: 8px;
-            background: rgba(61, 213, 152, 0.05);
-            border: 1px solid rgba(61, 213, 152, 0.1);
-            transition: all 0.3s ease;
-        }
-
-        .answer-item:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 6px rgba(61, 213, 152, 0.1);
-        }
-
-        .answer-item.correct {
-            background: rgba(34, 197, 94, 0.1);
-            border: 1px solid rgba(34, 197, 94, 0.2);
-        }
-
-        .answer-item.incorrect {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.2);
-        }
-
-        .answer-label {
-            color: var(--text-gray);
-            font-size: 0.9rem;
-            margin-bottom: 0.5rem;
-        }
-
-        .answer-text {
-            color: var(--text-light);
-            font-weight: 500;
-        }
-
-        @media (max-width: 768px) {
-            .dashboard-container {
-                grid-template-columns: 1fr;
-                padding: 1rem;
-            }
-            
-            .sidebar {
-                display: none;
-            }
-
-            .search-bar {
-                width: 100%;
-            }
-
-            .info-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .answers-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .no-data-message {
-            text-align: center;
-            padding: 2rem;
-            background: rgba(61, 213, 152, 0.05);
-            border-radius: 12px;
-            border: 1px dashed rgba(61, 213, 152, 0.2);
-            margin: 1rem 0;
-        }
-
-        .no-data-message i {
-            font-size: 2rem;
-            color: var(--text-gray);
-            margin-bottom: 1rem;
-        }
-
-        .no-data-message p {
-            color: var(--text-gray);
-            margin: 0;
-            font-size: 0.95rem;
-        }
-
-        .no-scores {
-            text-align: center;
-            padding: 2rem;
-            color: var(--text-gray);
+        .bulk-action-bar.show {
             display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1rem;
         }
 
-        .no-scores i {
-            font-size: 2rem;
-            color: var(--text-gray);
-        }
-
-        .no-scores p {
-            margin: 0;
-            font-size: 0.95rem;
-        }
-
-        .student-list-header {
-            background: var(--card-dark);
-            padding: 1.5rem;
-            border-radius: 16px;
-            margin: 2rem 0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .header-left h2 {
-            font-size: 1.5rem;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .header-left i {
-            color: var(--primary-color);
-        }
-
-        .student-count {
-            background: rgba(61, 213, 152, 0.1);
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            color: var(--primary-color);
-            font-size: 0.9rem;
-            font-weight: 500;
-        }
-
-        .student-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-            gap: 1.5rem;
-            padding: 1rem 0;
-        }
-
-        .student-card {
-            background: var(--card-dark);
-            border-radius: 16px;
-            padding: 1.5rem;
-            border: 1px solid var(--border-dark);
-            transition: all 0.3s ease;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .student-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-            border-color: var(--primary-color);
-        }
-
-        .student-info {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .info-row {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            color: var(--text-gray);
-            font-size: 0.95rem;
-        }
-
-        .info-row i {
-            color: var(--primary-color);
-            font-size: 1rem;
-        }
-
-        .view-details-btn {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--primary-color);
-            border: 1px solid rgba(61, 213, 152, 0.2);
-            padding: 0.75rem;
-            border-radius: 12px;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: auto;
-        }
-
-        .view-details-btn:hover {
-            background: var(--primary-color);
-            color: var(--text-light);
-            transform: translateY(-2px);
-        }
-
-        .score-badge {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--primary-color);
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
+        .bulk-count-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
             font-weight: 600;
-            font-size: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
+            color: var(--copper-soft);
         }
 
+        /* Participants Table */
         .student-table-container {
-            background: var(--card-dark);
-            border-radius: 16px;
-            padding: 1.5rem;
-            margin-top: 1.5rem;
             overflow-x: auto;
         }
 
         .student-table {
             width: 100%;
-            border-collapse: separate;
-            border-spacing: 0 0.75rem;
+            border-collapse: collapse;
         }
 
-        .student-table thead th {
-            background: var(--bg-dark);
-            color: var(--text-gray);
-            font-weight: 500;
+        .student-table th {
             text-align: left;
-            padding: 1rem;
-            font-size: 0.95rem;
-            border-bottom: 2px solid var(--border-dark);
-        }
-
-        .student-table tbody tr {
-            background: var(--bg-dark);
-            transition: all 0.3s ease;
-        }
-
-        .student-table tbody tr:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--ink-faint);
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
         }
 
         .student-table td {
-            padding: 1rem;
-            color: var(--text-light);
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+            color: var(--ink);
             vertical-align: middle;
         }
 
-        .student-name {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-weight: 500;
-        }
-
-        .student-name i {
-            color: var(--primary-color);
-            font-size: 1.1rem;
-        }
-
-        .college-name {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            color: var(--text-gray);
-        }
-
-        .college-name i {
-            color: var(--primary-color);
-            font-size: 1rem;
-        }
-
-        .stream-badge {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--primary-color);
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            display: inline-block;
+        .student-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.02);
         }
 
         .score-pill {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--primary-color);
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
             font-weight: 600;
-        }
-
-        .action-btn {
-            background: transparent;
-            border: 1px solid var(--primary-color);
-            color: var(--primary-color);
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
-        }
-
-        .action-btn:hover {
-            background: var(--primary-color);
-            color: var(--text-light);
-            transform: translateY(-2px);
-        }
-
-        .sort-btn {
-            background: rgba(61, 213, 152, 0.1);
-            border: 1px solid rgba(61, 213, 152, 0.2);
-            color: var(--text-light);
-            padding: 0.75rem 1.25rem;
-            border-radius: 8px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-
-        .sort-btn:hover {
-            background: rgba(61, 213, 152, 0.2);
-            transform: translateY(-2px);
-        }
-
-        .download-btn {
-            background: var(--primary-color);
-            color: var(--text-light);
-            border: none;
-            padding: 0.75rem 1.25rem;
-            border-radius: 8px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 6px rgba(61, 213, 152, 0.2);
-        }
-
-        .download-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 8px rgba(61, 213, 152, 0.3);
-        }
-
-        .no-data {
-            text-align: center;
+            color: var(--copper-soft);
         }
 
         .no-data-message {
             display: flex;
-            flex-direction: column;
             align-items: center;
-            gap: 1rem;
-            padding: 2rem;
+            justify-content: center;
+            gap: 8px;
+            padding: 20px;
+            color: var(--ink-faint);
+            font-size: 0.88rem;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
         }
 
-        .no-data-message i {
-            font-size: 2rem;
-            color: var(--text-gray);
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            padding: 20px;
+            overflow-y: auto;
         }
 
-        .no-data-message p {
-            color: var(--text-gray);
-            margin: 0;
-            font-size: 1rem;
+        .modal-content {
+            max-width: 780px;
+            margin: 24px auto;
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface-subtle);
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .modal-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .close-modal {
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            color: var(--ink);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .modal-body {
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .section-scores-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+        }
+
+        .section-score-card {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .section-score-card h4 {
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .enhanced-questions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .question-card {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .question-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+        }
+
+        .answers-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 0.84rem;
+        }
+
+        .answer-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+
+        /* Live Alert Toast */
+        .admin-alert-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 4000;
+            background: #1a1215;
+            border: 1px solid rgba(248, 113, 113, 0.55);
+            color: var(--ink);
+            padding: 14px 16px;
+            border-radius: 12px;
+            max-width: 360px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+            display: none;
+        }
+
+        .admin-alert-toast.show {
+            display: block;
+        }
+
+        @media (max-width: 1024px) {
+            .overview-cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
 
         @media (max-width: 768px) {
-            .student-table-container {
-                padding: 1rem;
+            .institution-header {
+                padding: 10px 14px;
+            }
+
+            .institution-header-inner {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px 14px;
+                text-align: center;
+            }
+
+            .header-logo-left {
+                height: 34px;
+                justify-self: end;
+            }
+
+            .header-logo-right {
+                height: 36px;
+                justify-self: start;
+            }
+
+            .institution-meta {
+                grid-column: 1 / -1;
+                order: 3;
+            }
+
+            .institution-meta h1 {
+                font-size: 0.88rem;
+            }
+
+            .institution-meta p {
+                font-size: 0.66rem;
+            }
+
+            .admin-subbar {
+                padding: 10px 14px;
+            }
+
+            .admin-shell {
+                padding: 14px;
+                gap: 14px;
+            }
+
+            .quiz-controls-bar,
+            .overview-cards,
+            .dashboard-student-grid,
+            .answers-comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .search-input {
+                width: 100%;
+                min-width: 0;
             }
 
             .student-table thead {
@@ -1015,1257 +956,248 @@
 
             .student-table tbody tr {
                 display: block;
-                margin-bottom: 1rem;
-                padding: 1rem;
-                border-radius: 12px;
+                background: var(--surface-subtle);
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 12px;
+                margin-bottom: 10px;
             }
 
             .student-table td {
-                display: block;
-                padding: 0.5rem 0;
-                text-align: left;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 6px 0;
+                border-bottom: 1px solid var(--border);
             }
 
-            .student-table td:before {
+            .student-table td:last-child {
+                border-bottom: none;
+                padding-top: 10px;
+            }
+
+            .student-table td::before {
                 content: attr(data-label);
-                font-weight: 500;
-                color: var(--text-gray);
-                display: block;
-                margin-bottom: 0.5rem;
-            }
-        }
-
-        .dashboard-student-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1rem;
-            padding: 1rem 0;
-        }
-
-        .dashboard-student-card {
-            background: var(--bg-dark);
-            border-radius: 12px;
-            padding: 1.25rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            transition: all 0.3s ease;
-            border: 1px solid var(--border-dark);
-            position: relative;
-        }
-
-        .dashboard-student-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            border-color: var(--primary-color);
-        }
-
-        .student-avatar {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: rgba(61, 213, 152, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .student-avatar i {
-            font-size: 1.5rem;
-            color: var(--primary-color);
-        }
-
-        .student-info-dashboard {
-            flex: 1;
-        }
-
-        .student-info-dashboard h3 {
-            font-size: 1.1rem;
-            margin: 0 0 0.5rem 0;
-            color: var(--text-light);
-            font-weight: 600;
-        }
-
-        .student-details-dashboard {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 0.75rem;
-        }
-
-        .college-badge {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.85rem;
-            color: var(--text-gray);
-        }
-
-        .college-badge i {
-            color: var(--primary-color);
-            font-size: 0.9rem;
-        }
-
-        .stream-tag {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--primary-color);
-            padding: 0.25rem 0.75rem;
-            border-radius: 12px;
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-
-        .score-container {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .score-bar {
-            flex: 1;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 3px;
-            overflow: hidden;
-        }
-
-        .score-progress {
-            height: 100%;
-            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
-            border-radius: 3px;
-            transition: width 0.3s ease;
-        }
-
-        .score-value-dashboard {
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--primary-color);
-            min-width: 60px;
-            text-align: right;
-        }
-
-        .quick-view-btn {
-            background: transparent;
-            border: none;
-            color: var(--text-gray);
-            padding: 0.5rem;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            position: absolute;
-            top: 0.75rem;
-            right: 0.75rem;
-        }
-
-        .quick-view-btn:hover {
-            color: var(--primary-color);
-            transform: scale(1.1);
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 1000;
-            overflow-y: auto;
-        }
-
-        .modal-content {
-            background: var(--bg-dark);
-            border-radius: 16px;
-            width: 90%;
-            max-width: 800px;
-            margin: 2rem auto;
-            position: relative;
-            border: 1px solid var(--border-dark);
-        }
-
-        .modal-header {
-            padding: 1.5rem;
-            border-bottom: 1px solid var(--border-dark);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .modal-header h3 {
-            margin: 0;
-            color: var(--text-light);
-            font-size: 1.5rem;
-        }
-
-        .close-modal {
-            background: transparent;
-            border: none;
-            color: var(--text-gray);
-            cursor: pointer;
-            font-size: 1.25rem;
-            padding: 0.5rem;
-            transition: all 0.3s ease;
-        }
-
-        .close-modal:hover {
-            color: var(--text-light);
-            transform: scale(1.1);
-        }
-
-        .modal-body {
-            padding: 1.5rem;
-        }
-
-        .student-overview {
-            background: var(--card-dark);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .overview-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 1.5rem;
-        }
-
-        .student-basic-info h4 {
-            margin: 0 0 0.5rem 0;
-            font-size: 1.25rem;
-            color: var(--text-light);
-        }
-
-        .student-basic-info p {
-            margin: 0;
-            color: var(--text-gray);
-            font-size: 0.95rem;
-        }
-
-        .total-score {
-            text-align: right;
-        }
-
-        .score-label {
-            display: block;
-            color: var(--text-gray);
-            font-size: 0.9rem;
-            margin-bottom: 0.25rem;
-        }
-
-        .score-value {
-            background: var(--primary-color);
-            color: var(--text-light);
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-weight: 600;
-        }
-
-        .student-details-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-        }
-
-        .detail-item {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .detail-item i {
-            color: var(--primary-color);
-            font-size: 1rem;
-        }
-
-        .detail-label {
-            color: var(--text-gray);
-            font-size: 0.9rem;
-        }
-
-        .detail-value {
-            color: var(--text-light);
-            font-size: 0.9rem;
-        }
-
-        .section-scores {
-            margin: 1.5rem 0;
-        }
-
-        .section-score-item {
-            background: var(--bg-dark);
-            border-radius: 16px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            border: 1px solid var(--border-dark);
-            transition: all 0.3s ease;
-        }
-
-        .section-score-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-        }
-
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1rem;
-        }
-
-        .section-name {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--text-light);
-        }
-
-        .section-stats {
-            display: flex;
-            align-items: center;
-            gap: 1.5rem;
-        }
-
-        .stat-item {
-            text-align: center;
-            padding: 0.75rem 1.25rem;
-            background: rgba(61, 213, 152, 0.1);
-            border-radius: 12px;
-            min-width: 100px;
-        }
-
-        .stat-label {
-            font-size: 0.85rem;
-            color: var(--text-gray);
-            margin-bottom: 0.25rem;
-        }
-
-        .stat-value {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--primary-color);
-        }
-
-        .section-progress {
-            margin-top: 1rem;
-            padding: 1rem;
-            background: var(--card-dark);
-            border-radius: 12px;
-        }
-
-        .progress-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.75rem;
-        }
-
-        .progress-label {
-            font-size: 0.9rem;
-            color: var(--text-gray);
-        }
-
-        .progress-value {
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--text-light);
-        }
-
-        .progress-bar {
-            height: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            border-radius: 4px;
-            transition: width 0.5s ease;
-        }
-
-        .performance-indicator {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-top: 0.75rem;
-            font-size: 0.9rem;
-        }
-
-        .indicator-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-        }
-
-        @media (max-width: 768px) {
-            .modal-content {
-                width: 95%;
-                margin: 1rem auto;
-            }
-
-            .student-details-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .answer-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .question-status {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            font-weight: 500;
-        }
-
-        .question-item.correct .question-status {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--success-color);
-        }
-
-        .question-item.incorrect .question-status {
-            background: rgba(255, 107, 107, 0.1);
-            color: var(--danger-color);
-        }
-
-        .answer-header {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.75rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-gray);
-            font-size: 0.9rem;
-        }
-
-        .answer-content {
-            color: var(--text-light);
-            font-size: 1rem;
-            line-height: 1.5;
-            word-break: break-word;
-        }
-
-        .question-number {
-            background: var(--bg-dark);
-            color: var(--text-light);
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            font-weight: 500;
-        }
-
-        .section-score-item {
-            background: var(--bg-dark);
-            border-radius: 12px;
-            padding: 1.25rem;
-            margin-bottom: 1rem;
-            border: 1px solid var(--border-dark);
-        }
-
-        .score-pill {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--primary-color);
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-weight: 600;
-        }
-
-        .question-item {
-            background: var(--bg-dark);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-            border: 1px solid var(--border-dark);
-            transition: all 0.3s ease;
-        }
-
-        .question-item:hover {
-            transform: translateX(5px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .question-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 1rem;
-        }
-
-        .answer-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1rem;
-            margin-top: 1rem;
-        }
-
-        .answer-box {
-            background: var(--card-dark);
-            border-radius: 8px;
-            padding: 1rem;
-        }
-
-        .answer-box:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .answer-correct {
-            border-left: 4px solid var(--success-color);
-        }
-
-        .answer-incorrect {
-            border-left: 4px solid var(--danger-color);
-        }
-
-        @media (max-width: 768px) {
-            .answer-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* Enhanced Modal Styles */
-        .modal-content {
-            max-width: 900px;
-            background: var(--bg-dark);
-            border: none;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        }
-
-        .modal-title {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            width: 100%;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 1rem;
-        }
-
-        .action-icon-btn {
-            background: rgba(61, 213, 152, 0.1);
-            border: none;
-            color: var(--primary-color);
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .action-icon-btn:hover {
-            background: var(--primary-color);
-            color: var(--text-light);
-            transform: translateY(-2px);
-        }
-
-        .student-profile {
-            display: grid;
-            grid-template-columns: auto 1fr auto;
-            gap: 2rem;
-            align-items: center;
-            padding: 2rem;
-            background: var(--card-dark);
-            border-radius: 16px;
-            margin-bottom: 2rem;
-        }
-
-        .profile-avatar {
-            width: 80px;
-            height: 80px;
-            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .profile-avatar i {
-            font-size: 2.5rem;
-            color: var(--text-light);
-        }
-
-        .profile-info h4 {
-            font-size: 1.5rem;
-            margin: 0 0 0.5rem 0;
-        }
-
-        .profile-badges {
-            display: flex;
-            gap: 1rem;
-            margin-top: 1rem;
-        }
-
-        .profile-badge {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--primary-color);
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.9rem;
-        }
-
-        .performance-badge {
-            background: rgba(255, 181, 114, 0.1);
-            color: var(--warning-color);
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.9rem;
-        }
-
-        .score-circle {
-            position: relative;
-            width: 120px;
-            height: 120px;
-        }
-
-        .circular-chart {
-            width: 120px;
-            height: 120px;
-        }
-
-        .circle-bg {
-            fill: none;
-            stroke: rgba(255, 255, 255, 0.1);
-            stroke-width: 3;
-        }
-
-        .circle {
-            fill: none;
-            stroke: var(--primary-color);
-            stroke-width: 3;
-            stroke-linecap: round;
-            transition: stroke-dasharray 1s ease;
-        }
-
-        .score-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-        }
-
-        .score-text span {
-            display: block;
-        }
-
-        .score-text .score-label {
-            font-size: 0.8rem;
-            color: var(--text-gray);
-            margin-top: 0.25rem;
-        }
-
-        .student-stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-top: 2rem;
-        }
-
-        .stat-box {
-            background: var(--card-dark);
-            padding: 1.5rem;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            transition: all 0.3s ease;
-        }
-
-        .stat-box:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-        }
-
-        .stat-box i {
-            font-size: 1.5rem;
-            color: var(--primary-color);
-        }
-
-        .stat-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .stat-label {
-            color: var(--text-gray);
-            font-size: 0.9rem;
-        }
-
-        .stat-value {
-            color: var(--text-light);
-            font-size: 1rem;
-            font-weight: 500;
-        }
-
-        .performance-tabs {
-            display: flex;
-            gap: 1rem;
-            margin: 2rem 0;
-            border-bottom: 1px solid var(--border-dark);
-            padding-bottom: 1rem;
-        }
-
-        .tab-btn {
-            background: none;
-            border: none;
-            color: var(--text-gray);
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            transition: all 0.3s ease;
-        }
-
-        .tab-btn.active {
-            background: var(--primary-color);
-            color: var(--text-light);
-        }
-
-        .tab-btn:not(.active):hover {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--primary-color);
-        }
-
-        .tab-content {
-            position: relative;
-        }
-
-        .tab-pane {
-            display: none;
-            animation: fadeIn 0.3s ease;
-        }
-
-        .tab-pane.active {
-            display: block;
-        }
-
-        .analytics-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .analytics-card {
-            background: var(--card-dark);
-            padding: 1.5rem;
-            border-radius: 12px;
-        }
-
-        .analytics-card h4 {
-            margin: 0 0 1.5rem 0;
-            color: var(--text-light);
-            font-size: 1.1rem;
-        }
-
-        .summary-stats {
-            display: grid;
-            gap: 1rem;
-        }
-
-        .summary-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem;
-            background: var(--bg-dark);
-            border-radius: 8px;
-        }
-
-        .summary-label {
-            color: var(--text-gray);
-            font-size: 0.9rem;
-        }
-
-        .summary-value {
-            color: var(--primary-color);
-            font-weight: 600;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @media (max-width: 768px) {
-            .student-profile {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-
-            .profile-avatar {
-                margin: 0 auto;
-            }
-
-            .score-circle {
-                margin: 1rem auto;
-            }
-
-            .performance-tabs {
-                flex-wrap: wrap;
-            }
-
-            .tab-btn {
-                flex: 1;
-                min-width: 120px;
-            }
-        }
-
-        /* Streamlined Modal Styles */
-        .modal-content {
-            max-width: 800px;
-            background: var(--bg-dark);
-            border: none;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        }
-
-        .student-quick-info {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-
-        .student-quick-info h3 {
-            margin: 0;
-            color: var(--text-light);
-            font-size: 1.5rem;
-        }
-
-        .quick-stats {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-        }
-
-        .stream-pill, .score-pill {
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            font-weight: 500;
-        }
-
-        .stream-pill {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--primary-color);
-        }
-
-        .score-pill {
-            background: rgba(255, 181, 114, 0.1);
-            color: var(--warning-color);
-        }
-
-        .enhanced-questions-list {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        .question-card {
-            background: var(--card-dark);
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid var(--border-dark);
-            transition: all 0.3s ease;
-        }
-
-        .question-card:hover {
-            transform: translateX(5px);
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-        }
-
-        .question-header {
-            background: var(--bg-dark);
-            padding: 1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border-dark);
-        }
-
-        .question-number {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--text-light);
-            font-weight: 500;
-        }
-
-        .question-status {
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .status-correct {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--success-color);
-        }
-
-        .status-incorrect {
-            background: rgba(255, 107, 107, 0.1);
-            color: var(--danger-color);
-        }
-
-        .question-content {
-            padding: 1.5rem;
-        }
-
-        .question-text {
-            color: var(--text-light);
-            font-size: 1.1rem;
-            margin-bottom: 1.5rem;
-            line-height: 1.5;
-        }
-
-        .answers-comparison {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-
-        .answer-box {
-            background: var(--bg-dark);
-            padding: 1.25rem;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .answer-label {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
-            color: var(--text-gray);
-        }
-
-        .answer-text {
-            color: var(--text-light);
-            font-size: 1rem;
-            padding: 0.75rem;
-            border-radius: 6px;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .answer-correct {
-            border-left: 3px solid var(--success-color);
-        }
-
-        .answer-incorrect {
-            border-left: 3px solid var(--danger-color);
-        }
-
-        @media (max-width: 768px) {
-            .answers-comparison {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* Contact Info Styles */
-        .contact-info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-            margin: 1rem 0;
-        }
-
-        .contact-card {
-            background: var(--card-dark);
-            border-radius: 12px;
-            padding: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            transition: all 0.3s ease;
-            border: 1px solid var(--border-dark);
-        }
-
-        .contact-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            border-color: var(--primary-color);
-        }
-
-        .contact-icon {
-            width: 40px;
-            height: 40px;
-            background: rgba(61, 213, 152, 0.1);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .contact-icon i {
-            color: var(--primary-color);
-            font-size: 1.2rem;
-        }
-
-        .contact-details {
-            display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
-        }
-
-        .contact-label {
-            color: var(--text-gray);
-            font-size: 0.85rem;
-        }
-
-        .contact-value {
-            color: var(--text-light);
-            font-size: 0.95rem;
-            font-weight: 500;
-        }
-
-        @media (max-width: 480px) {
-            .contact-info-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* Section Scores Summary Styles */
-        .section-scores-summary {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .section-score-card {
-            background: var(--card-dark);
-            border-radius: 12px;
-            padding: 1.25rem;
-            border: 1px solid var(--border-dark);
-            transition: all 0.3s ease;
-        }
-
-        .section-score-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-            border-color: var(--primary-color);
-        }
-
-        .section-score-header {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 1rem;
-        }
-
-        .section-score-header i {
-            color: var(--primary-color);
-            font-size: 1.2rem;
-        }
-
-        .section-score-header h4 {
-            margin: 0;
-            color: var(--text-light);
-            font-size: 1.1rem;
-            font-weight: 600;
-        }
-
-        .section-score-stats {
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .section-score-progress {
-            position: relative;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
-            overflow: hidden;
-        }
-
-        .section-score-bar {
-            position: absolute;
-            top: 0;
-            left: 0;
-            height: 100%;
-            border-radius: 4px;
-            transition: width 0.5s ease;
-        }
-
-        .section-score-info {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .section-score-details {
-            display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
-        }
-
-        .section-score-label {
-            color: var(--text-gray);
-            font-size: 0.85rem;
-        }
-
-        .section-score-value {
-            color: var(--text-light);
-            font-size: 1rem;
-            font-weight: 500;
-        }
-
-        .section-score-percentage {
-            background: rgba(61, 213, 152, 0.1);
-            color: var(--primary-color);
-            padding: 0.5rem 0.75rem;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            font-weight: 600;
-        }
-
-        .score-excellent {
-            background: linear-gradient(90deg, #3DD598, #1DB954);
-        }
-
-        .score-good {
-            background: linear-gradient(90deg, #FFB572, #FF9A3D);
-        }
-
-        .score-needs-improvement {
-            background: linear-gradient(90deg, #FF6B6B, #FF4C4C);
-        }
-
-        @media (max-width: 768px) {
-            .section-scores-summary {
-                grid-template-columns: 1fr;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.72rem;
+                color: var(--ink-faint);
+                text-transform: uppercase;
             }
         }
     </style>
 </head>
 <body>
-    <div class="dashboard-container">
-        <aside class="sidebar">
-            <div class="sidebar-brand">
-                <i class="fas fa-graduation-cap"></i>
-                <span>ScoreSheet</span>
+    <header class="institution-header">
+        <div class="institution-header-inner">
+            <img src="/static/acharya-logo.png" alt="Acharya" class="header-logo-left">
+            <div class="institution-meta">
+                <h1>Acharya Institute of Graduate Studies</h1>
+                <p>NAAC Re-Accredited 'A+' · Affiliated to Dr. Manmohan Singh Bengaluru City University<br>Soladevanahalli, Bengaluru - 560107</p>
             </div>
-            <ul class="sidebar-menu">
-                <li><a href="#" class="active" data-page="dashboard"><i class="fas fa-home"></i>Dashboard</a></li>
-                <li><a href="#" data-page="students"><i class="fas fa-users"></i>Students</a></li>
-            </ul>
-        </aside>
+            <img src="/static/infinite-acuity-logo.png" alt="Infinite Acuity" class="header-logo-right">
+        </div>
+    </header>
 
-        <main class="main-content">
-            <div class="dashboard-header">
-                <h1 class="page-title">Dashboard</h1>
-                <div class="header-actions">
-                </div>
+    <div class="admin-subbar">
+        <div class="admin-subbar-inner">
+            <div class="brand-cluster">
+                <span class="eyebrow-badge">Admin Console</span>
+                <h2 class="page-title" id="pageTitle">Dashboard</h2>
             </div>
+            <nav class="nav-tabs-bar">
+                <button type="button" class="nav-pill active" data-page="dashboard" onclick="switchAdminTab('dashboard', this)">
+                    <i class="fas fa-sliders-h"></i> Overview
+                </button>
+                <button type="button" class="nav-pill" data-page="students" onclick="switchAdminTab('students', this)">
+                    <i class="fas fa-users"></i> Participants
+                </button>
+            </nav>
+        </div>
+    </div>
 
-            <div id="dashboardPage">
-                <div class="overview-cards">
-                    <div class="overview-card">
-                        <i class="fas fa-users"></i>
-                        <h3>{{ data.stats.total_students if data and data.stats else 0 }}</h3>
-                        <p>Total Students</p>
+    <main class="admin-shell">
+        <div id="dashboardPage" style="display: flex; flex-direction: column; gap: 18px;">
+            <!-- Live Quiz Controls -->
+            <section class="quiz-controls-bar">
+                <div class="control-card">
+                    <div class="control-info">
+                        <h4>
+                            <span>Exam Gate</span>
+                            <span id="examGatePill" class="control-status-pill {{ 'pill-on' if data.settings.exam_enabled else 'pill-off' }}">
+                                {{ 'LIVE' if data.settings.exam_enabled else 'LOCKED' }}
+                            </span>
+                        </h4>
+                        <p id="examGateDesc">{{ 'Participants can start the quiz now.' if data.settings.exam_enabled else 'Participants wait until you enable the exam.' }}</p>
                     </div>
-                    <div class="overview-card">
-                        <i class="fas fa-trophy"></i>
-                        <h3>{{ data.stats.highest_score if data and data.stats else 0 }}</h3>
-                        <p>Highest Score</p>
-                    </div>
-                    <div class="overview-card">
-                        <i class="fas fa-chart-line"></i>
-                        <h3>{{ data.stats.average_score if data and data.stats else 0 }}</h3>
-                        <p>Average Score</p>
-                    </div>
+                    <label class="switch-toggle" title="Enable or lock exam entry">
+                        <input type="checkbox" id="toggleExamEnabled" {{ 'checked' if data.settings.exam_enabled else '' }} onchange="toggleQuizSetting('exam_enabled', this.checked)">
+                        <span class="switch-slider"></span>
+                    </label>
                 </div>
 
-                <div class="student-list-header">
-                    <div class="header-left">
-                        <h2><i class="fas fa-user-graduate"></i> Recent Students</h2>
-                        <span class="student-count">{{ data.stats.total_students if data and data.stats else 0 }} Students</span>
+                <div class="control-card">
+                    <div class="control-info">
+                        <h4>
+                            <span>Show Score to Students</span>
+                            <span id="showScorePill" class="control-status-pill {{ 'pill-on' if data.settings.show_score else 'pill-off' }}">
+                                {{ 'VISIBLE' if data.settings.show_score else 'HIDDEN' }}
+                            </span>
+                        </h4>
+                        <p id="showScoreDesc">{{ 'Students see total score & feedback on submit.' if data.settings.show_score else 'Students see thank-you screen only (scores hidden).' }}</p>
+                    </div>
+                    <label class="switch-toggle" title="Show or hide scores after submit">
+                        <input type="checkbox" id="toggleShowScore" {{ 'checked' if data.settings.show_score else '' }} onchange="toggleQuizSetting('show_score', this.checked)">
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Stats Overview -->
+            <section class="overview-cards">
+                <div class="overview-card">
+                    <span class="stat-label"><span>Participants</span><i class="fas fa-users"></i></span>
+                    <h3 id="statTotalStudents">{{ data.stats.total_students if data and data.stats else 0 }}</h3>
+                </div>
+                <div class="overview-card">
+                    <span class="stat-label"><span>Highest Score</span><i class="fas fa-trophy"></i></span>
+                    <h3 id="statHighestScore">{{ data.stats.highest_score if data and data.stats else 0 }}</h3>
+                </div>
+                <div class="overview-card">
+                    <span class="stat-label"><span>Average Score</span><i class="fas fa-chart-line"></i></span>
+                    <h3 id="statAverageScore">{{ data.stats.average_score if data and data.stats else 0 }}</h3>
+                </div>
+                <div class="overview-card">
+                    <span class="stat-label"><span>Mobile / Laptop</span><i class="fas fa-mobile-alt"></i></span>
+                    <h3 id="statDevices">{{ data.stats.mobile_count if data and data.stats else 0 }} / {{ data.stats.desktop_count if data and data.stats else 0 }}</h3>
+                </div>
+                <div class="overview-card">
+                    <span class="stat-label"><span>Tab Alerts</span><i class="fas fa-shield-alt"></i></span>
+                    <h3 id="statAlerts">{{ data.stats.alert_count if data and data.stats else 0 }}</h3>
+                </div>
+            </section>
+
+            <!-- Live Tab-Switch & Security Monitor -->
+            <section class="panel-card">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <span class="live-pulse-dot"></span>
+                        <span>Live Tab-Switch &amp; Security Monitor</span>
+                    </h3>
+                    <button type="button" class="btn-ghost" onclick="clearSecurityAlerts()">
+                        <i class="fas fa-trash-alt"></i> Clear Alerts
+                    </button>
+                </div>
+                <div class="security-feed-list" id="securityFeedList">
+                    {% if data and data.alerts %}
+                        {% for alert in data.alerts %}
+                        <div class="alert-row">
+                            <div>
+                                <span class="alert-title">{{ alert.name }} ({{ alert.studentClass }} · Sec {{ alert.section }} · {{ alert.augsId }})</span>
+                                <span class="alert-sub">{{ alert.reason }} · {{ alert.timestamp }}</span>
+                            </div>
+                            <div class="alert-meta">
+                                <span class="device-pill {{ 'mobile' if alert.device_type in ['Mobile', 'Tablet'] else '' }}">
+                                    <i class="fas {{ 'fa-mobile-alt' if alert.device_type in ['Mobile', 'Tablet'] else 'fa-laptop' }}"></i>
+                                    {{ alert.device_type }} {% if alert.device_detail %}({{ alert.device_detail }}){% endif %}
+                                </span>
+                                <span class="violation-badge {{ 'violation-danger' if alert.warning_count >= 3 else 'violation-warn' }}">
+                                    Strike {{ alert.warning_count }}/3
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-data-message">
+                            <i class="fas fa-check-circle"></i>
+                            <span>No tab switches or security alerts recorded.</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- Recent Participants Grid -->
+            <section class="panel-card">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <span>Recent Participants</span>
+                        <span class="count-chip" id="recentStudentCount">{{ data.stats.total_students if data and data.stats else 0 }} Total</span>
+                    </h3>
+                    <div class="toolbar-actions">
+                        <input type="search" id="searchInput" class="search-input" placeholder="Search full name, course, AUID...">
+                        <button type="button" class="btn-ghost" onclick="selectAllVisible(true)"><i class="fas fa-check-square"></i> Select All</button>
+                        <button type="button" class="btn-danger" onclick="promptDeleteAll()"><i class="fas fa-trash-alt"></i> Delete All</button>
                     </div>
                 </div>
-
-                <div class="dashboard-student-grid">
+                <div class="dashboard-student-grid" id="dashboardStudentGrid">
                     {% if data and data.students %}
                         {% for student in data.students %}
-                        <div class="dashboard-student-card" 
+                        <div class="dashboard-student-card"
+                             data-id="{{ student.id }}"
                              data-name="{{ student.name }}"
-                             data-college="{{ student.pu_college }}"
-                             data-stream="{{ student.stream }}"
-                             data-phone="{{ student.phone }}"
-                             data-address="{{ student.address }}"
-                             data-score="{{ student.total_score }}"
+                             data-class="{{ student.student_class }}"
+                             data-augs-id="{{ student.augs_id }}"
+                             data-section="{{ student.section }}"
+                             data-device-type="{{ student.device_type }}"
+                             data-device-detail="{{ student.device_detail }}"
+                             data-violations="{{ student.violations }}"
+                             data-score="{{ student.percentage }}"
+                             data-raw-score="{{ student.total_score }}"
+                             data-total-questions="{{ student.total_questions }}"
                              data-exam-date="{{ student.exam_date }}"
                              data-completion-time="{{ student.completion_time }}"
                              data-question-details='{{ student.question_details|tojson|safe }}'>
-                            <div class="student-avatar">
-                                <i class="fas fa-user-circle"></i>
-                            </div>
+                            <input type="checkbox" class="select-checkbox" data-id="{{ student.id }}" onchange="toggleStudentSelect('{{ student.id }}', this.checked)" title="Select participant">
                             <div class="student-info-dashboard">
-                                <h3>{{ student.name if student.name else 'Unnamed Student' }}</h3>
+                                <h3>{{ student.name if student.name else 'Unnamed Participant' }}</h3>
                                 <div class="student-details-dashboard">
-                                    <span class="college-badge">
-                                        <i class="fas fa-university"></i>
-                                        {{ student.pu_college if student.pu_college else 'Not provided' }}
+                                    <span class="meta-pill">{{ student.student_class if student.student_class else 'MCA' }} · Sec {{ student.section if student.section else 'N/A' }}</span>
+                                    <span class="meta-pill">{{ student.augs_id if student.augs_id else 'No AUID' }}</span>
+                                    <span class="device-pill {{ 'mobile' if student.device_type in ['Mobile', 'Tablet'] else '' }}">
+                                        <i class="fas {{ 'fa-mobile-alt' if student.device_type in ['Mobile', 'Tablet'] else 'fa-laptop' }}"></i>
+                                        {{ student.device_type }}
                                     </span>
-                                    <span class="stream-tag">
-                                        {{ student.stream if student.stream else 'Not specified' }}
+                                    <span class="violation-badge {{ 'violation-danger' if student.violations >= 3 else ('violation-warn' if student.violations > 0 else 'violation-clean') }}">
+                                        {{ student.violations }} Alerts
                                     </span>
                                 </div>
                                 <div class="score-container">
-                                    <div class="score-bar">
-                                        <div class="score-progress"></div>
-                                    </div>
-                                    <span class="score-value-dashboard">{{ student.total_score if student.total_score != None else '0' }}/100</span>
+                                    <div class="score-bar"><div class="score-progress"></div></div>
+                                    <span class="score-value-dashboard">{{ student.total_score }}/{{ student.total_questions }} ({{ student.percentage }}%)</span>
                                 </div>
                             </div>
-                            <button class="quick-view-btn" onclick="showQuestionDetails(event, this)">
-                                <i class="fas fa-eye"></i>
-                            </button>
+                            <div class="card-actions">
+                                <button type="button" class="quick-view-btn" onclick="showQuestionDetails(event, this)" title="View details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button type="button" class="btn-danger-icon" onclick="promptDeleteSingle(event, '{{ student.id }}', '{{ student.name|e }}', '{{ student.augs_id|e }}')" title="Delete participant">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
                         </div>
                         {% endfor %}
                     {% else %}
                         <div class="no-data-message">
                             <i class="fas fa-info-circle"></i>
-                            <p>No student data available</p>
+                            <span>No participant data available yet.</span>
                         </div>
                     {% endif %}
                 </div>
-            </div>
+            </section>
+        </div>
 
-            <div id="studentsPage" style="display: none;">
-                <div class="student-list-header">
-                    <div class="header-left">
-                        <h2><i class="fas fa-user-graduate"></i> Students List</h2>
-                        <span class="student-count">{{ data.stats.total_students if data and data.stats else 0 }} Students</span>
-                    </div>
-                    <div class="header-actions">
-                        <button class="sort-btn" onclick="sortStudents('nameAsc')">
-                            <i class="fas fa-sort-alpha-down"></i> Name
-                        </button>
-                        <button class="sort-btn" onclick="sortStudents('scoreDesc')">
-                            <i class="fas fa-sort-numeric-up"></i> Score
-                        </button>
-                        <button class="download-btn" onclick="downloadStudentData()">
-                            <i class="fas fa-download"></i> Download Excel
-                        </button>
+        <!-- Participants Table Page -->
+        <div id="studentsPage" style="display: none;">
+            <section class="panel-card">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <span>Participants List</span>
+                        <span class="count-chip" id="tableStudentCount">{{ data.stats.total_students if data and data.stats else 0 }} Total</span>
+                    </h3>
+                    <div class="toolbar-actions">
+                        <button type="button" class="btn-ghost" onclick="sortStudents('nameAsc')"><i class="fas fa-sort-alpha-down"></i> Name</button>
+                        <button type="button" class="btn-ghost" onclick="sortStudents('scoreDesc')"><i class="fas fa-sort-numeric-up"></i> Score</button>
+                        <button type="button" class="btn-copper" onclick="downloadStudentData()"><i class="fas fa-download"></i> Export Excel</button>
+                        <button type="button" class="btn-danger" onclick="promptDeleteAll()"><i class="fas fa-trash-alt"></i> Delete All</button>
                     </div>
                 </div>
 
@@ -2273,62 +1205,69 @@
                     <table class="student-table">
                         <thead>
                             <tr>
-                                <th>Name</th>
-                                <th>College</th>
-                                <th>Stream</th>
+                                <th style="width:36px;"><input type="checkbox" class="select-checkbox" id="selectAllCheckbox" onchange="selectAllVisible(this.checked)" title="Select all visible"></th>
+                                <th>Full Name</th>
+                                <th>Course</th>
+                                <th>AUID</th>
+                                <th>Section</th>
+                                <th>Device</th>
+                                <th>Alerts</th>
                                 <th>Score</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="participantsTableBody">
                             {% if data and data.students %}
                                 {% for student in data.students %}
-                                <tr data-name="{{ student.name }}"
-                                    data-college="{{ student.pu_college }}"
-                                    data-stream="{{ student.stream }}"
-                                    data-phone="{{ student.phone }}"
-                                    data-address="{{ student.address }}"
-                                    data-score="{{ student.total_score }}"
+                                <tr data-id="{{ student.id }}"
+                                    data-name="{{ student.name }}"
+                                    data-class="{{ student.student_class }}"
+                                    data-augs-id="{{ student.augs_id }}"
+                                    data-section="{{ student.section }}"
+                                    data-device-type="{{ student.device_type }}"
+                                    data-device-detail="{{ student.device_detail }}"
+                                    data-violations="{{ student.violations }}"
+                                    data-score="{{ student.percentage }}"
+                                    data-raw-score="{{ student.total_score }}"
+                                    data-total-questions="{{ student.total_questions }}"
                                     data-exam-date="{{ student.exam_date }}"
                                     data-completion-time="{{ student.completion_time }}"
                                     data-question-details='{{ student.question_details|tojson|safe }}'>
-                                    <td>
-                                        <div class="student-name">
-                                            <i class="fas fa-user-graduate"></i>
-                                            {{ student.name if student.name else 'Unnamed Student' }}
-                                        </div>
+                                    <td data-label="Select"><input type="checkbox" class="select-checkbox" data-id="{{ student.id }}" onchange="toggleStudentSelect('{{ student.id }}', this.checked)"></td>
+                                    <td data-label="Full Name">{{ student.name if student.name else 'Unnamed Participant' }}</td>
+                                    <td data-label="Course">{{ student.student_class if student.student_class else 'MCA' }}</td>
+                                    <td data-label="AUID"><span class="meta-pill">{{ student.augs_id if student.augs_id else 'N/A' }}</span></td>
+                                    <td data-label="Section">{{ student.section if student.section else 'N/A' }}</td>
+                                    <td data-label="Device">
+                                        <span class="device-pill {{ 'mobile' if student.device_type in ['Mobile', 'Tablet'] else '' }}">
+                                            <i class="fas {{ 'fa-mobile-alt' if student.device_type in ['Mobile', 'Tablet'] else 'fa-laptop' }}"></i>
+                                            {{ student.device_type }}
+                                        </span>
                                     </td>
-                                    <td>
-                                        <div class="college-name">
-                                            <i class="fas fa-university"></i>
-                                            {{ student.pu_college if student.pu_college else 'Not provided' }}
-                                        </div>
+                                    <td data-label="Alerts">
+                                        <span class="violation-badge {{ 'violation-danger' if student.violations >= 3 else ('violation-warn' if student.violations > 0 else 'violation-clean') }}">
+                                            {{ student.violations }}
+                                        </span>
                                     </td>
-                                    <td>
-                                        <div class="stream-badge">
-                                            {{ student.stream if student.stream else 'Not specified' }}
+                                    <td data-label="Score"><span class="score-pill">{{ student.total_score }}/{{ student.total_questions }} ({{ student.percentage }}%)</span></td>
+                                    <td data-label="Actions">
+                                        <div style="display:inline-flex;gap:6px;align-items:center;">
+                                            <button type="button" class="btn-ghost" onclick="showQuestionDetails(event, this.closest('tr'))">
+                                                <i class="fas fa-eye"></i> View
+                                            </button>
+                                            <button type="button" class="btn-danger-icon" onclick="promptDeleteSingle(event, '{{ student.id }}', '{{ student.name|e }}', '{{ student.augs_id|e }}')" title="Delete participant">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
                                         </div>
-                                    </td>
-                                    <td>
-                                        <div class="score-pill">
-                                            <i class="fas fa-chart-bar"></i>
-                                            {{ student.total_score if student.total_score != None else '0' }}/100
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <button class="action-btn view-btn" onclick="showQuestionDetails(event, this.closest('tr'))">
-                                            <i class="fas fa-eye"></i>
-                                            View
-                                        </button>
                                     </td>
                                 </tr>
                                 {% endfor %}
                             {% else %}
                                 <tr>
-                                    <td colspan="5" class="no-data">
+                                    <td colspan="9">
                                         <div class="no-data-message">
                                             <i class="fas fa-info-circle"></i>
-                                            <p>No student data available</p>
+                                            <span>No participant data available</span>
                                         </div>
                                     </td>
                                 </tr>
@@ -2336,372 +1275,288 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
-        </main>
-    </div>
-
-    <!-- Add this modal HTML at the end of body, before closing body tag -->
-    <div class="question-modal">
-        <div class="modal-content">
-            <button class="close-modal"><i class="fas fa-times"></i></button>
-            <div class="modal-header">
-                <h3>Question Details</h3>
-            </div>
-            <div class="modal-body">
-                <!-- Content will be dynamically inserted here -->
-            </div>
+            </section>
         </div>
-    </div>
+    </main>
 
     <!-- Question Details Modal -->
     <div class="modal" id="questionModal">
         <div class="modal-content">
             <div class="modal-header">
-                <div class="student-quick-info">
+                <div>
                     <h3 id="modalStudentName"></h3>
-                    <div class="contact-info-grid">
-                        <div class="contact-card">
-                            <div class="contact-icon">
-                                <i class="fas fa-phone-alt"></i>
-                            </div>
-                            <div class="contact-details">
-                                <span class="contact-label">Phone</span>
-                                <span class="contact-value" id="modalPhone"></span>
-                            </div>
-                        </div>
-                        <div class="contact-card">
-                            <div class="contact-icon">
-                                <i class="fas fa-map-marker-alt"></i>
-                            </div>
-                            <div class="contact-details">
-                                <span class="contact-label">Address</span>
-                                <span class="contact-value" id="modalAddress"></span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="quick-stats">
-                        <span id="modalStream" class="stream-pill"></span>
-                        <span id="modalTotalScore" class="score-pill"></span>
+                    <div class="modal-meta-row">
+                        <span class="meta-pill" id="modalClass"></span>
+                        <span class="meta-pill" id="modalSection"></span>
+                        <span class="meta-pill" id="modalAugsId"></span>
+                        <span class="device-pill" id="modalDevice"></span>
+                        <span class="score-pill" id="modalTotalScore"></span>
                     </div>
                 </div>
-                <button class="close-modal">
+                <button type="button" class="close-modal" onclick="closeQuestionModal()">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
             <div class="modal-body">
-                <div class="section-scores-summary"></div>
-                <div class="questions-container">
-                    <div id="questionsList" class="enhanced-questions-list"></div>
+                <div class="section-scores-summary" id="modalSectionSummary"></div>
+                <div id="questionsList" class="enhanced-questions-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Selection Floating Bar -->
+    <div class="bulk-action-bar" id="bulkActionBar">
+        <span class="bulk-count-pill" id="bulkCountPill">0 Selected</span>
+        <button type="button" class="btn-ghost" onclick="selectAllVisible(true)">Select All</button>
+        <button type="button" class="btn-ghost" onclick="clearSelection()">Clear</button>
+        <button type="button" class="btn-danger" onclick="promptDeleteSelected()"><i class="fas fa-trash-alt"></i> Delete Selected</button>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteConfirmModal">
+        <div class="modal-content" style="max-width:440px;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="deleteModalTitle" style="margin-bottom:4px;">Confirm Delete</h3>
+                    <span class="meta-pill" id="deleteModalTag">Irreversible</span>
+                </div>
+                <button type="button" class="close-modal" onclick="closeDeleteModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteModalMessage" style="font-size:0.92rem;color:var(--ink-muted);line-height:1.55;"></p>
+                <div style="display:flex;justify-content:flex-end;gap:10px;">
+                    <button type="button" class="btn-ghost" onclick="closeDeleteModal()">Cancel</button>
+                    <button type="button" class="btn-danger" id="confirmDeleteBtn" onclick="executeDeleteAction()"><i class="fas fa-trash-alt"></i> Confirm Delete</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    <div class="admin-alert-toast" id="adminAlertToast"></div>
+
     <script>
-        // Page Navigation
-        document.querySelectorAll('.sidebar-menu a').forEach(link => {
-            link.addEventListener('click', (e) => {
-                e.preventDefault();
-                document.querySelectorAll('.sidebar-menu a').forEach(l => l.classList.remove('active'));
-                link.classList.add('active');
-                
-                const page = link.dataset.page;
-                document.querySelector('.page-title').textContent = link.textContent;
-                
-                // Hide all pages
-                document.getElementById('dashboardPage').style.display = 'none';
-                document.getElementById('studentsPage').style.display = 'none';
-                
-                // Show selected page
-                document.getElementById(page + 'Page').style.display = 'block';
-            });
-        });
+        let knownAlertIds = new Set({{ (data.alerts | map(attribute='id') | list) | tojson if data and data.alerts else '[]' }});
+        let selectedStudentIds = new Set();
+        let pendingDeletePayload = null;
+        let nameAscending = true;
+        let scoreDescending = true;
 
-        // Enhanced search functionality
-        const searchInput = document.getElementById('searchInput');
-        searchInput.addEventListener('input', (e) => {
-            const searchTerm = e.target.value.toLowerCase();
-            
-            // Search in dashboard cards
-            document.querySelectorAll('.dashboard-student-card').forEach(card => {
-                const name = card.querySelector('h3')?.textContent.toLowerCase() || '';
-                const college = card.querySelector('.college-badge')?.textContent.toLowerCase() || '';
-                const stream = card.querySelector('.stream-tag')?.textContent.toLowerCase() || '';
-                
-                const isVisible = 
-                    name.includes(searchTerm) || 
-                    college.includes(searchTerm) || 
-                    stream.includes(searchTerm);
-                    
-                card.style.display = isVisible ? 'flex' : 'none';
+        function syncSelectionUI() {
+            document.querySelectorAll('.select-checkbox[data-id]').forEach(cb => {
+                cb.checked = selectedStudentIds.has(cb.dataset.id);
             });
-            
-            // Search in students table
-            document.querySelectorAll('.student-table tbody tr').forEach(row => {
-                const name = row.querySelector('.student-name')?.textContent.toLowerCase() || '';
-                const college = row.querySelector('.college-name')?.textContent.toLowerCase() || '';
-                const stream = row.querySelector('.stream-badge')?.textContent.toLowerCase() || '';
-                
-                const isVisible = 
-                    name.includes(searchTerm) || 
-                    college.includes(searchTerm) || 
-                    stream.includes(searchTerm);
-                    
-                row.style.display = isVisible ? '' : 'none';
+            document.querySelectorAll('.dashboard-student-card[data-id]').forEach(card => {
+                card.classList.toggle('selected-card', selectedStudentIds.has(card.dataset.id));
             });
-
-            // Show/hide no data message in dashboard
-            const dashboardGrid = document.querySelector('.dashboard-student-grid');
-            const visibleCards = dashboardGrid.querySelectorAll('.dashboard-student-card[style*="display: flex"]');
-            const noDataMessage = dashboardGrid.querySelector('.no-data-message');
-            
-            if (visibleCards.length === 0 && noDataMessage) {
-                noDataMessage.style.display = 'flex';
-            } else if (noDataMessage) {
-                noDataMessage.style.display = 'none';
+            const bar = document.getElementById('bulkActionBar');
+            const pill = document.getElementById('bulkCountPill');
+            if (bar && pill) {
+                const count = selectedStudentIds.size;
+                pill.textContent = `${count} Selected`;
+                bar.classList.toggle('show', count > 0);
             }
-        });
+            const selectAllCb = document.getElementById('selectAllCheckbox');
+            if (selectAllCb) {
+                const visibleRows = Array.from(document.querySelectorAll('#participantsTableBody tr[data-id]'))
+                    .filter(r => r.style.display !== 'none');
+                selectAllCb.checked = visibleRows.length > 0 && visibleRows.every(r => selectedStudentIds.has(r.dataset.id));
+            }
+        }
 
-        // Excel Download Function
+        function toggleStudentSelect(id, checked) {
+            if (!id) return;
+            if (checked) selectedStudentIds.add(id);
+            else selectedStudentIds.delete(id);
+            syncSelectionUI();
+        }
+
+        function selectAllVisible(checked) {
+            const elements = document.querySelectorAll('.dashboard-student-card[data-id], #participantsTableBody tr[data-id]');
+            elements.forEach(el => {
+                if (el.style.display !== 'none' && el.dataset.id) {
+                    if (checked) selectedStudentIds.add(el.dataset.id);
+                    else selectedStudentIds.delete(el.dataset.id);
+                }
+            });
+            syncSelectionUI();
+        }
+
+        function clearSelection() {
+            selectedStudentIds.clear();
+            syncSelectionUI();
+        }
+
+        function openDeleteModal(title, tag, message, payload) {
+            pendingDeletePayload = payload;
+            document.getElementById('deleteModalTitle').textContent = title;
+            document.getElementById('deleteModalTag').textContent = tag;
+            document.getElementById('deleteModalMessage').textContent = message;
+            document.getElementById('deleteConfirmModal').style.display = 'block';
+        }
+
+        function closeDeleteModal() {
+            pendingDeletePayload = null;
+            document.getElementById('deleteConfirmModal').style.display = 'none';
+        }
+
+        function promptDeleteSingle(event, id, name, auid) {
+            event.preventDefault();
+            event.stopPropagation();
+            openDeleteModal(
+                'Delete Participant?',
+                auid || 'Single Record',
+                `Remove ${name || 'this participant'} (${auid || 'no AUID'}) and their quiz scores/alerts from Firestore? Their AUID will be freed to register again.`,
+                { mode: 'single', ids: [id] }
+            );
+        }
+
+        function promptDeleteSelected() {
+            const ids = Array.from(selectedStudentIds);
+            if (ids.length === 0) return;
+            openDeleteModal(
+                `Delete ${ids.length} Participants?`,
+                `${ids.length} Selected`,
+                `Remove ${ids.length} selected participant record(s) and their associated security alerts from Firestore?`,
+                { mode: 'selected', ids: ids }
+            );
+        }
+
+        function promptDeleteAll() {
+            const total = document.getElementById('statTotalStudents')?.textContent || 'all';
+            openDeleteModal(
+                'Delete ALL Participants?',
+                'Full Reset',
+                `This will permanently delete all (${total}) participant records and all security alerts from Firestore.`,
+                { mode: 'all' }
+            );
+        }
+
+        async function executeDeleteAction() {
+            if (!pendingDeletePayload) return;
+            const btn = document.getElementById('confirmDeleteBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+
+            try {
+                const resp = await fetch('/api/admin/delete-participants', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(pendingDeletePayload)
+                });
+                const data = await resp.json();
+                if (!resp.ok || !data.success) {
+                    throw new Error(data.error || 'Failed to delete participants');
+                }
+                if (pendingDeletePayload.mode === 'all') {
+                    selectedStudentIds.clear();
+                    knownAlertIds.clear();
+                } else {
+                    (pendingDeletePayload.ids || []).forEach(id => selectedStudentIds.delete(id));
+                }
+                closeDeleteModal();
+                await refreshLiveFeed();
+                syncSelectionUI();
+            } catch (err) {
+                alert('Delete error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-trash-alt"></i> Confirm Delete';
+            }
+        }
+
+        function switchAdminTab(page, btn) {
+            document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('pageTitle').textContent = page === 'dashboard' ? 'Overview' : 'Participants';
+            document.getElementById('dashboardPage').style.display = page === 'dashboard' ? 'flex' : 'none';
+            document.getElementById('studentsPage').style.display = page === 'students' ? 'block' : 'none';
+        }
+
+        function updateProgressBars() {
+            document.querySelectorAll('.dashboard-student-card').forEach(card => {
+                const pct = parseInt(card.dataset.score, 10) || 0;
+                const bar = card.querySelector('.score-progress');
+                if (bar) {
+                    bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+                }
+            });
+        }
+
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                document.querySelectorAll('.dashboard-student-card').forEach(card => {
+                    const hay = [card.dataset.name, card.dataset.class, card.dataset.augsId, card.dataset.section, card.dataset.deviceType]
+                        .join(' ').toLowerCase();
+                    card.style.display = hay.includes(term) ? 'flex' : 'none';
+                });
+                document.querySelectorAll('#participantsTableBody tr[data-name]').forEach(row => {
+                    const hay = [row.dataset.name, row.dataset.class, row.dataset.augsId, row.dataset.section, row.dataset.deviceType]
+                        .join(' ').toLowerCase();
+                    row.style.display = hay.includes(term) ? '' : 'none';
+                });
+            });
+        }
+
+        function sortStudents(mode) {
+            const tbody = document.getElementById('participantsTableBody');
+            const rows = Array.from(tbody.querySelectorAll('tr[data-name]'));
+            if (mode === 'nameAsc') {
+                rows.sort((a, b) => nameAscending
+                    ? (a.dataset.name || '').localeCompare(b.dataset.name || '')
+                    : (b.dataset.name || '').localeCompare(a.dataset.name || ''));
+                nameAscending = !nameAscending;
+            } else {
+                rows.sort((a, b) => scoreDescending
+                    ? (Number(b.dataset.rawScore || 0) - Number(a.dataset.rawScore || 0))
+                    : (Number(a.dataset.rawScore || 0) - Number(b.dataset.rawScore || 0)));
+                scoreDescending = !scoreDescending;
+            }
+            tbody.innerHTML = '';
+            rows.forEach(r => tbody.appendChild(r));
+        }
+
         function downloadStudentData() {
-            // Get all student data from the table
-            const students = Array.from(document.querySelectorAll('.student-table tbody tr')).map(row => {
-                const name = row.querySelector('.student-name')?.textContent.trim() || 'Unknown';
-                const college = row.querySelector('.college-name')?.textContent.trim() || 'Not provided';
-                const stream = row.querySelector('.stream-badge')?.textContent.trim() || 'Not specified';
-                const score = row.querySelector('.score-pill')?.textContent.trim() || '0/100';
-                const phone = row.dataset.phone || 'Not provided';
-                const address = row.dataset.address || 'Not provided';
-                const examDate = row.dataset.examDate || 'Not provided';
-                const completionTime = row.dataset.completionTime || 'Not provided';
-                
-                // Get question details
-                const questionDetails = row.dataset.questionDetails ? JSON.parse(row.dataset.questionDetails) : {};
-                
-                // Create student object with basic info
-                const studentData = {
-                    'Name': name,
-                    'College': college,
-                    'Stream': stream,
-                    'Phone': phone,
-                    'Address': address,
-                    'Exam Date': examDate,
-                    'Completion Time': completionTime,
-                    'Total Score': score
+            const students = Array.from(document.querySelectorAll('#participantsTableBody tr[data-name]')).map(row => {
+                const details = row.dataset.questionDetails ? JSON.parse(row.dataset.questionDetails) : {};
+                const record = {
+                    'Full Name': row.dataset.name || 'Unknown',
+                    'Course': row.dataset.class || 'MCA',
+                    'AUID': row.dataset.augsId || 'N/A',
+                    'Section': row.dataset.section || 'N/A',
+                    'Device': row.dataset.deviceType || 'Laptop / Desktop',
+                    'Device Info': row.dataset.deviceDetail || '',
+                    'Tab Warnings': row.dataset.violations || '0',
+                    'Exam Date': row.dataset.examDate || '',
+                    'Completion Time': row.dataset.completionTime || '',
+                    'Total Score': `${row.dataset.rawScore || 0}/${row.dataset.totalQuestions || 0} (${row.dataset.score || 0}%)`
                 };
-                
-                // Add section scores only
-                Object.entries(questionDetails).forEach(([section, data]) => {
-                    if (data && data.questions) {
-                        const correctAnswers = data.questions.filter(q => q.is_correct).length;
-                        const totalQuestions = data.questions.length;
-                        const percentage = Math.round((correctAnswers / totalQuestions) * 100);
-                        
-                        // Add section summary only
-                        studentData[`${section} Score`] = `${correctAnswers}/${totalQuestions} (${percentage}%)`;
+                Object.entries(details).forEach(([sec, secData]) => {
+                    if (secData && secData.questions) {
+                        const correct = secData.questions.filter(q => q.is_correct).length;
+                        const total = secData.questions.length;
+                        const pct = total ? Math.round((correct / total) * 100) : 0;
+                        record[`${sec} Score`] = `${correct}/${total} (${pct}%)`;
                     }
                 });
-                
-                return studentData;
+                return record;
             });
 
             if (students.length === 0) {
-                alert('No student data available to download');
+                alert('No participant data available to download');
                 return;
             }
 
-            try {
-                // Create workbook
-                const wb = XLSX.utils.book_new();
-                
-                // Convert data to worksheet
-                const ws = XLSX.utils.json_to_sheet(students);
-                
-                // Set column widths
-                const colWidths = [
-                    { wch: 25 },  // Name
-                    { wch: 30 },  // College
-                    { wch: 15 },  // Stream
-                    { wch: 15 },  // Phone
-                    { wch: 40 },  // Address
-                    { wch: 15 },  // Exam Date
-                    { wch: 15 },  // Completion Time
-                    { wch: 15 },  // Total Score
-                ];
-                
-                // Add section score column widths
-                Object.keys(students[0]).forEach(key => {
-                    if (!['Name', 'College', 'Stream', 'Phone', 'Address', 'Exam Date', 'Completion Time', 'Total Score'].includes(key)) {
-                        colWidths.push({ wch: 20 });  // Section scores only
-                    }
-                });
-                
-                ws['!cols'] = colWidths;
-
-                // Add the worksheet to workbook
-                XLSX.utils.book_append_sheet(wb, ws, "Student Results");
-
-                // Generate filename with timestamp
-                const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-                const filename = `student_results_${timestamp}.xlsx`;
-
-                // Save the file
-                XLSX.writeFile(wb, filename);
-            } catch (error) {
-                console.error('Error generating Excel file:', error);
-                alert('Error generating Excel file. Please try again.');
-            }
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(students);
+            XLSX.utils.book_append_sheet(wb, ws, 'IT Quiz Results');
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            XLSX.writeFile(wb, `it_quiz_results_${timestamp}.xlsx`);
         }
 
-        // Set progress bar widths
-        document.querySelectorAll('.score-progress').forEach(progress => {
-            const score = parseInt(progress.dataset.score);
-            const total = parseInt(progress.dataset.total);
-            if (total > 0) {
-                const percentage = (score / total) * 100;
-                progress.style.width = `${percentage}%`;
-            } else {
-                progress.style.width = '0%';
-            }
-        });
-
-        function sortStudents(sortType) {
-            // Get current active page
-            const isDashboard = document.getElementById('dashboardPage').style.display !== 'none';
-            
-            if (isDashboard) {
-                // Sort dashboard cards
-                const container = document.querySelector('.dashboard-student-grid');
-                const cards = Array.from(container.getElementsByClassName('dashboard-student-card'));
-                
-                cards.sort((a, b) => {
-                    const nameA = a.querySelector('h3').textContent.toLowerCase();
-                    const nameB = b.querySelector('h3').textContent.toLowerCase();
-                    const scoreA = parseInt(a.querySelector('.score-value-dashboard').textContent) || 0;
-                    const scoreB = parseInt(b.querySelector('.score-value-dashboard').textContent) || 0;
-                    
-                    if (sortType === 'nameAsc') {
-                        return nameA.localeCompare(nameB);
-                    } else if (sortType === 'nameDesc') {
-                        return nameB.localeCompare(nameA);
-                    } else if (sortType === 'scoreDesc') {
-                        return scoreB - scoreA;
-                    } else if (sortType === 'scoreAsc') {
-                        return scoreA - scoreB;
-                    }
-                });
-                
-                // Clear and append sorted cards
-                container.innerHTML = '';
-                cards.forEach(card => container.appendChild(card));
-            } else {
-                // Sort table rows
-                const table = document.querySelector('.student-table');
-                const tbody = table.querySelector('tbody');
-                const rows = Array.from(tbody.querySelectorAll('tr:not(.no-data)'));
-                
-                rows.sort((a, b) => {
-                    const nameA = a.querySelector('.student-name')?.textContent.toLowerCase() || '';
-                    const nameB = b.querySelector('.student-name')?.textContent.toLowerCase() || '';
-                    const scoreA = parseInt(a.querySelector('.score-pill')?.textContent) || 0;
-                    const scoreB = parseInt(b.querySelector('.score-pill')?.textContent) || 0;
-                    
-                    if (sortType === 'nameAsc') {
-                        return nameA.localeCompare(nameB);
-                    } else if (sortType === 'nameDesc') {
-                        return nameB.localeCompare(nameA);
-                    } else if (sortType === 'scoreDesc') {
-                        return scoreB - scoreA;
-                    } else if (sortType === 'scoreAsc') {
-                        return scoreA - scoreB;
-                    }
-                });
-                
-                // Clear and append sorted rows
-                const noDataRow = tbody.querySelector('.no-data')?.parentElement;
-                tbody.innerHTML = '';
-                if (rows.length === 0 && noDataRow) {
-                    tbody.appendChild(noDataRow);
-                } else {
-                    rows.forEach(row => tbody.appendChild(row));
-                }
-            }
-
-            // Update sort button icons
-            document.querySelectorAll('.sort-btn').forEach(btn => {
-                const icon = btn.querySelector('i');
-                if (btn.onclick.toString().includes(sortType)) {
-                    // Update icon based on sort type
-                    if (sortType === 'nameAsc') {
-                        icon.className = 'fas fa-sort-alpha-down';
-                    } else if (sortType === 'nameDesc') {
-                        icon.className = 'fas fa-sort-alpha-up';
-                    } else if (sortType === 'scoreDesc') {
-                        icon.className = 'fas fa-sort-numeric-up';
-                    } else if (sortType === 'scoreAsc') {
-                        icon.className = 'fas fa-sort-numeric-down';
-                    }
-                }
-            });
-        }
-
-        // Update the sort button click handlers
-        document.addEventListener('DOMContentLoaded', () => {
-            // Name sort button
-            const nameSortBtn = document.querySelector('.sort-btn:first-child');
-            let nameAscending = true;
-            nameSortBtn.addEventListener('click', () => {
-                sortStudents(nameAscending ? 'nameAsc' : 'nameDesc');
-                nameAscending = !nameAscending;
-            });
-
-            // Score sort button
-            const scoreSortBtn = document.querySelector('.sort-btn:nth-child(2)');
-            let scoreDescending = true;
-            scoreSortBtn.addEventListener('click', () => {
-                sortStudents(scoreDescending ? 'scoreDesc' : 'scoreAsc');
-                scoreDescending = !scoreDescending;
-            });
-        });
-
-        let lastClickTime = 0;
-        const delay = 300;
-
-        function togglePersonalDetails(card) {
-            const currentTime = new Date().getTime();
-            if (currentTime - lastClickTime < delay) {
-                showQuestionDetails(event, card);
-                return;
-            }
-            
-            lastClickTime = currentTime;
-            
-            setTimeout(() => {
-                if (currentTime === lastClickTime) {
-                    const clickedDetails = card.querySelector('.personal-details');
-                    
-                    // If this card is already active, close it
-                    if (card.classList.contains('active')) {
-                        clickedDetails.style.display = 'none';
-                        card.classList.remove('active');
-                        return;
-                    }
-                    
-                    // Close all other cards first
-                    document.querySelectorAll('.student-card').forEach(otherCard => {
-                        if (otherCard !== card) {
-                            const details = otherCard.querySelector('.personal-details');
-                            details.style.display = 'none';
-                            otherCard.classList.remove('active');
-                        }
-                    });
-                    
-                    // Show this card's details
-                    clickedDetails.style.display = 'block';
-                    card.classList.add('active');
-                }
-            }, delay);
+        function closeQuestionModal() {
+            document.getElementById('questionModal').style.display = 'none';
         }
 
         function showQuestionDetails(event, element) {
@@ -2709,295 +1564,324 @@
             event.stopPropagation();
 
             const card = element.closest('.dashboard-student-card') || element.closest('tr');
-            if (!card) {
-                console.error('No card or row element found');
-                return;
-            }
+            if (!card) return;
 
-            // Get student data from data attributes
-            const studentData = {
-                name: card.dataset.name || 'Unknown Student',
-                college: card.dataset.college || 'Not provided',
-                stream: card.dataset.stream || 'Not specified',
-                score: card.dataset.score || '0',
-                phone: card.dataset.phone || 'Not provided',
-                address: card.dataset.address || 'Not provided',
-                questionDetails: card.dataset.questionDetails ? JSON.parse(card.dataset.questionDetails) : {}
-            };
+            const details = card.dataset.questionDetails ? JSON.parse(card.dataset.questionDetails) : {};
+            document.getElementById('modalStudentName').textContent = card.dataset.name || 'Unknown Participant';
+            document.getElementById('modalClass').textContent = card.dataset.class || 'MCA';
+            document.getElementById('modalSection').textContent = `Sec ${card.dataset.section || 'N/A'}`;
+            document.getElementById('modalAugsId').textContent = card.dataset.augsId || 'No AUID';
+            document.getElementById('modalDevice').textContent = `${card.dataset.deviceType || 'Laptop / Desktop'}${card.dataset.deviceDetail ? ' · ' + card.dataset.deviceDetail : ''}`;
+            document.getElementById('modalTotalScore').textContent = `${card.dataset.rawScore || 0}/${card.dataset.totalQuestions || 0} (${card.dataset.score || 0}%)`;
 
-            // Update modal header with student info
-            document.getElementById('modalStudentName').textContent = studentData.name;
-            document.getElementById('modalStream').textContent = studentData.stream;
-            document.getElementById('modalTotalScore').textContent = `${studentData.score}/100`;
-            document.getElementById('modalPhone').textContent = studentData.phone;
-            document.getElementById('modalAddress').textContent = studentData.address;
+            const summary = document.getElementById('modalSectionSummary');
+            const qList = document.getElementById('questionsList');
+            summary.innerHTML = '';
+            qList.innerHTML = '';
 
-            // Update section scores summary
-            const sectionScoresSummary = document.querySelector('.section-scores-summary');
-            sectionScoresSummary.innerHTML = '';
-
-            if (Object.keys(studentData.questionDetails).length > 0) {
-                Object.entries(studentData.questionDetails).forEach(([section, data]) => {
+            const entries = Object.entries(details);
+            if (entries.length === 0) {
+                qList.innerHTML = '<div class="no-data-message"><i class="fas fa-info-circle"></i><span>No question responses recorded yet.</span></div>';
+            } else {
+                entries.forEach(([section, data]) => {
                     if (!data || !data.questions) return;
-                    
-                    const correctAnswers = data.questions.filter(q => q.is_correct).length;
-                    const totalQuestions = data.questions.length;
-                    const percentage = Math.round((correctAnswers / totalQuestions) * 100);
-                    
-                    let scoreClass, icon;
-                    if (percentage >= 75) {
-                        scoreClass = 'score-excellent';
-                        icon = 'trophy';
-                    } else if (percentage >= 50) {
-                        scoreClass = 'score-good';
-                        icon = 'star';
-                    } else {
-                        scoreClass = 'score-needs-improvement';
-                        icon = 'exclamation-circle';
-                    }
+                    const correct = data.questions.filter(q => q.is_correct).length;
+                    const total = data.questions.length;
+                    const pct = total ? Math.round((correct / total) * 100) : 0;
 
-                    const sectionCard = document.createElement('div');
-                    sectionCard.className = 'section-score-card';
-                    sectionCard.innerHTML = `
-                        <div class="section-score-header">
-                            <i class="fas fa-${icon}"></i>
+                    summary.innerHTML += `
+                        <div class="section-score-card">
                             <h4>${section}</h4>
-                        </div>
-                        <div class="section-score-stats">
-                            <div class="section-score-progress">
-                                <div class="section-score-bar ${scoreClass}" style="width: ${percentage}%"></div>
-                            </div>
-                            <div class="section-score-info">
-                                <div class="section-score-details">
-                                    <span class="section-score-label">Correct Answers</span>
-                                    <span class="section-score-value">${correctAnswers}/${totalQuestions}</span>
-                                </div>
-                                <span class="section-score-percentage">${percentage}%</span>
-                            </div>
+                            <span class="score-pill">${correct}/${total} (${pct}%)</span>
                         </div>
                     `;
-                    sectionScoresSummary.appendChild(sectionCard);
-                });
-            }
 
-            // Update questions list
-            const questionsList = document.getElementById('questionsList');
-            questionsList.innerHTML = '';
-
-            if (Object.keys(studentData.questionDetails).length > 0) {
-                Object.entries(studentData.questionDetails).forEach(([section, data]) => {
-                    if (!data || !data.questions) return;
-                    
-                    data.questions.forEach((question, index) => {
-                        const questionCard = document.createElement('div');
-                        questionCard.className = 'question-card';
-                        questionCard.innerHTML = `
-                            <div class="question-header">
-                                <div class="question-number">
-                                    <i class="fas fa-book"></i>
-                                    ${section} - Q${index + 1}
+                    data.questions.forEach((q, idx) => {
+                        qList.innerHTML += `
+                            <div class="question-card">
+                                <div class="question-card-top">
+                                    <span style="color: var(--copper-soft);">${section} · Q${idx + 1}</span>
+                                    <span class="violation-badge ${q.is_correct ? 'violation-clean' : 'violation-danger'}">
+                                        ${q.is_correct ? 'Correct' : 'Incorrect'}
+                                    </span>
                                 </div>
-                                <div class="question-status ${question.is_correct ? 'status-correct' : 'status-incorrect'}">
-                                    <i class="fas ${question.is_correct ? 'fa-check-circle' : 'fa-times-circle'}"></i>
-                                    ${question.is_correct ? 'Correct' : 'Incorrect'}
-                                </div>
-                            </div>
-                            <div class="question-content">
-                                <div class="question-text">
-                                    ${question.question || 'No question text available'}
-                                </div>
+                                <div style="font-size: 0.92rem; font-weight: 500;">${q.question || ''}</div>
                                 <div class="answers-comparison">
-                                    <div class="answer-box ${question.is_correct ? 'answer-correct' : 'answer-incorrect'}">
-                                        <div class="answer-label">
-                                            <i class="fas fa-user"></i>
-                                            Student's Answer
-                                        </div>
-                                        <div class="answer-text">
-                                            ${question.student_answer || 'No answer provided'}
-                                        </div>
+                                    <div class="answer-box">
+                                        <div style="font-size:0.72rem;color:var(--ink-faint);">Participant Answer</div>
+                                        <div>${q.student_answer || 'Unanswered'}</div>
                                     </div>
-                                    <div class="answer-box answer-correct">
-                                        <div class="answer-label">
-                                            <i class="fas fa-check"></i>
-                                            Correct Answer
-                                        </div>
-                                        <div class="answer-text">
-                                            ${question.correct_answer || 'No correct answer available'}
-                                        </div>
+                                    <div class="answer-box">
+                                        <div style="font-size:0.72rem;color:var(--ink-faint);">Correct Answer</div>
+                                        <div style="color:var(--success);">${q.correct_answer || 'N/A'}</div>
                                     </div>
                                 </div>
                             </div>
                         `;
-                        questionsList.appendChild(questionCard);
                     });
                 });
-            } else {
-                questionsList.innerHTML = `
-                    <div class="no-data-message">
-                        <i class="fas fa-info-circle"></i>
-                        <p>No question details available</p>
+            }
+
+            document.getElementById('questionModal').style.display = 'block';
+        }
+
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('questionModal');
+            if (e.target === modal) closeQuestionModal();
+        });
+
+        function applySettingsUI(settings) {
+            const examOn = Boolean(settings.exam_enabled);
+            const scoreOn = Boolean(settings.show_score);
+
+            const examToggle = document.getElementById('toggleExamEnabled');
+            const scoreToggle = document.getElementById('toggleShowScore');
+            if (examToggle) examToggle.checked = examOn;
+            if (scoreToggle) scoreToggle.checked = scoreOn;
+
+            const gatePill = document.getElementById('examGatePill');
+            const gateDesc = document.getElementById('examGateDesc');
+            if (gatePill) {
+                gatePill.textContent = examOn ? 'LIVE' : 'LOCKED';
+                gatePill.className = `control-status-pill ${examOn ? 'pill-on' : 'pill-off'}`;
+            }
+            if (gateDesc) {
+                gateDesc.textContent = examOn
+                    ? 'Participants can start the quiz now.'
+                    : 'Participants wait until you enable the exam.';
+            }
+
+            const scorePill = document.getElementById('showScorePill');
+            const scoreDesc = document.getElementById('showScoreDesc');
+            if (scorePill) {
+                scorePill.textContent = scoreOn ? 'VISIBLE' : 'HIDDEN';
+                scorePill.className = `control-status-pill ${scoreOn ? 'pill-on' : 'pill-off'}`;
+            }
+            if (scoreDesc) {
+                scoreDesc.textContent = scoreOn
+                    ? 'Students see total score & feedback on submit.'
+                    : 'Students see thank-you screen only (scores hidden).';
+            }
+        }
+
+        async function toggleQuizSetting(key, value) {
+            try {
+                const resp = await fetch('/api/admin/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ [key]: value })
+                });
+                const data = await resp.json();
+                if (data.success && data.settings) {
+                    applySettingsUI(data.settings);
+                }
+            } catch (err) {
+                console.error('Failed to update setting:', err);
+            }
+        }
+
+        async function clearSecurityAlerts() {
+            try {
+                const resp = await fetch('/api/admin/clear-alerts', { method: 'POST' });
+                if (resp.ok) {
+                    knownAlertIds = new Set();
+                    await refreshLiveFeed();
+                }
+            } catch (err) {
+                console.error('Failed to clear alerts:', err);
+            }
+        }
+
+        function showAdminToast(alertObj) {
+            const toast = document.getElementById('adminAlertToast');
+            if (!toast) return;
+            toast.innerHTML = `
+                <strong style="color:var(--danger);"><i class="fas fa-exclamation-triangle"></i> Tab / Focus Alert</strong>
+                <div style="font-size:0.88rem;margin-top:4px;">${alertObj.name} (${alertObj.studentClass} · ${alertObj.augsId})</div>
+                <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:2px;">${alertObj.reason} · ${alertObj.device_type} · Strike ${alertObj.warning_count}/3</div>
+            `;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 5000);
+        }
+
+        function renderAlertsFeed(alerts) {
+            const list = document.getElementById('securityFeedList');
+            if (!list) return;
+
+            if (!alerts || alerts.length === 0) {
+                list.innerHTML = '<div class="no-data-message"><i class="fas fa-check-circle"></i><span>No tab switches or security alerts recorded.</span></div>';
+                return;
+            }
+
+            list.innerHTML = alerts.map(a => {
+                const isMobile = a.device_type === 'Mobile' || a.device_type === 'Tablet';
+                const strikeClass = a.warning_count >= 3 ? 'violation-danger' : 'violation-warn';
+                return `
+                    <div class="alert-row">
+                        <div>
+                            <span class="alert-title">${a.name || 'Unknown'} (${a.studentClass || ''} · Sec ${a.section || ''} · ${a.augsId || ''})</span>
+                            <span class="alert-sub">${a.reason || ''} · ${a.timestamp || ''}</span>
+                        </div>
+                        <div class="alert-meta">
+                            <span class="device-pill ${isMobile ? 'mobile' : ''}">
+                                <i class="fas ${isMobile ? 'fa-mobile-alt' : 'fa-laptop'}"></i>
+                                ${a.device_type || 'Laptop / Desktop'} ${a.device_detail ? '(' + a.device_detail + ')' : ''}
+                            </span>
+                            <span class="violation-badge ${strikeClass}">Strike ${a.warning_count || 1}/3</span>
+                        </div>
                     </div>
                 `;
+            }).join('');
+        }
+
+        function renderStudentsLive(students) {
+            const grid = document.getElementById('dashboardStudentGrid');
+            const tbody = document.getElementById('participantsTableBody');
+            if (!grid || !tbody) return;
+
+            if (!students || students.length === 0) {
+                grid.innerHTML = '<div class="no-data-message"><i class="fas fa-info-circle"></i><span>No participant data available yet.</span></div>';
+                tbody.innerHTML = '<tr><td colspan="9"><div class="no-data-message"><i class="fas fa-info-circle"></i><span>No participant data available</span></div></td></tr>';
+                selectedStudentIds.clear();
+                syncSelectionUI();
+                return;
             }
 
-            // Show modal
-            const modal = document.getElementById('questionModal');
-            modal.style.display = 'block';
-
-            // Close modal handlers
-            const closeModal = () => modal.style.display = 'none';
-            modal.querySelector('.close-modal').onclick = closeModal;
-            window.onclick = (e) => e.target === modal && closeModal();
-            document.addEventListener('keydown', (e) => e.key === 'Escape' && closeModal());
-        }
-
-        // Update progress bars
-        function updateProgressBars() {
-            document.querySelectorAll('.dashboard-student-card').forEach(card => {
-                const score = parseInt(card.dataset.score) || 0;
-                const progressBar = card.querySelector('.score-progress');
-                if (progressBar) {
-                    progressBar.style.width = `${score}%`;
-                    if (score >= 75) {
-                        progressBar.style.background = 'linear-gradient(90deg, #3DD598, #1DB954)';
-                    } else if (score >= 50) {
-                        progressBar.style.background = 'linear-gradient(90deg, #FFB572, #FF9A3D)';
-                    } else {
-                        progressBar.style.background = 'linear-gradient(90deg, #FF6B6B, #FF4C4C)';
-                    }
-                }
+            const existingIds = new Set(students.map(s => s.id));
+            selectedStudentIds.forEach(id => {
+                if (!existingIds.has(id)) selectedStudentIds.delete(id);
             });
+
+            const term = (document.getElementById('searchInput')?.value || '').toLowerCase();
+
+            grid.innerHTML = students.map(s => {
+                const isMobile = s.device_type === 'Mobile' || s.device_type === 'Tablet';
+                const violClass = s.violations >= 3 ? 'violation-danger' : (s.violations > 0 ? 'violation-warn' : 'violation-clean');
+                const detailsJson = JSON.stringify(s.question_details || {}).replace(/'/g, '&#39;');
+                const matches = !term || [s.name, s.student_class, s.augs_id, s.section, s.device_type].join(' ').toLowerCase().includes(term);
+                const checked = selectedStudentIds.has(s.id) ? 'checked' : '';
+                const safeName = (s.name || '').replace(/'/g, "\\'");
+                const safeAuid = (s.augs_id || '').replace(/'/g, "\\'");
+                return `
+                    <div class="dashboard-student-card ${checked ? 'selected-card' : ''}" style="display:${matches ? 'flex' : 'none'}"
+                         data-id="${s.id || ''}"
+                         data-name="${s.name || ''}"
+                         data-class="${s.student_class || ''}"
+                         data-augs-id="${s.augs_id || ''}"
+                         data-section="${s.section || ''}"
+                         data-device-type="${s.device_type || ''}"
+                         data-device-detail="${s.device_detail || ''}"
+                         data-violations="${s.violations || 0}"
+                         data-score="${s.percentage || 0}"
+                         data-raw-score="${s.total_score || 0}"
+                         data-total-questions="${s.total_questions || 0}"
+                         data-exam-date="${s.exam_date || ''}"
+                         data-completion-time="${s.completion_time || ''}"
+                         data-question-details='${detailsJson}'>
+                        <input type="checkbox" class="select-checkbox" data-id="${s.id || ''}" ${checked} onchange="toggleStudentSelect('${s.id || ''}', this.checked)">
+                        <div class="student-info-dashboard">
+                            <h3>${s.name || 'Unnamed Participant'}</h3>
+                            <div class="student-details-dashboard">
+                                <span class="meta-pill">${s.student_class || 'MCA'} · Sec ${s.section || 'N/A'}</span>
+                                <span class="meta-pill">${s.augs_id || 'No AUID'}</span>
+                                <span class="device-pill ${isMobile ? 'mobile' : ''}"><i class="fas ${isMobile ? 'fa-mobile-alt' : 'fa-laptop'}"></i> ${s.device_type || 'Laptop / Desktop'}</span>
+                                <span class="violation-badge ${violClass}">${s.violations || 0} Alerts</span>
+                            </div>
+                            <div class="score-container">
+                                <div class="score-bar"><div class="score-progress"></div></div>
+                                <span class="score-value-dashboard">${s.total_score || 0}/${s.total_questions || 0} (${s.percentage || 0}%)</span>
+                            </div>
+                        </div>
+                        <div class="card-actions">
+                            <button type="button" class="quick-view-btn" onclick="showQuestionDetails(event, this)" title="View details"><i class="fas fa-eye"></i></button>
+                            <button type="button" class="btn-danger-icon" onclick="promptDeleteSingle(event, '${s.id || ''}', '${safeName}', '${safeAuid}')" title="Delete participant"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            tbody.innerHTML = students.map(s => {
+                const isMobile = s.device_type === 'Mobile' || s.device_type === 'Tablet';
+                const violClass = s.violations >= 3 ? 'violation-danger' : (s.violations > 0 ? 'violation-warn' : 'violation-clean');
+                const detailsJson = JSON.stringify(s.question_details || {}).replace(/'/g, '&#39;');
+                const matches = !term || [s.name, s.student_class, s.augs_id, s.section, s.device_type].join(' ').toLowerCase().includes(term);
+                const checked = selectedStudentIds.has(s.id) ? 'checked' : '';
+                const safeName = (s.name || '').replace(/'/g, "\\'");
+                const safeAuid = (s.augs_id || '').replace(/'/g, "\\'");
+                return `
+                    <tr style="display:${matches ? '' : 'none'}"
+                        data-id="${s.id || ''}"
+                        data-name="${s.name || ''}"
+                        data-class="${s.student_class || ''}"
+                        data-augs-id="${s.augs_id || ''}"
+                        data-section="${s.section || ''}"
+                        data-device-type="${s.device_type || ''}"
+                        data-device-detail="${s.device_detail || ''}"
+                        data-violations="${s.violations || 0}"
+                        data-score="${s.percentage || 0}"
+                        data-raw-score="${s.total_score || 0}"
+                        data-total-questions="${s.total_questions || 0}"
+                        data-exam-date="${s.exam_date || ''}"
+                        data-completion-time="${s.completion_time || ''}"
+                        data-question-details='${detailsJson}'>
+                        <td data-label="Select"><input type="checkbox" class="select-checkbox" data-id="${s.id || ''}" ${checked} onchange="toggleStudentSelect('${s.id || ''}', this.checked)"></td>
+                        <td data-label="Full Name">${s.name || 'Unnamed Participant'}</td>
+                        <td data-label="Course">${s.student_class || 'MCA'}</td>
+                        <td data-label="AUID"><span class="meta-pill">${s.augs_id || 'N/A'}</span></td>
+                        <td data-label="Section">${s.section || 'N/A'}</td>
+                        <td data-label="Device"><span class="device-pill ${isMobile ? 'mobile' : ''}"><i class="fas ${isMobile ? 'fa-mobile-alt' : 'fa-laptop'}"></i> ${s.device_type || 'Laptop / Desktop'}</span></td>
+                        <td data-label="Alerts"><span class="violation-badge ${violClass}">${s.violations || 0}</span></td>
+                        <td data-label="Score"><span class="score-pill">${s.total_score || 0}/${s.total_questions || 0} (${s.percentage || 0}%)</span></td>
+                        <td data-label="Actions">
+                            <div style="display:inline-flex;gap:6px;align-items:center;">
+                                <button type="button" class="btn-ghost" onclick="showQuestionDetails(event, this.closest('tr'))"><i class="fas fa-eye"></i> View</button>
+                                <button type="button" class="btn-danger-icon" onclick="promptDeleteSingle(event, '${s.id || ''}', '${safeName}', '${safeAuid}')" title="Delete participant"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateProgressBars();
+            syncSelectionUI();
         }
 
-        // Initialize when DOM is loaded
+        async function refreshLiveFeed() {
+            try {
+                const resp = await fetch('/api/admin/live-feed', { cache: 'no-store' });
+                if (!resp.ok) return;
+                const payload = await resp.json();
+                if (!payload.success) return;
+
+                applySettingsUI(payload.settings || {});
+
+                const stats = payload.stats || {};
+                document.getElementById('statTotalStudents').textContent = stats.total_students ?? 0;
+                document.getElementById('statHighestScore').textContent = stats.highest_score ?? 0;
+                document.getElementById('statAverageScore').textContent = stats.average_score ?? 0;
+                document.getElementById('statDevices').textContent = `${stats.mobile_count ?? 0} / ${stats.desktop_count ?? 0}`;
+                document.getElementById('statAlerts').textContent = stats.alert_count ?? 0;
+                document.getElementById('recentStudentCount').textContent = `${stats.total_students ?? 0} Total`;
+                document.getElementById('tableStudentCount').textContent = `${stats.total_students ?? 0} Total`;
+
+                const alerts = payload.alerts || [];
+                const newestUnseen = alerts.find(a => a.id && !knownAlertIds.has(a.id));
+                alerts.forEach(a => { if (a.id) knownAlertIds.add(a.id); });
+                if (newestUnseen) {
+                    showAdminToast(newestUnseen);
+                }
+
+                renderAlertsFeed(alerts);
+                renderStudentsLive(payload.students || []);
+            } catch (err) {
+                // Keep UI steady on transient poll errors
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             updateProgressBars();
-            
-            // Add hover effects
-            document.querySelectorAll('.dashboard-student-card').forEach(card => {
-                card.addEventListener('mouseenter', () => {
-                    card.style.transform = 'translateY(-5px)';
-                    card.style.boxShadow = '0 8px 16px rgba(0, 0, 0, 0.2)';
-                });
-                
-                card.addEventListener('mouseleave', () => {
-                    card.style.transform = 'translateY(0)';
-                    card.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.1)';
-                });
-            });
+            setInterval(refreshLiveFeed, 4000);
         });
-
-        // Remove old event listeners
-        document.querySelectorAll('.close-modal').forEach(button => {
-            button.replaceWith(button.cloneNode(true));
-        });
-
-        // Add new event listeners for close buttons
-        document.querySelectorAll('.close-modal').forEach(button => {
-            button.addEventListener('click', () => {
-                const modal = document.getElementById('questionModal');
-                modal.style.display = 'none';
-            });
-        });
-
-        // Add this to your existing JavaScript
-        function initializeModal(studentData) {
-            // Update circular progress
-            const score = parseInt(studentData.score);
-            const circle = document.querySelector('.circle');
-            circle.style.strokeDasharray = `${score}, 100`;
-            
-            // Set performance level
-            const performanceLevel = document.getElementById('performanceLevel');
-            if (score >= 75) {
-                performanceLevel.textContent = 'Excellent';
-                performanceLevel.style.background = 'rgba(61, 213, 152, 0.1)';
-                performanceLevel.style.color = 'var(--success-color)';
-            } else if (score >= 50) {
-                performanceLevel.textContent = 'Good';
-                performanceLevel.style.background = 'rgba(255, 181, 114, 0.1)';
-                performanceLevel.style.color = 'var(--warning-color)';
-            } else {
-                performanceLevel.textContent = 'Needs Improvement';
-                performanceLevel.style.background = 'rgba(255, 107, 107, 0.1)';
-                performanceLevel.style.color = 'var(--danger-color)';
-            }
-
-            // Initialize tabs
-            document.querySelectorAll('.tab-btn').forEach(button => {
-                button.addEventListener('click', () => {
-                    // Remove active class from all buttons and panes
-                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-                    
-                    // Add active class to clicked button and corresponding pane
-                    button.classList.add('active');
-                    const tabId = button.dataset.tab + 'Tab';
-                    document.getElementById(tabId).classList.add('active');
-                    
-                    // Initialize charts if analytics tab is selected
-                    if (tabId === 'analyticsTab') {
-                        initializeCharts();
-                    }
-                });
-            });
-        }
-
-        function initializeCharts() {
-            // Time Distribution Chart
-            const timeCtx = document.getElementById('timeChart').getContext('2d');
-            new Chart(timeCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Quick (<30s)', 'Normal (30s-2m)', 'Extended (>2m)'],
-                    datasets: [{
-                        data: [30, 50, 20],
-                        backgroundColor: ['#3DD598', '#FFB572', '#FF6B6B']
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false
-                }
-            });
-
-            // Accuracy Chart
-            const accuracyCtx = document.getElementById('accuracyChart').getContext('2d');
-            new Chart(accuracyCtx, {
-                type: 'bar',
-                data: {
-                    labels: ['Math', 'Science', 'English'],
-                    datasets: [{
-                        label: 'Accuracy %',
-                        data: [85, 65, 75],
-                        backgroundColor: '#3DD598'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100
-                        }
-                    }
-                }
-            });
-        }
-
-        // Add print functionality
-        function printReport() {
-            window.print();
-        }
-
-        // Add PDF download functionality
-        function downloadPDF() {
-            // Implement PDF generation and download
-            alert('PDF download feature coming soon!');
-        }
     </script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-</html> 
+</html>

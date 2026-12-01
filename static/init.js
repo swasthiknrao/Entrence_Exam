@@ -1,18 +1,26 @@
-// Function to enter fullscreen
+const isMobileDevice = (
+    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+);
+
+// Function to enter fullscreen (safe for mobile browsers that require user gesture)
 function enterFullscreen() {
+    if (isMobileDevice || !document.fullscreenEnabled) return;
     const element = document.documentElement;
     try {
+        let req = null;
         if (element.requestFullscreen) {
-            element.requestFullscreen();
+            req = element.requestFullscreen();
         } else if (element.webkitRequestFullscreen) {
-            element.webkitRequestFullscreen();
+            req = element.webkitRequestFullscreen();
         } else if (element.msRequestFullscreen) {
-            element.msRequestFullscreen();
+            req = element.msRequestFullscreen();
+        }
+        if (req && typeof req.catch === 'function') {
+            req.catch(() => {});
         }
     } catch (err) {
-        console.log('Error entering fullscreen:', err);
-        // Try again after a very short delay
-        setTimeout(enterFullscreen, 50);
+        // Ignore browser gesture restrictions
     }
 }
 
