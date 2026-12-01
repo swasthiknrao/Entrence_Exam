@@ -269,11 +269,16 @@ def admin_dashboard():
         })
 
 if __name__ == '__main__':
-    import atexit
     import signal
     import socket
 
+    _gate_closed_on_exit = False
+
     def _close_gate_on_admin_exit(*_args):
+        global _gate_closed_on_exit
+        if _gate_closed_on_exit:
+            return
+        _gate_closed_on_exit = True
         try:
             update_quiz_settings(db, {'exam_enabled': False})
             print("Admin stopped -> Exam Gate set to LOCKED (active quizzes will auto-save & close).")
@@ -281,7 +286,6 @@ if __name__ == '__main__':
             pass
 
     if os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
-        atexit.register(_close_gate_on_admin_exit)
         for sig in (signal.SIGINT, signal.SIGTERM):
             try:
                 signal.signal(sig, lambda *_a: (_close_gate_on_admin_exit(), sys.exit(0)))
@@ -296,4 +300,8 @@ if __name__ == '__main__':
     except Exception:
         lan_ip = '127.0.0.1'
     print(f"Admin Dashboard running on Wi-Fi: http://{lan_ip}:5001/admin")
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    try:
+        app.run(host='0.0.0.0', port=5001, debug=True)
+    finally:
+        if os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
+            _close_gate_on_admin_exit()

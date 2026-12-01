@@ -1,21 +1,28 @@
 class ExamSecurity {
     constructor() {
+        const ua = navigator.userAgent || '';
+        this.isIOS = (
+            /iPhone|iPad|iPod/i.test(ua) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+        );
+        this.isMobileTouch = (
+            this.isIOS ||
+            (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+            /Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua)
+        );
         this.warningCount = 0;
-        this.maxWarnings = 3;
-        this.awayLimitMs = 5000;
+        this.maxWarnings = this.isMobileTouch ? 2 : 3;
+        this.awayLimitMs = this.isMobileTouch ? 2500 : 5000;
         this.isExamActive = false;
         this.lastViolationAt = 0;
         this.violationCooldownMs = 800;
         this.hiddenAt = null;
+        this.focusLostSince = null;
         this.awayTimer = null;
         this.heartbeatTimer = null;
         this.lastTickAt = Date.now();
         this.wakeLock = null;
         this.overlayEl = null;
-        this.isMobileTouch = (
-            (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
-            /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
-        );
         this.setupEventListeners();
     }
 
@@ -31,6 +38,9 @@ class ExamSecurity {
         window.addEventListener('focus', () => this.handleReturnToQuiz());
         window.addEventListener('pagehide', () => this.handleAppBackgrounded('Switched away from quiz app'));
         window.addEventListener('resize', () => this.handleMobileSplitScreen());
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', () => this.handleMobileSplitScreen());
+        }
 
         window.addEventListener('popstate', () => {
             if (this.isExamActive) {
@@ -58,13 +68,29 @@ class ExamSecurity {
         });
     }
 
+    setPrivacyBlur(active) {
+        const container = document.querySelector('.exam-container');
+        if (!container) return;
+        if (active) {
+            container.style.filter = 'blur(24px)';
+            container.style.opacity = '0.04';
+            container.style.pointerEvents = 'none';
+        } else {
+            container.style.filter = '';
+            container.style.opacity = '';
+            container.style.pointerEvents = '';
+        }
+    }
+
     startExam() {
         if (this.isExamActive) return;
         this.isExamActive = true;
         this.warningCount = 0;
         this.lastViolationAt = 0;
         this.hiddenAt = null;
+        this.focusLostSince = null;
         this.lastTickAt = Date.now();
+        this.updateStrikeBadge();
         try {
             history.pushState({ quizLocked: true }, '', window.location.href);
         } catch (e) {
@@ -78,6 +104,7 @@ class ExamSecurity {
     endExam() {
         this.isExamActive = false;
         this.hiddenAt = null;
+        this.focusLostSince = null;
         if (this.awayTimer) {
             clearTimeout(this.awayTimer);
             this.awayTimer = null;
@@ -88,6 +115,7 @@ class ExamSecurity {
         }
         this.releaseWakeLock();
         this.hideLockOverlay();
+        this.setPrivacyBlur(false);
         this.exitFullscreen();
     }
 
@@ -115,21 +143,45 @@ class ExamSecurity {
     startHeartbeat() {
         if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
         this.lastTickAt = Date.now();
+        const intervalMs = this.isMobileTouch ? 250 : 1000;
+        const freezeThresholdMs = this.isMobileTouch ? 1400 : 2500;
+
         this.heartbeatTimer = setInterval(() => {
             if (!this.isExamActive) return;
             const now = Date.now();
             const gap = now - this.lastTickAt;
             this.lastTickAt = now;
+
             if (gap >= this.awayLimitMs) {
                 this.warningCount = this.maxWarnings;
                 this.updateStrikeBadge();
-                this.reportViolationToServer(`Left quiz app for ${Math.round(gap / 1000)}s — auto-submitted`);
+                this.reportViolationToServer(`Left quiz app for ${Math.max(1, Math.round(gap / 1000))}s — auto-submitted`);
                 this.hideLockOverlay();
                 this.submitExamAutomatically();
-            } else if (gap >= 2500) {
-                this.handleSecurityViolation('Quiz app backgrounded or frozen');
+                return;
+            } else if (gap >= freezeThresholdMs) {
+                this.handleAppBackgrounded('Quiz app backgrounded or frozen');
+                return;
             }
-        }, 1000);
+
+            // Detect iOS App Switcher, Control Center, Notification Center, or Spotlight overlay
+            const focusLost = document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus());
+            if (focusLost) {
+                this.setPrivacyBlur(true);
+                if (!this.focusLostSince) {
+                    this.focusLostSince = now;
+                    this.handleAppBackgrounded('App Switcher or system overlay detected');
+                } else if (now - this.focusLostSince >= this.awayLimitMs) {
+                    this.warningCount = this.maxWarnings;
+                    this.updateStrikeBadge();
+                    this.reportViolationToServer('Remained outside quiz focus — auto-submitted');
+                    this.hideLockOverlay();
+                    this.submitExamAutomatically();
+                }
+            } else {
+                this.focusLostSince = null;
+            }
+        }, intervalMs);
     }
 
     lockSystemKeys() {
@@ -205,15 +257,17 @@ class ExamSecurity {
 
     handleAppBackgrounded(reason) {
         if (!this.isExamActive) return;
+        this.setPrivacyBlur(true);
         if (!this.hiddenAt) {
             this.hiddenAt = Date.now();
         }
         if (!this.awayTimer) {
             this.awayTimer = setTimeout(() => {
                 this.awayTimer = null;
-                if (this.isExamActive && document.hidden) {
+                if (this.isExamActive && (document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus()))) {
                     this.warningCount = this.maxWarnings;
-                    this.reportViolationToServer('Stayed in another app over 6s — auto-submitted');
+                    this.updateStrikeBadge();
+                    this.reportViolationToServer(`Stayed in another app over ${Math.round(this.awayLimitMs / 1000)}s — auto-submitted`);
                     this.hideLockOverlay();
                     this.submitExamAutomatically();
                 }
@@ -224,6 +278,7 @@ class ExamSecurity {
 
     handleReturnToQuiz() {
         if (!this.isExamActive) return;
+        this.focusLostSince = null;
         if (this.awayTimer) {
             clearTimeout(this.awayTimer);
             this.awayTimer = null;
@@ -233,7 +288,8 @@ class ExamSecurity {
             this.hiddenAt = null;
             if (awayMs >= this.awayLimitMs) {
                 this.warningCount = this.maxWarnings;
-                this.reportViolationToServer(`Left quiz app for ${Math.round(awayMs / 1000)}s — auto-submitted`);
+                this.updateStrikeBadge();
+                this.reportViolationToServer(`Left quiz app for ${Math.max(1, Math.round(awayMs / 1000))}s — auto-submitted`);
                 this.hideLockOverlay();
                 this.submitExamAutomatically();
                 return;
@@ -245,9 +301,12 @@ class ExamSecurity {
     handleMobileSplitScreen() {
         if (!this.isExamActive || !this.isMobileTouch) return;
         if (window.screen && window.screen.height && window.screen.width) {
-            const heightRatio = window.innerHeight / window.screen.height;
-            const widthRatio = window.innerWidth / window.screen.width;
+            const viewH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+            const viewW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+            const heightRatio = viewH / window.screen.height;
+            const widthRatio = viewW / window.screen.width;
             if (heightRatio < 0.5 || widthRatio < 0.65) {
+                this.setPrivacyBlur(true);
                 this.handleSecurityViolation('Split-screen or floating window detected');
             }
         }
@@ -264,7 +323,8 @@ class ExamSecurity {
 
     handleWindowBlur() {
         if (this.isExamActive) {
-            this.handleSecurityViolation('Switched away from quiz window');
+            this.setPrivacyBlur(true);
+            this.handleAppBackgrounded('Switched away from quiz window');
         }
     }
 
@@ -353,18 +413,20 @@ class ExamSecurity {
                 deviceDetail: studentInfo.deviceDetail || ''
             });
 
+            if (navigator.sendBeacon) {
+                const blob = new Blob([payload], { type: 'application/json' });
+                if (navigator.sendBeacon('/api/report-violation', blob)) {
+                    return;
+                }
+            }
+
             fetch('/api/report-violation', {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 keepalive: true,
                 body: payload
-            }).catch(() => {
-                if (navigator.sendBeacon) {
-                    const blob = new Blob([payload], { type: 'application/json' });
-                    navigator.sendBeacon('/api/report-violation', blob);
-                }
-            });
+            }).catch(() => {});
         } catch (err) {
             // Ignore reporting errors
         }
@@ -471,15 +533,21 @@ class ExamSecurity {
     }
 
     showLockOverlay(message) {
+        this.setPrivacyBlur(true);
         const overlay = this.ensureOverlay();
-        const remaining = this.maxWarnings - this.warningCount;
+        const remaining = Math.max(0, this.maxWarnings - this.warningCount);
         overlay.querySelector('#secStrikeTag').textContent = `Warning ${this.warningCount} of ${this.maxWarnings}`;
+        const iosNote = this.isIOS
+            ? ' (iOS Note: Questions stay blurred across App Switcher. Tip: Triple-click side button to enable Guided Access so you stay locked in the quiz.)'
+            : '';
         overlay.querySelector('#secViolationMsg').textContent =
-            `${message}. Leaving the quiz screen is prohibited (${remaining} ${remaining === 1 ? 'warning' : 'warnings'} left before auto-submit).`;
+            `${message}. Leaving the quiz screen is prohibited (${remaining} ${remaining === 1 ? 'warning' : 'warnings'} left before auto-submit).${iosNote}`;
         overlay.style.display = 'flex';
     }
 
     hideLockOverlay() {
+        this.setPrivacyBlur(false);
+        this.focusLostSince = null;
         if (this.overlayEl) {
             this.overlayEl.style.display = 'none';
         }
