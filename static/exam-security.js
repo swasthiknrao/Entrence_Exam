@@ -33,10 +33,10 @@ class ExamSecurity {
         document.addEventListener('MSFullscreenChange', () => this.handleFullscreenChange());
 
         document.addEventListener('visibilitychange', () => this.handleVisibilityChange());
-        document.addEventListener('freeze', () => this.handleAppBackgrounded('App suspended or switched'));
+        document.addEventListener('freeze', () => this.handleAppSwitchImmediate('App suspended or switched'));
         window.addEventListener('blur', () => this.handleWindowBlur());
         window.addEventListener('focus', () => this.handleReturnToQuiz());
-        window.addEventListener('pagehide', () => this.handleAppBackgrounded('Switched away from quiz app'));
+        window.addEventListener('pagehide', () => this.handleAppSwitchImmediate('Switched away from quiz app'));
         window.addEventListener('resize', () => this.handleMobileSplitScreen());
         if (window.visualViewport) {
             window.visualViewport.addEventListener('resize', () => this.handleMobileSplitScreen());
@@ -255,6 +255,20 @@ class ExamSecurity {
         }
     }
 
+    handleAppSwitchImmediate(reason) {
+        if (!this.isExamActive) return;
+        this.setPrivacyBlur(true);
+        if (this.isMobileTouch) {
+            this.warningCount = this.maxWarnings;
+            this.updateStrikeBadge();
+            this.reportViolationToServer(`${reason || 'App switch detected on mobile'} — instant auto-submit`);
+            this.hideLockOverlay();
+            this.submitExamAutomatically();
+            return;
+        }
+        this.handleAppBackgrounded(reason);
+    }
+
     handleAppBackgrounded(reason) {
         if (!this.isExamActive) return;
         this.setPrivacyBlur(true);
@@ -315,7 +329,7 @@ class ExamSecurity {
     handleVisibilityChange() {
         if (!this.isExamActive) return;
         if (document.hidden) {
-            this.handleAppBackgrounded('Tab or app switch detected');
+            this.handleAppSwitchImmediate('Tab or app switch detected');
         } else {
             this.handleReturnToQuiz();
         }

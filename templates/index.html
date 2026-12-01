@@ -7,10 +7,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-    <script type="module" src="/static/firebase-config.js?v=5"></script>
-    <script src="/static/fullscreen.js?v=5"></script>
-    <script src="/static/exam-security.js?v=5"></script>
-    <script src="/static/security.js?v=5"></script>
+    <script type="module" src="/static/firebase-config.js?v=6"></script>
+    <script src="/static/fullscreen.js?v=6"></script>
+    <script src="/static/exam-security.js?v=6"></script>
+    <script src="/static/security.js?v=6"></script>
     <script>
         document.addEventListener('contextmenu', function(e) {
             e.preventDefault();
@@ -1707,16 +1707,20 @@
             closeMobilePalette();
             showSaveIndicator(true);
 
+            const submitBody = JSON.stringify({
+                answers: userAnswers,
+                studentInfo: getStudentInfo(),
+                submissionType: submissionType,
+                violations: violations
+            });
+
             try {
                 const response = await fetch('/submit-exam', {
                     method: 'POST',
+                    credentials: 'same-origin',
+                    keepalive: true,
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        answers: userAnswers,
-                        studentInfo: getStudentInfo(),
-                        submissionType: submissionType,
-                        violations: violations
-                    })
+                    body: submitBody
                 });
 
                 const body = await response.json().catch(() => ({}));
@@ -1743,8 +1747,15 @@
                 renderScoreScreen(body, submissionType);
             } catch (error) {
                 console.error('Submission error:', error);
+                if (submissionType !== 'manual' && navigator.sendBeacon) {
+                    try {
+                        navigator.sendBeacon('/submit-exam', new Blob([submitBody], { type: 'application/json' }));
+                    } catch (e) {}
+                }
                 showSaveIndicator(false);
-                alert('Could not submit quiz yet: ' + error.message + '. Please try again.');
+                if (submissionType === 'manual') {
+                    alert('Could not submit quiz yet: ' + error.message + '. Please try again.');
+                }
             }
         }
 
