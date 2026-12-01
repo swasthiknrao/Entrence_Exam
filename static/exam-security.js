@@ -538,6 +538,7 @@ class ExamSecurity {
 
         document.body.appendChild(overlay);
         overlay.querySelector('#secResumeBtn').addEventListener('click', () => {
+            this.setPrivacyBlur(false);
             this.hideLockOverlay();
             this.enterFullscreen();
         });
@@ -560,7 +561,6 @@ class ExamSecurity {
     }
 
     hideLockOverlay() {
-        this.setPrivacyBlur(false);
         this.focusLostSince = null;
         if (this.overlayEl) {
             this.overlayEl.style.display = 'none';
