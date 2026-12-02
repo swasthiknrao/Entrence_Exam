@@ -70,6 +70,31 @@
             padding: 0;
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(240, 136, 74, 0.3) transparent;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(240, 136, 74, 0.28);
+            border-radius: 999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(240, 136, 74, 0.58);
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
         }
 
         body {
@@ -78,6 +103,8 @@
             color: var(--ink);
             min-height: 100vh;
             -webkit-font-smoothing: antialiased;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
         }
 
         /* Top Institutional Header */
@@ -130,6 +157,10 @@
             font-size: 0.74rem;
             color: var(--ink-muted);
             line-height: 1.4;
+        }
+
+        .institution-subtitle-mobile {
+            display: none;
         }
 
         /* Sub-bar: Quiz Title + Timer */
@@ -290,6 +321,8 @@
             border: 1px solid var(--border);
             border-radius: 14px;
             padding: 24px;
+            min-width: 0;
+            max-width: 100%;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
         }
 
@@ -375,6 +408,8 @@
             border-radius: 12px;
             padding: 20px;
             background: var(--surface-subtle);
+            min-width: 0;
+            max-width: 100%;
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
@@ -410,6 +445,240 @@
             line-height: 1.55;
             color: var(--ink);
             margin-bottom: 14px;
+            min-width: 0;
+            overflow-wrap: break-word;
+        }
+
+        .question-prose {
+            white-space: pre-line;
+        }
+
+        .inline-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.87em;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: #1a1a20;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--copper-soft);
+        }
+
+        .code-card {
+            margin-top: 10px;
+            margin-bottom: 4px;
+            background: #0b0b0e;
+            border: 1px solid rgba(240, 136, 74, 0.24);
+            border-radius: 10px;
+            overflow: hidden;
+            max-width: 100%;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+        }
+
+        .code-card:first-child {
+            margin-top: 2px;
+        }
+
+        .code-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 12px;
+            background: #141419;
+            border-bottom: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-faint);
+        }
+
+        .code-card-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-wrap-btn {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--copper-soft);
+            background: rgba(240, 136, 74, 0.1);
+            border: 1px solid rgba(240, 136, 74, 0.28);
+            border-radius: 5px;
+            padding: 2px 7px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .code-wrap-btn:hover {
+            background: rgba(240, 136, 74, 0.2);
+            border-color: var(--copper);
+        }
+
+        .code-card.is-wrapped .code-scroll {
+            overflow-x: hidden;
+        }
+
+        .code-card.is-wrapped .code-line {
+            display: grid;
+            grid-template-columns: 34px minmax(0, 1fr);
+            min-width: 0;
+            width: 100%;
+            padding-right: 10px;
+        }
+
+        .code-card.is-wrapped .code-src {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            min-width: 0;
+        }
+
+        .code-card-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--copper-soft);
+            font-weight: 600;
+        }
+
+        .code-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .code-dots span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .code-dots span:first-child {
+            background: var(--copper);
+            opacity: 0.85;
+        }
+
+        .code-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 11px 0 9px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.62;
+            background: #0b0b0e;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(240, 136, 74, 0.32) transparent;
+        }
+
+        .code-src span,
+        .option-code span {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            font-size: inherit;
+            line-height: inherit;
+        }
+
+        .code-scroll::-webkit-scrollbar,
+        .option-code::-webkit-scrollbar {
+            height: 4px;
+            width: 4px;
+        }
+
+        .code-scroll::-webkit-scrollbar-track,
+        .option-code::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .code-scroll::-webkit-scrollbar-thumb,
+        .option-code::-webkit-scrollbar-thumb {
+            background: rgba(240, 136, 74, 0.32);
+            border-radius: 999px;
+        }
+
+        .code-scroll::-webkit-scrollbar-thumb:hover,
+        .option-code::-webkit-scrollbar-thumb:hover {
+            background: rgba(240, 136, 74, 0.62);
+        }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            min-width: max-content;
+            padding-right: 16px;
+            font-size: 13px;
+            line-height: 1.62;
+        }
+
+        .code-line:hover {
+            background: rgba(240, 136, 74, 0.04);
+        }
+
+        .code-ln {
+            min-width: 34px;
+            padding: 0 10px 0 10px;
+            text-align: right;
+            color: #52525b;
+            font-size: 11.5px;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .code-src {
+            white-space: pre;
+            color: #e4e4e7;
+            font-size: 13px;
+            line-height: 1.62;
+            tab-size: 4;
+        }
+
+        .tok-kw { color: #f0884a; font-weight: 600; }
+        .tok-str { color: #34d399; }
+        .tok-num { color: #fbbf24; }
+        .tok-fn { color: #e6d38a; }
+        .tok-com { color: #71717a; font-style: italic; }
+        .tok-prep { color: #f3a678; }
+
+        .option-code {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.52;
+            white-space: pre;
+            color: #e4e4e7;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            background: #0b0b0e;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-left: 2.5px solid rgba(240, 136, 74, 0.6);
+            border-radius: 7px;
+            padding: 7px 11px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            max-width: 100%;
+            tab-size: 4;
+        }
+
+        .code-card.option-code-card {
+            margin: 0;
+        }
+
+        .code-card.option-code-card .code-card-header {
+            padding: 5px 10px;
+            font-size: 0.64rem;
+        }
+
+        .code-card.option-code-card .code-scroll {
+            padding: 8px 0;
+            font-size: 0.81rem;
+            line-height: 1.55;
         }
 
         .options-list {
@@ -427,7 +696,12 @@
             border-radius: 9px;
             background: var(--surface);
             cursor: pointer;
+            min-width: 0;
             transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .option.option-has-block {
+            align-items: flex-start;
         }
 
         .option:hover {
@@ -479,6 +753,8 @@
 
         .option-text {
             flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
             font-size: 0.94rem;
             color: var(--ink);
             line-height: 1.45;
@@ -971,76 +1247,225 @@
 
         @media (max-width: 680px) {
             .institution-header {
-                padding: 10px 14px;
+                padding: 7px 10px;
             }
 
             .institution-header-inner {
                 display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 8px 14px;
+                grid-template-columns: auto minmax(0, 1fr) auto;
+                align-items: center;
+                gap: 8px;
                 text-align: center;
             }
 
             .header-logo-left {
-                height: 34px;
-                justify-self: end;
+                height: 28px;
             }
 
             .header-logo-right {
-                height: 36px;
-                justify-self: start;
-            }
-
-            .institution-meta {
-                grid-column: 1 / -1;
-                order: 3;
+                height: 30px;
             }
 
             .institution-meta h1 {
-                font-size: 0.88rem;
-                letter-spacing: 0.04em;
+                font-size: 0.78rem;
+                letter-spacing: 0.03em;
+                margin-bottom: 1px;
             }
 
-            .institution-meta p {
-                font-size: 0.66rem;
+            .institution-subtitle-desktop {
+                display: none;
+            }
+
+            .institution-subtitle-mobile {
+                display: block;
+                font-size: 0.63rem;
+                color: var(--ink-muted);
+                line-height: 1.25;
             }
 
             .quiz-subbar {
-                padding: 9px 14px;
+                padding: 7px 10px;
+            }
+
+            .quiz-subbar-inner {
+                gap: 7px;
+            }
+
+            .quiz-title-group {
+                gap: 7px;
+                width: 100%;
+                justify-content: space-between;
             }
 
             .quiz-title-group h2 {
-                font-size: 0.88rem;
+                font-size: 0.84rem;
+            }
+
+            .round-pill {
+                font-size: 0.68rem;
+                padding: 2px 8px;
+            }
+
+            .subbar-controls {
+                width: 100%;
+                justify-content: space-between;
+                gap: 6px;
+            }
+
+            .strike-badge,
+            .palette-toggle-btn,
+            .timer {
+                font-size: 0.74rem;
+                padding: 4px 8px;
             }
 
             .exam-container {
-                padding: 12px 12px 92px;
+                padding: 6px 6px calc(76px + env(safe-area-inset-bottom, 0px));
+                gap: 10px;
             }
 
             .main-content {
-                padding: 16px 14px;
-                border-radius: 12px;
+                background: transparent;
+                border: none;
+                border-radius: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+
+            .student-info {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 8px 10px;
+                margin-bottom: 10px;
+                grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+                gap: 6px 10px;
+            }
+
+            .student-info .info-field:last-child {
+                display: none;
+            }
+
+            .info-label {
+                font-size: 0.6rem;
+            }
+
+            .info-value,
+            .info-value.mono {
+                font-size: 0.78rem;
             }
 
             .sections-nav {
                 flex-wrap: nowrap;
                 overflow-x: auto;
-                padding-bottom: 4px;
+                padding-bottom: 2px;
+                margin-bottom: 10px;
                 -webkit-overflow-scrolling: touch;
             }
 
             .section-tab {
                 white-space: nowrap;
                 flex-shrink: 0;
+                padding: 5px 11px;
+                font-size: 0.78rem;
+            }
+
+            #questionsContainer {
+                gap: 10px;
             }
 
             .question {
-                padding: 16px 14px;
+                padding: 12px 10px;
+                border-radius: 11px;
+            }
+
+            .question-header {
+                margin-bottom: 8px;
+            }
+
+            .question-text {
+                font-size: 0.94rem;
+                margin-bottom: 10px;
+            }
+
+            .code-card {
+                margin: 8px -2px 2px;
+                border-radius: 8px;
+            }
+
+            .code-card-header {
+                padding: 5px 9px;
+                font-size: 0.63rem;
+            }
+
+            .code-scroll {
+                padding: 8px 0;
+                font-size: 12px;
+                line-height: 1.55;
+            }
+
+            .code-ln {
+                min-width: 24px;
+                padding: 0 6px 0 5px;
+                font-size: 10.5px;
+            }
+
+            .code-src,
+            .code-line {
+                font-size: 12px;
+                line-height: 1.55;
+            }
+
+            .code-card.is-wrapped .code-line {
+                grid-template-columns: 24px minmax(0, 1fr);
+                padding-right: 7px;
+            }
+
+            .options-list {
+                gap: 7px;
             }
 
             .option {
-                min-height: 48px;
-                padding: 12px;
+                min-height: 44px;
+                padding: 8px 10px;
+                gap: 9px;
+                border-radius: 9px;
+            }
+
+            .option-radio {
+                display: none;
+            }
+
+            .option-key {
+                order: -1;
+                width: 26px;
+                height: 26px;
+                padding: 0;
+                border-radius: 7px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.72rem;
+                flex-shrink: 0;
+            }
+
+            .option.selected .option-key {
+                background: var(--copper-soft);
+                color: #111113;
+                border-color: var(--copper-soft);
+            }
+
+            .option-text {
+                font-size: 0.88rem;
+            }
+
+            .option-code {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                font-size: 12px;
+                line-height: 1.48;
+                padding: 6px 8px;
             }
 
             .navigation-buttons {
@@ -1050,16 +1475,36 @@
                 bottom: 0;
                 z-index: 70;
                 margin-top: 0;
-                padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-                background: rgba(13, 13, 16, 0.95);
+                padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+                background: rgba(13, 13, 16, 0.96);
                 backdrop-filter: blur(12px);
                 border-top: 1px solid var(--border);
+                gap: 8px;
             }
 
             .nav-btn {
                 flex: 1;
                 justify-content: center;
-                min-height: 44px;
+                min-height: 42px;
+                padding: 8px 12px;
+                font-size: 0.86rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .exam-container {
+                padding: 4px 4px calc(72px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .question {
+                padding: 10px 8px;
+            }
+
+            .code-scroll,
+            .code-src,
+            .code-line,
+            .option-code {
+                font-size: 11.5px;
             }
         }
     </style>
@@ -1070,7 +1515,8 @@
             <img src="/static/acharya-logo.png" alt="Acharya" class="header-logo-left">
             <div class="institution-meta">
                 <h1>Acharya Institute of Graduate Studies</h1>
-                <p>NAAC Re-Accredited 'A+' · Affiliated to Dr. Manmohan Singh Bengaluru City University<br>Soladevanahalli, Bengaluru - 560107</p>
+                <p class="institution-subtitle-desktop">NAAC Re-Accredited 'A+' · Affiliated to Dr. Manmohan Singh Bengaluru City University<br>Soladevanahalli, Bengaluru - 560107</p>
+                <p class="institution-subtitle-mobile">Infinite Acuity · Bengaluru</p>
             </div>
             <img src="/static/infinite-acuity-logo.png" alt="Infinite Acuity" class="header-logo-right">
         </div>
@@ -1243,7 +1689,10 @@
             const sectionsNav = document.getElementById('sectionsNav');
             sectionsNav.innerHTML = '';
 
-            Object.keys(questions).forEach((section, index) => {
+            const sectionKeys = Object.keys(questions);
+            sectionsNav.style.display = sectionKeys.length <= 1 ? 'none' : 'flex';
+
+            sectionKeys.forEach((section, index) => {
                 const button = document.createElement('button');
                 button.className = `section-tab ${index === 0 ? 'active' : ''}`;
                 button.textContent = section;
@@ -1252,10 +1701,267 @@
                 sectionsNav.appendChild(button);
             });
 
-            if (Object.keys(questions).length > 0) {
-                currentSection = Object.keys(questions)[0];
+            if (sectionKeys.length > 0) {
+                currentSection = sectionKeys[0];
                 document.getElementById('currentSection').textContent = currentSection;
             }
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatInlineProse(text) {
+            const escaped = escapeHtml(text);
+            return escaped.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
+        }
+
+        function isLikelyCodeLine(line) {
+            const trimmed = line.trim();
+            if (!trimmed) return false;
+            if (/^\s{2,}/.test(line)) return true;
+            if (/^(def |class |import |from |if\b.*:|elif\b.*:|else:|for\b.*:|while\b.*:|return\b|try:|except\b|with |#include\b|#define\b|int |float |double |char |void |bool |public |private |protected |static |const |let |var |function |SELECT |CREATE |INSERT |UPDATE |DELETE )/i.test(trimmed)) return true;
+            if (/^(\/\/|\/\*|\*\/|#[^0-9])/.test(trimmed)) return true;
+            if (/[{};]\s*$/.test(trimmed)) return true;
+            if (/^[A-Za-z_][\w.[\]]*\s*([+\-*/]?=|=>|->)\s*.+/.test(trimmed)) return true;
+            if (/\b[A-Za-z_]\w*\([^)]*\)/.test(trimmed) && !/[?]\s*$/.test(trimmed)) return true;
+            return false;
+        }
+
+        function isLikelyCodeBlock(lines) {
+            const nonEmpty = lines.filter(l => l.trim().length > 0);
+            if (nonEmpty.length < 2) return false;
+            let score = 0;
+            nonEmpty.forEach(line => {
+                if (isLikelyCodeLine(line)) score += 1;
+            });
+            return score >= Math.max(2, Math.ceil(nonEmpty.length * 0.5));
+        }
+
+        function dedentCode(raw) {
+            const lines = raw.replace(/\r\n/g, '\n').replace(/\t/g, '    ').split('\n');
+            while (lines.length && !lines[0].trim()) lines.shift();
+            while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+            if (!lines.length) return [];
+
+            // Handle Excel snippets where line 1 lost leading indentation while lines 2..N kept common spaces
+            const restNonEmpty = lines.slice(1).filter(l => l.trim().length > 0);
+            const firstIndent = (lines[0].match(/^ */) || [''])[0].length;
+            const firstTrimmed = lines[0].trim();
+            if (restNonEmpty.length > 0) {
+                const restMinIndent = Math.min(...restNonEmpty.map(l => (l.match(/^ */) || [''])[0].length));
+                if (firstIndent === 0 && restMinIndent >= 4 && !/[:{]\s*$/.test(firstTrimmed)) {
+                    return [lines[0], ...lines.slice(1).map(l => (l.trim() ? l.slice(restMinIndent) : ''))];
+                }
+            }
+
+            const nonEmpty = lines.filter(l => l.trim().length > 0);
+            const minIndent = Math.min(...nonEmpty.map(l => (l.match(/^ */) || [''])[0].length));
+            return minIndent > 0 ? lines.map(l => (l.trim() ? l.slice(minIndent) : '')) : lines;
+        }
+
+        function highlightCodeLine(line) {
+            if (!line) return '&nbsp;';
+            const TOKEN_RE = /(#include\b.*|#define\b.*|\/\/.*|#.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b0x[0-9a-fA-F]+\b|\b\d+(?:\.\d+)?\b|\b(?:def|class|return|if|elif|else|for|while|break|continue|pass|import|from|as|try|except|finally|with|lambda|yield|async|await|True|False|None|int|float|double|char|void|bool|long|short|unsigned|signed|struct|typedef|const|static|public|private|protected|final|new|this|super|extends|implements|throw|throws|catch|switch|case|default|do|sizeof|using|namespace|std|let|var|function|true|false|null|undefined|SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|JOIN|ON|GROUP|BY|ORDER|HAVING|AND|OR|NOT|IN|NULL|print|printf|scanf|cout|cin|println|console)\b|\b[A-Za-z_]\w*(?=\s*\())/g;
+
+            let result = '';
+            let lastIndex = 0;
+            let match;
+            while ((match = TOKEN_RE.exec(line)) !== null) {
+                if (match.index > lastIndex) {
+                    result += escapeHtml(line.slice(lastIndex, match.index));
+                }
+                const tok = match[0];
+                let cls = 'tok-fn';
+                if (/^#(include|define)\b/.test(tok)) {
+                    cls = 'tok-prep';
+                } else if (tok.startsWith('//') || tok.startsWith('#')) {
+                    cls = 'tok-com';
+                } else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith('`')) {
+                    cls = 'tok-str';
+                } else if (/^(0x[0-9a-fA-F]+|\d)/.test(tok)) {
+                    cls = 'tok-num';
+                } else if (/^(def|class|return|if|elif|else|for|while|break|continue|pass|import|from|as|try|except|finally|with|lambda|yield|async|await|True|False|None|int|float|double|char|void|bool|long|short|unsigned|signed|struct|typedef|const|static|public|private|protected|final|new|this|super|extends|implements|throw|throws|catch|switch|case|default|do|sizeof|using|namespace|std|let|var|function|true|false|null|undefined|SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|JOIN|ON|GROUP|BY|ORDER|HAVING|AND|OR|NOT|IN|NULL|print|printf|scanf|cout|cin|println|console)$/.test(tok)) {
+                    cls = 'tok-kw';
+                }
+                result += `<span class="${cls}">${escapeHtml(tok)}</span>`;
+                lastIndex = TOKEN_RE.lastIndex;
+            }
+            if (lastIndex < line.length) {
+                result += escapeHtml(line.slice(lastIndex));
+            }
+            return result || '&nbsp;';
+        }
+
+        function toggleCodeWrap(event, btn) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const card = btn ? btn.closest('.code-card') : null;
+            if (!card) return;
+            card.dataset.manualWrap = '1';
+            const wrapped = card.classList.toggle('is-wrapped');
+            btn.textContent = wrapped ? 'Scroll' : 'Wrap';
+            btn.setAttribute('aria-pressed', wrapped ? 'true' : 'false');
+        }
+
+        window.addEventListener('resize', () => {
+            const narrow = window.innerWidth <= 680;
+            document.querySelectorAll('.code-card:not([data-manual-wrap="1"])').forEach(card => {
+                card.classList.toggle('is-wrapped', narrow);
+                const btn = card.querySelector('.code-wrap-btn');
+                if (btn) {
+                    btn.textContent = narrow ? 'Scroll' : 'Wrap';
+                    btn.setAttribute('aria-pressed', narrow ? 'true' : 'false');
+                }
+            });
+        });
+
+        function buildCodeCardHtml(lines, extraClass) {
+            const wrapDefault = typeof window !== 'undefined' && window.innerWidth <= 680;
+            const rowsHtml = lines.map((line, idx) => `
+                <div class="code-line">
+                    <span class="code-ln">${String(idx + 1).padStart(2, '0')}</span>
+                    <span class="code-src">${highlightCodeLine(line)}</span>
+                </div>
+            `).join('');
+
+            return `
+                <div class="code-card${extraClass ? ' ' + extraClass : ''}${wrapDefault ? ' is-wrapped' : ''}">
+                    <div class="code-card-header">
+                        <span class="code-dots"><span></span><span></span><span></span></span>
+                        <span class="code-card-meta">
+                            <span>${lines.length} ${lines.length === 1 ? 'line' : 'lines'}</span>
+                            <button type="button" class="code-wrap-btn" aria-pressed="${wrapDefault ? 'true' : 'false'}" onclick="toggleCodeWrap(event, this)">${wrapDefault ? 'Scroll' : 'Wrap'}</button>
+                        </span>
+                    </div>
+                    <div class="code-scroll">${rowsHtml}</div>
+                </div>
+            `;
+        }
+
+        function renderCodeCard(codeText) {
+            const lines = dedentCode(codeText);
+            if (!lines.length) return '';
+            return buildCodeCardHtml(lines, '');
+        }
+
+        function formatPlainSegment(segmentText) {
+            const normalized = segmentText.replace(/\r\n/g, '\n');
+            const lines = normalized.split('\n');
+            if (lines.length >= 2) {
+                // Separate leading and trailing natural-language prompt lines from raw Excel code blocks
+                let firstCodeIdx = -1;
+                for (let i = 0; i < lines.length; i++) {
+                    if (isLikelyCodeLine(lines[i])) {
+                        firstCodeIdx = i;
+                        break;
+                    }
+                }
+                let lastCodeIdx = -1;
+                for (let i = lines.length - 1; i >= 0; i--) {
+                    if (isLikelyCodeLine(lines[i])) {
+                        lastCodeIdx = i;
+                        break;
+                    }
+                }
+                if (firstCodeIdx !== -1 && lastCodeIdx >= firstCodeIdx && isLikelyCodeBlock(lines.slice(firstCodeIdx, lastCodeIdx + 1))) {
+                    const proseBefore = lines.slice(0, firstCodeIdx).join('\n').trim();
+                    const codePart = lines.slice(firstCodeIdx, lastCodeIdx + 1).join('\n');
+                    const proseAfter = lines.slice(lastCodeIdx + 1).join('\n').trim();
+                    return (
+                        (proseBefore ? `<div class="question-prose">${formatInlineProse(proseBefore)}</div>` : '') +
+                        renderCodeCard(codePart) +
+                        (proseAfter ? `<div class="question-prose" style="margin-top:10px;">${formatInlineProse(proseAfter)}</div>` : '')
+                    );
+                }
+            }
+            const trimmed = normalized.trim();
+            return trimmed ? `<div class="question-prose">${formatInlineProse(trimmed)}</div>` : '';
+        }
+
+        function formatQuestionContent(rawText) {
+            const text = String(rawText ?? '');
+            if (!text.trim()) return '';
+
+            const FENCE_RE = /```([a-zA-Z0-9_+#.-]*)[ \t]*\r?\n?([\s\S]*?)```/g;
+            let html = '';
+            let lastIndex = 0;
+            let match;
+            let foundFence = false;
+
+            while ((match = FENCE_RE.exec(text)) !== null) {
+                foundFence = true;
+                const before = text.slice(lastIndex, match.index);
+                if (before.trim()) {
+                    html += formatPlainSegment(before);
+                }
+                html += renderCodeCard(match[2]);
+                lastIndex = FENCE_RE.lastIndex;
+            }
+
+            if (foundFence) {
+                const after = text.slice(lastIndex);
+                if (after.trim()) {
+                    html += formatPlainSegment(after);
+                }
+                return html;
+            }
+
+            return formatPlainSegment(text);
+        }
+
+        function renderOptionCodeCard(codeText) {
+            const lines = dedentCode(codeText);
+            if (!lines.length) return '';
+            if (lines.length === 1) {
+                return `<code class="option-code">${highlightCodeLine(lines[0])}</code>`;
+            }
+            return buildCodeCardHtml(lines, 'option-code-card');
+        }
+
+        function isLikelyOptionCode(rawText) {
+            const t = (rawText || '').trim();
+            if (!t) return false;
+            if (/^`[^`\n]+`$/.test(t)) return true;
+            if (t.includes('`')) return false;
+            if (isLikelyCodeLine(rawText)) return true;
+            if (/(->|=>|::|<<|>>|\+\+|--|!=|==|<=|>=|[a-zA-Z_]\w*\[[^\]]+\]|<[a-zA-Z0-9_.*]+>|\{[^}]*\}|\blambda\b)/.test(t)) return true;
+            return false;
+        }
+
+        function formatOptionContent(rawText) {
+            const text = String(rawText ?? '');
+            if (!text.trim()) return { html: '', isBlock: false };
+
+            const trimmedFence = text.trim().match(/^```(?:[a-zA-Z0-9_+#.-]*)[ \t]*\r?\n?([\s\S]*?)```$/);
+            if (trimmedFence) {
+                const codeHtml = renderOptionCodeCard(trimmedFence[1]);
+                return { html: codeHtml, isBlock: codeHtml.includes('option-code-card') };
+            }
+
+            if (text.includes('\n') && isLikelyCodeBlock(text.replace(/\r\n/g, '\n').split('\n'))) {
+                return { html: renderOptionCodeCard(text), isBlock: true };
+            }
+
+            if (text.includes('\n')) {
+                const lines = dedentCode(text);
+                const rendered = lines.map(l => highlightCodeLine(l)).join('\n');
+                return { html: `<code class="option-code">${rendered}</code>`, isBlock: true };
+            }
+
+            if (isLikelyOptionCode(text)) {
+                const unwrapped = text.trim().replace(/^`([^`\n]+)`$/, '$1');
+                return { html: `<code class="option-code">${highlightCodeLine(unwrapped)}</code>`, isBlock: false };
+            }
+
+            return { html: formatInlineProse(text), isBlock: false };
         }
 
         function displayQuestions() {
@@ -1277,16 +1983,19 @@
                         <span class="question-number">Q${String(index + 1).padStart(2, '0')} / ${String(totalQuestions).padStart(2, '0')}</span>
                         <span class="marks">1 Mark</span>
                     </div>
-                    <p class="question-text">${question.Question || ''}</p>
+                    <div class="question-text">${formatQuestionContent(question.Question || '')}</div>
                     <div class="options-list">
-                        ${['A', 'B', 'C', 'D'].map(option => `
-                            <label class="option" data-option="${option}">
+                        ${['A', 'B', 'C', 'D'].map(option => {
+                            const formattedOpt = formatOptionContent(question['Option ' + option] ?? '');
+                            return `
+                            <label class="option${formattedOpt.isBlock ? ' option-has-block' : ''}" data-option="${option}">
                                 <input type="radio" name="q${question.original_id}" value="${option}">
                                 <span class="option-radio"></span>
-                                <span class="option-text">${question['Option ' + option] || ''}</span>
+                                <span class="option-text">${formattedOpt.html}</span>
                                 <span class="option-key">${option}</span>
                             </label>
-                        `).join('')}
+                        `;
+                        }).join('')}
                     </div>
                 `;
 

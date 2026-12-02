@@ -11,9 +11,13 @@ if str(ROOT_DIR) not in sys.path:
 
 from firebase_config import get_firestore_client, get_quiz_settings, update_quiz_settings
 
+ROOT_STATIC_DIR = str(ROOT_DIR / 'static')
+
 app = Flask(
     __name__,
-    template_folder=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates')
+    template_folder=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates'),
+    static_folder=ROOT_STATIC_DIR,
+    static_url_path='/static'
 )
 app.secret_key = 'your-secret-key-here'
 
@@ -24,12 +28,6 @@ try:
 except Exception as e:
     print(f"Error initializing Firebase: {e}")
     raise e
-
-@app.route('/static/<path:filename>')
-def serve_static(filename):
-    local_static = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
-    static_dir = local_static if os.path.isdir(local_static) else str(ROOT_DIR / 'static')
-    return send_from_directory(static_dir, filename)
 
 @app.route('/')
 def index():
@@ -269,28 +267,7 @@ def admin_dashboard():
         })
 
 if __name__ == '__main__':
-    import signal
     import socket
-
-    _gate_closed_on_exit = False
-
-    def _close_gate_on_admin_exit(*_args):
-        global _gate_closed_on_exit
-        if _gate_closed_on_exit:
-            return
-        _gate_closed_on_exit = True
-        try:
-            update_quiz_settings(db, {'exam_enabled': False})
-            print("Admin stopped -> Exam Gate set to LOCKED (active quizzes will auto-save & close).")
-        except Exception:
-            pass
-
-    if os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
-        for sig in (signal.SIGINT, signal.SIGTERM):
-            try:
-                signal.signal(sig, lambda *_a: (_close_gate_on_admin_exit(), sys.exit(0)))
-            except Exception:
-                pass
 
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -300,8 +277,4 @@ if __name__ == '__main__':
     except Exception:
         lan_ip = '127.0.0.1'
     print(f"Admin Dashboard running on Wi-Fi: http://{lan_ip}:5001/admin")
-    try:
-        app.run(host='0.0.0.0', port=5001, debug=True)
-    finally:
-        if os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
-            _close_gate_on_admin_exit()
+    app.run(host='0.0.0.0', port=5001, debug=True)

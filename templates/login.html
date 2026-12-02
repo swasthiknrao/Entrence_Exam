@@ -368,8 +368,7 @@
         }
 
         .form-group.full-span,
-        .login-error-banner,
-        .gate-status-banner {
+        .login-error-banner {
             grid-column: 1 / -1;
         }
 
@@ -563,74 +562,77 @@
             line-height: 1.45;
         }
 
-        .gate-status-banner {
-            display: flex;
+        .gate-alert-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(8, 8, 10, 0.86);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px 10px;
-            padding: 10px 13px;
-            border-radius: 10px;
-            font-size: 0.82rem;
-            border: 1px solid var(--border);
-            background: var(--surface-subtle);
-            color: var(--ink-muted);
+            justify-content: center;
+            padding: 20px;
         }
 
-        .gate-status-banner.live {
-            border-color: rgba(52, 211, 153, 0.35);
-            background: rgba(52, 211, 153, 0.08);
-            color: #a7f3d0;
-        }
-
-        .gate-status-banner.locked {
-            border-color: rgba(240, 136, 74, 0.38);
-            background: rgba(240, 136, 74, 0.08);
-            color: #fed7aa;
-        }
-
-        .gate-left {
+        .gate-alert-modal.open {
             display: flex;
+        }
+
+        .gate-alert-card {
+            width: 100%;
+            max-width: 390px;
+            background: var(--surface);
+            border: 1px solid rgba(240, 136, 74, 0.45);
+            border-radius: 14px;
+            padding: 24px 22px;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 30px rgba(240, 136, 74, 0.12);
+        }
+
+        .gate-alert-badge {
+            display: inline-flex;
             align-items: center;
-            gap: 8px;
-            min-width: 0;
-            flex: 1 1 180px;
-        }
-
-        .gate-left span:last-child {
-            line-height: 1.35;
-        }
-
-        .gate-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--copper);
-            flex-shrink: 0;
-        }
-
-        .gate-status-banner.live .gate-dot {
-            background: var(--emerald);
-            box-shadow: 0 0 8px var(--emerald);
-            animation: pulseDot 2s infinite ease-in-out;
-        }
-
-        @keyframes pulseDot {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.25); opacity: 0.72; }
-        }
-
-        .gate-code {
+            gap: 6px;
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.7rem;
             font-weight: 600;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
-            padding: 3px 8px;
+            color: var(--copper);
+            background: rgba(240, 136, 74, 0.12);
+            border: 1px solid rgba(240, 136, 74, 0.35);
+            padding: 4px 10px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            white-space: nowrap;
+            margin-bottom: 12px;
+        }
+
+        .gate-alert-card h3 {
+            font-size: 1.18rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 8px;
+        }
+
+        .gate-alert-card p {
+            font-size: 0.88rem;
+            color: var(--ink-muted);
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .gate-alert-btn {
+            width: 100%;
+            min-height: 46px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--copper-soft) 0%, var(--copper) 100%);
+            color: #111113;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
         }
 
         .begin-btn {
@@ -990,7 +992,7 @@
                     <p>Enter your full name, MCA section (A or B), and unique 12-character AUID.</p>
                 </div>
 
-                <form class="login-form" action="/submit-login" method="POST" onsubmit="return handleLoginAndSubmit(event)" id="loginForm">
+                <form class="login-form" action="/submit-login" method="POST" id="loginForm">
                     {% if error %}
                     <div class="login-error-banner" id="serverErrorBanner">{{ error }}</div>
                     {% endif %}
@@ -1040,17 +1042,9 @@
                     <input type="hidden" id="deviceType" name="deviceType" value="">
                     <input type="hidden" id="deviceDetail" name="deviceDetail" value="">
 
-                    <div class="gate-status-banner {{ 'live' if exam_enabled else 'locked' }}" id="gateStatusBanner">
-                        <div class="gate-left">
-                            <span class="gate-dot"></span>
-                            <span id="gateStatusText">{{ 'Quiz is live — ready to enter' if exam_enabled else 'Waiting for admin to start the quiz...' }}</span>
-                        </div>
-                        <span class="gate-code" id="gateStatusCode">{{ 'LIVE' if exam_enabled else 'LOCKED' }}</span>
-                    </div>
-
                     <div class="form-group full-span">
                         <button type="submit" class="begin-btn" id="beginBtn" disabled>
-                            <span id="beginBtnLabel">{{ 'Start Quiz' if exam_enabled else 'Waiting for Host' }}</span>
+                            <span id="beginBtnLabel">Start Quiz</span>
                             <span aria-hidden="true">&rarr;</span>
                         </button>
                     </div>
@@ -1058,6 +1052,15 @@
             </section>
         </div>
     </main>
+
+    <div class="gate-alert-modal" id="gateAlertModal" role="alertdialog" aria-modal="true" aria-labelledby="gateAlertTitle">
+        <div class="gate-alert-card">
+            <span class="gate-alert-badge">Exam Gate Locked</span>
+            <h3 id="gateAlertTitle">Quiz Not Started Yet</h3>
+            <p>The exam is currently locked by the host. Please wait for the coordinator to open the quiz, then tap <strong>Start Quiz</strong> again.</p>
+            <button type="button" class="gate-alert-btn" onclick="closeGateAlert()">OK</button>
+        </div>
+    </div>
 
     <script>
         let examEnabled = {{ 'true' if exam_enabled else 'false' }};
@@ -1084,28 +1087,18 @@
             return { deviceType, deviceDetail: `${os} · ${browser}` };
         }
 
-        function updateGateUI(enabled) {
-            examEnabled = Boolean(enabled);
-            const banner = document.getElementById('gateStatusBanner');
-            const statusText = document.getElementById('gateStatusText');
-            const statusCode = document.getElementById('gateStatusCode');
-            const btnLabel = document.getElementById('beginBtnLabel');
-            if (banner) {
-                banner.classList.toggle('live', examEnabled);
-                banner.classList.toggle('locked', !examEnabled);
+        function showGateAlert() {
+            const modal = document.getElementById('gateAlertModal');
+            if (modal) {
+                modal.classList.add('open');
+            } else {
+                alert('Exam is currently locked by the host. Please wait until it starts.');
             }
-            if (statusText) {
-                statusText.textContent = examEnabled
-                    ? 'Quiz is live — ready to enter'
-                    : 'Waiting for admin to start the quiz...';
-            }
-            if (statusCode) {
-                statusCode.textContent = examEnabled ? 'LIVE' : 'LOCKED';
-            }
-            if (btnLabel) {
-                btnLabel.textContent = examEnabled ? 'Start Quiz' : 'Waiting for Host';
-            }
-            validateForm();
+        }
+
+        function closeGateAlert() {
+            const modal = document.getElementById('gateAlertModal');
+            if (modal) modal.classList.remove('open');
         }
 
         async function pollQuizGate() {
@@ -1113,7 +1106,7 @@
                 const resp = await fetch('/api/quiz-status', { cache: 'no-store' });
                 if (resp.ok) {
                     const data = await resp.json();
-                    updateGateUI(data.exam_enabled);
+                    examEnabled = Boolean(data.exam_enabled);
                 }
             } catch (err) {
                 // Keep current state on transient poll failure
@@ -1247,22 +1240,45 @@
             });
 
             const form = document.getElementById('loginForm');
+            const submitButton = document.getElementById('beginBtn');
             let isSubmitting = false;
 
-            form.addEventListener('submit', function(e) {
-                if (isSubmitting) {
-                    e.preventDefault();
-                    return false;
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                if (isSubmitting) return;
+
+                const auidInput = document.getElementById('augsId');
+                const normalizedAuid = auidInput.value.trim().toUpperCase();
+                auidInput.value = normalizedAuid;
+
+                if (!AUID_REGEX.test(normalizedAuid) || !auidAvailable) {
+                    return;
                 }
+
                 isSubmitting = true;
-                const submitButton = form.querySelector('button[type="submit"]');
                 submitButton.disabled = true;
+                submitButton.innerHTML = '<span>Checking...</span>';
+
+                await pollQuizGate();
+
+                if (!examEnabled) {
+                    isSubmitting = false;
+                    submitButton.innerHTML = '<span id="beginBtnLabel">Start Quiz</span><span aria-hidden="true">&rarr;</span>';
+                    validateForm();
+                    showGateAlert();
+                    return;
+                }
+
                 submitButton.innerHTML = '<span>Starting...</span>';
+                sessionStorage.setItem('name', document.getElementById('name').value.trim());
+                sessionStorage.setItem('studentClass', document.getElementById('studentClass').value.trim());
+                sessionStorage.setItem('augsId', normalizedAuid);
+                sessionStorage.setItem('section', document.getElementById('section').value.trim());
+                form.submit();
             });
 
             validateForm();
             updateAuidSegments('', false);
-            setInterval(pollQuizGate, 3000);
         });
 
         const AUID_REGEX = /^AGS[A-Z0-9]{3}MCA[A-Z0-9]{3}$/;
@@ -1313,22 +1329,6 @@
             validateForm();
         }
 
-        function handleLoginAndSubmit(event) {
-            const auidInput = document.getElementById('augsId');
-            const normalizedAuid = auidInput.value.trim().toUpperCase();
-            auidInput.value = normalizedAuid;
-
-            if (!examEnabled || !AUID_REGEX.test(normalizedAuid) || !auidAvailable) {
-                event.preventDefault();
-                return false;
-            }
-            sessionStorage.setItem('name', document.getElementById('name').value.trim());
-            sessionStorage.setItem('studentClass', document.getElementById('studentClass').value.trim());
-            sessionStorage.setItem('augsId', normalizedAuid);
-            sessionStorage.setItem('section', document.getElementById('section').value.trim());
-            return true;
-        }
-
         function validateForm() {
             const name = document.getElementById('name').value.trim();
             const studentClass = document.getElementById('studentClass').value.trim().toUpperCase();
@@ -1337,7 +1337,6 @@
 
             const beginBtn = document.getElementById('beginBtn');
             const valid = Boolean(
-                examEnabled &&
                 name.length >= 2 &&
                 studentClass === 'MCA' &&
                 (section === 'A' || section === 'B') &&

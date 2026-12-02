@@ -38,11 +38,18 @@
             box-sizing: border-box;
         }
 
+        html,
+        body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background: radial-gradient(circle at 50% 0%, #17151a 0%, var(--bg) 55%);
             color: var(--ink);
             min-height: 100vh;
+            min-height: 100dvh;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -178,12 +185,19 @@
 
         /* Main Shell */
         .admin-shell {
+            width: 100%;
             max-width: 1280px;
             margin: 0 auto;
             padding: 24px;
             display: flex;
             flex-direction: column;
             gap: 20px;
+            min-width: 0;
+        }
+
+        .admin-shell > * {
+            min-width: 0;
+            width: 100%;
         }
 
         /* Live Quiz Control Strip */
@@ -892,41 +906,39 @@
             .overview-cards {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
+
+            .quiz-controls-bar {
+                grid-template-columns: 1fr;
+            }
         }
 
         @media (max-width: 768px) {
             .institution-header {
-                padding: 10px 14px;
+                padding: 10px 12px;
             }
 
             .institution-header-inner {
                 display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 8px 14px;
+                grid-template-columns: auto minmax(0, 1fr) auto;
+                align-items: center;
+                gap: 10px;
                 text-align: center;
             }
 
             .header-logo-left {
                 height: 34px;
-                justify-self: end;
             }
 
             .header-logo-right {
                 height: 36px;
-                justify-self: start;
-            }
-
-            .institution-meta {
-                grid-column: 1 / -1;
-                order: 3;
             }
 
             .institution-meta h1 {
-                font-size: 0.88rem;
+                font-size: 0.84rem;
             }
 
             .institution-meta p {
-                font-size: 0.66rem;
+                font-size: 0.65rem;
             }
 
             .admin-subbar {

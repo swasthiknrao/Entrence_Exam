@@ -141,7 +141,7 @@ def submit_login():
     try:
         settings = get_quiz_settings(db)
         if not settings['exam_enabled']:
-            return redirect(url_for('login'))
+            return redirect(url_for('login', error='Exam is currently locked by the host. Please wait until it starts.'))
 
         full_name = (request.form.get('name') or '').strip()
         course = (request.form.get('studentClass') or '').strip().upper()
@@ -220,9 +220,18 @@ def submit_login():
         # The client-side has already saved data in sessionStorage
         return redirect(url_for('exam'))
 
-def truncate_text(text, max_length=50):
-    if pd.isna(text) or not isinstance(text, str):
+def truncate_text(text, max_length=400):
+    if pd.isna(text):
         return ''
+    if isinstance(text, bool):
+        text = str(text)
+    elif isinstance(text, (int, float)):
+        if isinstance(text, float) and text.is_integer():
+            text = str(int(text))
+        else:
+            text = str(text)
+    elif not isinstance(text, str):
+        text = str(text)
     return (text[:max_length] + '...') if len(text) > max_length else text
 
 def load_questions():
@@ -233,11 +242,13 @@ def load_questions():
             df = pd.read_excel(excel_file, sheet_name=sheet_name)
             # Remove any empty rows
             df = df.dropna(how='all')
-            # Only truncate options, not questions
+            # Preserve full questions (including code snippets) and clean options
             if not df.empty:
+                if 'Question' in df.columns:
+                    df['Question'] = df['Question'].apply(lambda x: '' if pd.isna(x) else str(x))
                 for col in ['Option A', 'Option B', 'Option C', 'Option D']:
                     if col in df.columns:
-                        df[col] = df[col].apply(lambda x: truncate_text(x, 100))
+                        df[col] = df[col].apply(lambda x: truncate_text(x, 400))
                 
                 # Reset the index before shuffling to capture original order
                 df = df.reset_index(drop=True)
