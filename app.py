@@ -1,4 +1,5 @@
 from flask import Flask, render_template, jsonify, session, redirect, url_for, send_from_directory, request, make_response
+from werkzeug.middleware.proxy_fix import ProxyFix
 import pandas as pd
 import os
 import re
@@ -7,7 +8,9 @@ import json
 from firebase_config import get_firestore_client, get_quiz_settings
 
 app = Flask(__name__)
-app.secret_key = 'your-secret-key-here'  # Required for session
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'talentia2k26-aigs-infinite-acuity-secret')
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 
 # Initialize Firebase
 db = get_firestore_client()
@@ -60,8 +63,14 @@ def serve_static(filename):
     return send_from_directory('static', filename)
 
 @app.route('/')
+@app.route('/talentia2k26')
 def index():
     return redirect(url_for('login'))
+
+
+@app.route('/health')
+def health():
+    return jsonify({'status': 'ok', 'service': 'talentia2k26'})
 
 @app.after_request
 def add_no_cache_headers(response):
@@ -666,6 +675,7 @@ def debug_test_scoring():
 
 if __name__ == '__main__':
     import socket
+    port = int(os.environ.get('PORT', 5000))
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.connect(('8.8.8.8', 80))
@@ -673,5 +683,5 @@ if __name__ == '__main__':
         s.close()
     except Exception:
         lan_ip = '127.0.0.1'
-    print(f"Quiz Portal running on Wi-Fi: http://{lan_ip}:5000")
-    app.run(host='0.0.0.0', port=5000)
+    print(f"Talentia 2K26 Quiz Portal running on Wi-Fi: http://{lan_ip}:{port}")
+    app.run(host='0.0.0.0', port=port, threaded=True)

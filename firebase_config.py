@@ -255,10 +255,17 @@ def update_quiz_settings(db, updates: dict) -> dict:
 def get_firestore_client():
     """Return a Firestore client for the configured Firebase project.
 
-    Uses firebase-admin when serviceAccountKey.json (or GOOGLE_APPLICATION_CREDENTIALS)
-    is present; otherwise connects to project 'exam-fa9b0' via the Firestore REST API
-    using FIREBASE_WEB_CONFIG.
+    Uses FIREBASE_SERVICE_ACCOUNT_JSON or serviceAccountKey.json when available;
+    otherwise connects to project 'exam-fa9b0' via the Firestore REST API.
     """
+    raw_json = os.environ.get("FIREBASE_SERVICE_ACCOUNT_JSON")
+    if raw_json:
+        import json as _json
+        if not firebase_admin._apps:
+            cred = credentials.Certificate(_json.loads(raw_json))
+            firebase_admin.initialize_app(cred, {"projectId": FIREBASE_WEB_CONFIG["projectId"]})
+        return firestore.client()
+
     cred_path = _find_service_account_path()
     if cred_path:
         if not firebase_admin._apps:

@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: talentia2k26
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+
+  - type: web
+    name: talentia2k26-admin
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --chdir server/src app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: TALENTIA_EXAM_URL
+        value: https://talentia2k26.onrender.com
+      - key: TALENTIA_ADMIN_URL
+        value: https://talentia2k26-admin.onrender.com

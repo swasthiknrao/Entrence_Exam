@@ -1,4 +1,5 @@
 from flask import Flask, render_template, jsonify, session, redirect, url_for, send_from_directory, request
+from werkzeug.middleware.proxy_fix import ProxyFix
 import os
 import sys
 from pathlib import Path
@@ -19,7 +20,8 @@ app = Flask(
     static_folder=ROOT_STATIC_DIR,
     static_url_path='/static'
 )
-app.secret_key = 'your-secret-key-here'
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'talentia2k26-admin-aigs-secret')
 
 # Initialize Firebase
 try:
@@ -30,8 +32,39 @@ except Exception as e:
     raise e
 
 @app.route('/')
+@app.route('/talentia2k26-admin')
 def index():
     return redirect(url_for('admin_dashboard'))
+
+
+@app.route('/health')
+def health():
+    return jsonify({'status': 'ok', 'service': 'talentia2k26-admin'})
+
+
+@app.route('/talentia2k26-poster')
+def talentia_poster():
+    """Projector-friendly QR & live URL showcase for Talentia 2K26."""
+    import socket
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(('8.8.8.8', 80))
+        lan_ip = s.getsockname()[0]
+        s.close()
+    except Exception:
+        lan_ip = '127.0.0.1'
+
+    student_public = os.environ.get('TALENTIA_EXAM_URL', 'https://talentia2k26.loca.lt')
+    admin_public = os.environ.get('TALENTIA_ADMIN_URL', 'https://talentia2k26-admin.loca.lt')
+    tunnel_ip = os.environ.get('TALENTIA_PUBLIC_IP', '')
+    return render_template(
+        'poster.html',
+        student_public=student_public,
+        admin_public=admin_public,
+        student_lan=f'http://{lan_ip}:5000',
+        admin_lan=f'http://{lan_ip}:5001/admin',
+        tunnel_ip=tunnel_ip,
+    )
 
 @app.route('/debug/data')
 def debug_data():
@@ -269,6 +302,8 @@ def admin_dashboard():
 if __name__ == '__main__':
     import socket
 
+    port = int(os.environ.get('PORT', 5001))
+    use_debug = os.environ.get('FLASK_DEBUG', '0') == '1'
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.connect(('8.8.8.8', 80))
@@ -276,5 +311,5 @@ if __name__ == '__main__':
         s.close()
     except Exception:
         lan_ip = '127.0.0.1'
-    print(f"Admin Dashboard running on Wi-Fi: http://{lan_ip}:5001/admin")
-    app.run(host='0.0.0.0', port=5001, debug=True)
+    print(f"Talentia 2K26 Admin Console running on Wi-Fi: http://{lan_ip}:{port}/admin")
+    app.run(host='0.0.0.0', port=port, debug=use_debug, threaded=True)

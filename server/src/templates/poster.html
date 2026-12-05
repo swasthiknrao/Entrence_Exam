@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talentia 2K26 — Event Links &amp; QR Poster</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --surface: #131316;
+            --surface-subtle: #101013;
+            --ink: #f4f4f5;
+            --ink-muted: #a1a1aa;
+            --ink-faint: #71717a;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --copper: #f0884a;
+            --copper-soft: #f3a678;
+            --gold: #e6d38a;
+            --emerald: #34d399;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(240, 136, 74, 0.16) 0%, transparent 48%),
+                radial-gradient(circle at 50% 0%, #17151a 0%, var(--bg) 60%);
+            color: var(--ink);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+
+        .poster-shell {
+            width: 100%;
+            max-width: 920px;
+            background: var(--surface);
+            border: 1px solid rgba(240, 136, 74, 0.28);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(240, 136, 74, 0.08);
+        }
+
+        .poster-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 18px 28px;
+            background: rgba(16, 16, 20, 0.96);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .poster-top img {
+            height: 48px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .poster-college {
+            text-align: center;
+        }
+
+        .poster-college h1 {
+            font-size: 1rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 3px;
+        }
+
+        .poster-college p {
+            font-size: 0.75rem;
+            color: var(--ink-muted);
+        }
+
+        .poster-body {
+            display: grid;
+            grid-template-columns: 310px minmax(0, 1fr);
+            gap: 28px;
+            padding: 30px;
+            align-items: center;
+        }
+
+        .qr-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .qr-frame {
+            background: #ffffff;
+            padding: 16px;
+            border-radius: 16px;
+            border: 3px solid var(--copper);
+            box-shadow: 0 18px 40px rgba(240, 136, 74, 0.18);
+            min-width: 248px;
+            min-height: 248px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-mode-switch {
+            display: inline-flex;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .qr-mode-btn {
+            border: none;
+            background: transparent;
+            color: var(--ink-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .qr-mode-btn.active {
+            background: var(--copper-soft);
+            color: #111113;
+        }
+
+        .details-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .event-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--copper);
+            background: rgba(240, 136, 74, 0.12);
+            border: 1px solid rgba(240, 136, 74, 0.35);
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .event-tag-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 8px var(--emerald);
+        }
+
+        .details-column h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        .details-column h2 span {
+            color: var(--copper-soft);
+        }
+
+        .link-card {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .link-card.primary {
+            border-color: rgba(240, 136, 74, 0.4);
+            background: rgba(240, 136, 74, 0.06);
+        }
+
+        .link-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-faint);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .link-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .link-url {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: var(--ink);
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .link-card.primary .link-url {
+            color: var(--copper-soft);
+            font-size: 1.04rem;
+        }
+
+        .link-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            color: var(--ink-muted);
+        }
+
+        .copy-btn {
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--ink);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 6px 11px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--copper);
+            color: var(--copper-soft);
+        }
+
+        .footer-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 4px;
+        }
+
+        .back-link {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--copper-soft);
+            text-decoration: none;
+        }
+
+        @media (max-width: 760px) {
+            .poster-body {
+                grid-template-columns: 1fr;
+                padding: 20px 16px;
+            }
+
+            .poster-top {
+                padding: 12px 14px;
+            }
+
+            .poster-top img {
+                height: 34px;
+            }
+
+            .poster-college h1 {
+                font-size: 0.82rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="poster-shell">
+        <header class="poster-top">
+            <img src="/static/acharya-logo.png" alt="Acharya">
+            <div class="poster-college">
+                <h1>Acharya Institute of Graduate Studies</h1>
+                <p>Department of MCA · Infinite Acuity · Bengaluru</p>
+            </div>
+            <img src="/static/infinite-acuity-logo.png" alt="Infinite Acuity">
+        </header>
+
+        <section class="poster-body">
+            <div class="qr-column">
+                <div class="qr-frame" id="qrTarget"></div>
+                <div class="qr-mode-switch">
+                    <button type="button" class="qr-mode-btn active" id="btnQrPublic" onclick="renderQr('public')">Public Link QR</button>
+                    <button type="button" class="qr-mode-btn" id="btnQrWifi" onclick="renderQr('wifi')">Wi-Fi LAN QR</button>
+                </div>
+            </div>
+
+            <div class="details-column">
+                <span class="event-tag"><span class="event-tag-dot"></span><span>Live Portal · Talentia 2K26</span></span>
+                <h2>Freshers Day IT Quiz<br><span>Scan or Open URL</span></h2>
+
+                <div class="link-card primary">
+                    <div class="link-label"><span>Student Exam Portal</span><span>TALENTIA2K26</span></div>
+                    <div class="link-row">
+                        <a href="{{ student_public }}" target="_blank" class="link-url" id="studentPublicUrl">{{ student_public }}</a>
+                        <button type="button" class="copy-btn" onclick="copyText('studentPublicUrl', this)">Copy</button>
+                    </div>
+                    <div class="link-sub">Campus Wi-Fi: {{ student_lan }}</div>
+                </div>
+
+                <div class="link-card">
+                    <div class="link-label"><span>Host Admin Console</span><span>TALENTIA2K26-ADMIN</span></div>
+                    <div class="link-row">
+                        <a href="{{ admin_public }}" target="_blank" class="link-url" id="adminPublicUrl">{{ admin_public }}</a>
+                        <button type="button" class="copy-btn" onclick="copyText('adminPublicUrl', this)">Copy</button>
+                    </div>
+                    <div class="link-sub">Campus Wi-Fi: {{ admin_lan }}</div>
+                </div>
+
+                {% if tunnel_ip %}
+                <div class="link-card">
+                    <div class="link-label"><span>Tunnel Verification Password (if prompted)</span><span>ONE-TIME PER IP</span></div>
+                    <div class="link-row">
+                        <span class="link-url" id="tunnelIpVal">{{ tunnel_ip }}</span>
+                        <button type="button" class="copy-btn" onclick="copyText('tunnelIpVal', this)">Copy IP</button>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="footer-actions">
+                    <a href="/admin" class="back-link">&larr; Return to Admin Console</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const URLS = {
+            public: {{ student_public|tojson }},
+            wifi: {{ student_lan|tojson }}
+        };
+
+        function renderQr(mode) {
+            const target = document.getElementById('qrTarget');
+            document.getElementById('btnQrPublic').classList.toggle('active', mode === 'public');
+            document.getElementById('btnQrWifi').classList.toggle('active', mode === 'wifi');
+            target.innerHTML = '';
+            const url = URLS[mode] || URLS.public;
+            if (typeof QRCode === 'function') {
+                new QRCode(target, {
+                    text: url,
+                    width: 214,
+                    height: 214,
+                    colorDark: '#0a0a0c',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } else {
+                target.innerHTML = `<span style="color:#111;font-family:monospace;font-size:12px;">${url}</span>`;
+            }
+        }
+
+        function copyText(elId, btn) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            const text = el.textContent.trim();
+            navigator.clipboard?.writeText(text).then(() => {
+                const prev = btn.textContent;
+                btn.textContent = 'Copied';
+                setTimeout(() => btn.textContent = prev, 1400);
+            }).catch(() => {});
+        }
+
+        document.addEventListener('DOMContentLoaded', () => renderQr('public'));
+    </script>
+</body>
+</html>
