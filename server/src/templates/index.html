@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Console — Freshers Day IT Quiz</title>
+    <title>Talentia 2K26 Admin Console — IT Quiz Contest</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -11,19 +11,19 @@
     <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
     <style>
         :root {
-            --bg: #0a0a0c;
-            --surface: #131316;
-            --surface-elevated: #1a1a1f;
-            --surface-subtle: #101013;
-            --ink: #f4f4f5;
-            --ink-muted: #a1a1aa;
-            --ink-faint: #71717a;
-            --border: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(255, 255, 255, 0.16);
-            --copper: #f0884a;
-            --copper-soft: #f3a678;
-            --copper-glow: rgba(240, 136, 74, 0.16);
-            --gold-title: #e6d38a;
+            --bg: #050507;
+            --surface: #0d0d11;
+            --surface-elevated: #15151b;
+            --surface-subtle: #09090c;
+            --ink: #ffffff;
+            --ink-muted: #b4b4be;
+            --ink-faint: #787885;
+            --border: rgba(255, 255, 255, 0.09);
+            --border-strong: rgba(255, 255, 255, 0.18);
+            --copper: #e11d2a;
+            --copper-soft: #ff2e3b;
+            --copper-glow: rgba(225, 29, 42, 0.25);
+            --gold-title: #ffffff;
             --success: #34d399;
             --success-bg: rgba(52, 211, 153, 0.12);
             --danger: #f87171;
@@ -46,7 +46,10 @@
 
         body {
             font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: radial-gradient(circle at 50% 0%, #17151a 0%, var(--bg) 55%);
+            background:
+                radial-gradient(circle at 50% 0%, rgba(225, 29, 42, 0.18) 0%, transparent 45%),
+                repeating-radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.015) 0, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 18px),
+                var(--bg);
             color: var(--ink);
             min-height: 100vh;
             min-height: 100dvh;
@@ -55,8 +58,8 @@
 
         /* Institutional Header */
         .institution-header {
-            background: rgba(13, 13, 16, 0.94);
-            border-bottom: 1px solid var(--border);
+            background: rgba(8, 8, 10, 0.95);
+            border-bottom: 1px solid rgba(225, 29, 42, 0.25);
             padding: 12px 24px;
             backdrop-filter: blur(10px);
         }
@@ -137,8 +140,8 @@
             letter-spacing: 0.08em;
             text-transform: uppercase;
             color: var(--copper);
-            background: rgba(240, 136, 74, 0.12);
-            border: 1px solid rgba(240, 136, 74, 0.35);
+            background: rgba(225, 29, 42, 0.12);
+            border: 1px solid rgba(225, 29, 42, 0.35);
             padding: 3px 10px;
             border-radius: 6px;
         }
@@ -178,9 +181,9 @@
         }
 
         .nav-pill.active {
-            background: var(--copper-soft);
+            background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
             border-color: var(--copper-soft);
-            color: #111113;
+            color: #ffffff;
         }
 
         /* Main Shell */
@@ -250,9 +253,9 @@
         }
 
         .pill-off {
-            background: rgba(240, 136, 74, 0.14);
+            background: rgba(225, 29, 42, 0.14);
             color: var(--copper);
-            border: 1px solid rgba(240, 136, 74, 0.35);
+            border: 1px solid rgba(225, 29, 42, 0.35);
         }
 
         .switch-toggle {
@@ -298,7 +301,7 @@
 
         .switch-toggle input:checked + .switch-slider::before {
             transform: translateX(24px);
-            background: #111113;
+            background: #ffffff;
         }
 
         /* Overview Stats Grid */
@@ -430,14 +433,14 @@
         }
 
         .btn-copper {
-            background: var(--copper-soft);
+            background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
             border: 1px solid var(--copper-soft);
-            color: #111113;
+            color: #ffffff;
             border-radius: 8px;
             padding: 8px 14px;
             font-family: inherit;
             font-size: 0.84rem;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -445,8 +448,7 @@
         }
 
         .btn-copper:hover {
-            background: var(--copper);
-            border-color: var(--copper);
+            filter: brightness(1.08);
         }
 
         /* Security Feed */
@@ -509,8 +511,8 @@
 
         .device-pill.mobile {
             color: var(--copper-soft);
-            border-color: rgba(240, 136, 74, 0.35);
-            background: rgba(240, 136, 74, 0.1);
+            border-color: rgba(225, 29, 42, 0.35);
+            background: rgba(225, 29, 42, 0.1);
         }
 
         .violation-clean {
@@ -551,7 +553,7 @@
         }
 
         .dashboard-student-card:hover {
-            border-color: rgba(240, 136, 74, 0.45);
+            border-color: rgba(225, 29, 42, 0.45);
         }
 
         .student-info-dashboard {
@@ -680,7 +682,7 @@
 
         .dashboard-student-card.selected-card {
             border-color: var(--copper);
-            background: rgba(240, 136, 74, 0.06);
+            background: rgba(225, 29, 42, 0.06);
         }
 
         .bulk-action-bar {
@@ -692,7 +694,7 @@
             z-index: 1500;
             background: rgba(19, 19, 22, 0.96);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(240, 136, 74, 0.45);
+            border: 1px solid rgba(225, 29, 42, 0.45);
             border-radius: 12px;
             padding: 10px 16px;
             box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
@@ -1013,8 +1015,8 @@
     <div class="admin-subbar">
         <div class="admin-subbar-inner">
             <div class="brand-cluster">
-                <span class="eyebrow-badge">Admin Console</span>
-                <h2 class="page-title" id="pageTitle">Dashboard</h2>
+                <span class="eyebrow-badge">TALENTIA 2K26 · ADMIN</span>
+                <h2 class="page-title" id="pageTitle">IT Quiz Contest</h2>
             </div>
             <nav class="nav-tabs-bar">
                 <button type="button" class="nav-pill active" data-page="dashboard" onclick="switchAdminTab('dashboard', this)">

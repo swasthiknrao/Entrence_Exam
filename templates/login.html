@@ -3,28 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Freshers Day IT Quiz — Acharya Institute of Graduate Studies</title>
+    <title>Talentia 2K26 — IT Quiz Contest · Acharya Institute of Graduate Studies</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
     <script type="module" src="/static/firebase-config.js?v=4"></script>
     <script src="/static/security.js?v=4"></script>
     <script src="/static/init.js?v=4"></script>
     <style>
         :root {
-            --bg: #0a0a0c;
-            --surface: #131316;
-            --surface-elevated: #1a1a1f;
-            --surface-subtle: #101013;
-            --ink: #f4f4f5;
-            --ink-muted: #a1a1aa;
-            --ink-faint: #71717a;
-            --border: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(255, 255, 255, 0.16);
-            --copper: #f0884a;
-            --copper-soft: #f3a678;
-            --copper-glow: rgba(240, 136, 74, 0.18);
-            --gold-title: #e6d38a;
+            --bg: #050507;
+            --surface: #0d0d11;
+            --surface-elevated: #15151b;
+            --surface-subtle: #09090c;
+            --ink: #ffffff;
+            --ink-muted: #b4b4be;
+            --ink-faint: #787885;
+            --border: rgba(255, 255, 255, 0.09);
+            --border-strong: rgba(255, 255, 255, 0.18);
+            --copper: #e11d2a;
+            --copper-soft: #ff2e3b;
+            --copper-glow: rgba(225, 29, 42, 0.25);
+            --gold-title: #ffffff;
             --emerald: #34d399;
         }
 
@@ -43,8 +43,10 @@
         body {
             font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background:
-                radial-gradient(circle at 50% -10%, rgba(240, 136, 74, 0.12) 0%, transparent 45%),
-                radial-gradient(circle at 50% 0%, #17151a 0%, var(--bg) 55%);
+                radial-gradient(circle at 22% 38%, rgba(225, 29, 42, 0.19) 0%, transparent 44%),
+                radial-gradient(circle at 80% 0%, rgba(225, 29, 42, 0.1) 0%, transparent 38%),
+                repeating-radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.015) 0, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 18px),
+                var(--bg);
             color: var(--ink);
             min-height: 100vh;
             min-height: 100dvh;
@@ -59,10 +61,10 @@
             position: sticky;
             top: 0;
             z-index: 20;
-            background: rgba(13, 13, 16, 0.92);
-            border-bottom: 1px solid var(--border);
-            padding: 14px 28px;
-            padding-top: calc(14px + env(safe-area-inset-top, 0px));
+            background: rgba(8, 8, 10, 0.94);
+            border-bottom: 1px solid rgba(225, 29, 42, 0.25);
+            padding: 13px 28px;
+            padding-top: calc(13px + env(safe-area-inset-top, 0px));
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
         }
@@ -128,30 +130,195 @@
         }
 
         .portal-grid {
-            max-width: 980px;
+            max-width: 990px;
             width: 100%;
             display: grid;
-            grid-template-columns: 1.02fr 1fr;
+            grid-template-columns: 1.04fr 1fr;
             background: var(--surface);
-            border: 1px solid var(--border);
+            border: 1px solid rgba(225, 29, 42, 0.28);
             border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(240, 136, 74, 0.08);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 42px rgba(225, 29, 42, 0.12);
         }
 
         .portal-grid > * {
             min-width: 0;
         }
 
-        /* Left Column: Event Brief */
+        /* Left Column: Poster Event Brief */
         .brief-panel {
-            padding: 36px 34px;
-            background: linear-gradient(160deg, #16161a 0%, #101013 100%);
-            border-right: 1px solid var(--border);
+            padding: 32px 32px 28px;
+            position: relative;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(225, 29, 42, 0.24) 0%, rgba(225, 29, 42, 0.05) 36%, transparent 62%),
+                linear-gradient(165deg, #0b0b0e 0%, #060608 100%);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 28px;
+            gap: 22px;
+        }
+
+        .poster-dept-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .poster-bracket {
+            color: var(--copper-soft);
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .talentia-banner {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .talentia-word {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-style: italic;
+            color: #ffffff;
+        }
+
+        .talentia-year {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            font-style: italic;
+            color: var(--copper-soft);
+        }
+
+        .slash-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .slash-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            transform: skewX(-10deg);
+            border-radius: 3px;
+        }
+
+        .slash-pill > span {
+            display: inline-block;
+            transform: skewX(10deg);
+        }
+
+        .slash-pill.white {
+            background: #ffffff;
+            color: #09090b;
+        }
+
+        .slash-pill.crimson {
+            background: var(--copper);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(225, 29, 42, 0.35);
+        }
+
+        .it-quiz-lockup {
+            position: relative;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(5, 5, 7, 0.68);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .corner-tl, .corner-tr, .corner-bl, .corner-br {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-color: var(--copper-soft);
+            border-style: solid;
+            pointer-events: none;
+        }
+        .corner-tl { top: -1px; left: -1px; border-width: 2.5px 0 0 2.5px; border-radius: 3px 0 0 0; }
+        .corner-tr { top: -1px; right: -1px; border-width: 2.5px 2.5px 0 0; border-radius: 0 3px 0 0; }
+        .corner-bl { bottom: -1px; left: -1px; border-width: 0 0 2.5px 2.5px; border-radius: 0 0 0 3px; }
+        .corner-br { bottom: -1px; right: -1px; border-width: 0 2.5px 2.5px 0; border-radius: 0 0 3px 0; }
+
+        .event-title {
+            font-size: 2.35rem;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 0.02em;
+            line-height: 1.05;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .event-title .quiz-crimson {
+            color: var(--copper-soft);
+            text-shadow: 0 0 24px rgba(225, 29, 42, 0.4);
+        }
+
+        .contest-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.34em;
+            text-transform: uppercase;
+            color: #d4d4d8;
+        }
+
+        .poster-emblem-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(15, 15, 20, 0.72);
+            margin-bottom: 14px;
+        }
+
+        .poster-date-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.06em;
+        }
+
+        .poster-date-underline {
+            border-bottom: 2px solid var(--copper-soft);
+            padding-bottom: 2px;
+        }
+
+        .poster-tv-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--ink-muted);
         }
 
         .eyebrow {
@@ -160,35 +327,26 @@
             font-weight: 600;
             letter-spacing: 0.1em;
             text-transform: uppercase;
-            color: var(--copper);
+            color: var(--copper-soft);
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .eyebrow-dot {
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: var(--copper);
-            box-shadow: 0 0 10px var(--copper);
+            background: var(--copper-soft);
+            box-shadow: 0 0 10px var(--copper-soft);
             flex-shrink: 0;
         }
 
-        .event-title {
-            font-size: 2.05rem;
-            font-weight: 600;
-            letter-spacing: -0.03em;
-            line-height: 1.15;
-            color: var(--ink);
-            margin-bottom: 12px;
-        }
-
         .event-desc {
-            font-size: 0.92rem;
+            font-size: 0.88rem;
             color: var(--ink-muted);
-            line-height: 1.6;
+            line-height: 1.55;
         }
 
         .meta-strip {
@@ -414,7 +572,7 @@
             appearance: none;
             -webkit-appearance: none;
             padding-right: 34px;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f0884a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ff2e3b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
             background-repeat: no-repeat;
             background-position: right 11px center;
             cursor: pointer;
@@ -478,15 +636,15 @@
         }
 
         .section-seg-btn:hover {
-            border-color: rgba(240, 136, 74, 0.45);
+            border-color: rgba(225, 29, 42, 0.48);
             color: var(--ink);
         }
 
         .section-seg-btn.active {
-            border-color: var(--copper);
-            background: rgba(240, 136, 74, 0.16);
-            color: var(--copper-soft);
-            box-shadow: 0 0 0 2px rgba(240, 136, 74, 0.14);
+            border-color: var(--copper-soft);
+            background: rgba(225, 29, 42, 0.18);
+            color: #ffffff;
+            box-shadow: 0 0 0 2px rgba(225, 29, 42, 0.2);
         }
 
         .section-seg-btn:active {
@@ -518,9 +676,9 @@
         }
 
         .auid-seg.match {
-            border-color: rgba(240, 136, 74, 0.45);
-            background: rgba(240, 136, 74, 0.1);
-            color: var(--copper-soft);
+            border-color: rgba(225, 29, 42, 0.48);
+            background: rgba(225, 29, 42, 0.14);
+            color: #ffffff;
         }
 
         .auid-seg.valid {
@@ -583,11 +741,11 @@
             width: 100%;
             max-width: 390px;
             background: var(--surface);
-            border: 1px solid rgba(240, 136, 74, 0.45);
+            border: 1px solid rgba(225, 29, 42, 0.48);
             border-radius: 14px;
             padding: 24px 22px;
             text-align: center;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 30px rgba(240, 136, 74, 0.12);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), 0 0 34px rgba(225, 29, 42, 0.18);
         }
 
         .gate-alert-badge {
@@ -599,9 +757,9 @@
             font-weight: 600;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: var(--copper);
-            background: rgba(240, 136, 74, 0.12);
-            border: 1px solid rgba(240, 136, 74, 0.35);
+            color: var(--copper-soft);
+            background: rgba(225, 29, 42, 0.14);
+            border: 1px solid rgba(225, 29, 42, 0.38);
             padding: 4px 10px;
             border-radius: 999px;
             margin-bottom: 12px;
@@ -626,8 +784,8 @@
             min-height: 46px;
             border: none;
             border-radius: 9px;
-            background: linear-gradient(135deg, var(--copper-soft) 0%, var(--copper) 100%);
-            color: #111113;
+            background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
+            color: #ffffff;
             font-family: inherit;
             font-size: 0.94rem;
             font-weight: 700;
@@ -642,30 +800,31 @@
             padding: 13px 18px;
             border: none;
             border-radius: 10px;
-            background: linear-gradient(135deg, var(--copper-soft) 0%, var(--copper) 100%);
-            color: #111113;
+            background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
+            color: #ffffff;
             font-family: inherit;
             font-size: 0.96rem;
             font-weight: 700;
+            letter-spacing: 0.02em;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
             cursor: not-allowed;
             touch-action: manipulation;
-            opacity: 0.34;
+            opacity: 0.36;
             transition: filter 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
         }
 
         .begin-btn.enabled {
             cursor: pointer;
             opacity: 1;
-            box-shadow: 0 10px 26px rgba(240, 136, 74, 0.25);
+            box-shadow: 0 10px 28px rgba(225, 29, 42, 0.34);
         }
 
         .begin-btn.enabled:hover {
-            filter: brightness(1.06);
-            box-shadow: 0 12px 30px rgba(240, 136, 74, 0.34);
+            filter: brightness(1.08);
+            box-shadow: 0 12px 32px rgba(225, 29, 42, 0.45);
         }
 
         .begin-btn.enabled:active {
@@ -704,9 +863,9 @@
                 padding: 14px;
                 border-radius: 12px;
                 background:
-                    radial-gradient(circle at 100% 0%, rgba(240, 136, 74, 0.14) 0%, transparent 60%),
-                    linear-gradient(155deg, #19191f 0%, #101014 100%);
-                border: 1px solid rgba(240, 136, 74, 0.22);
+                    radial-gradient(circle at 100% 0%, rgba(225, 29, 42, 0.22) 0%, transparent 62%),
+                    linear-gradient(155deg, #121217 0%, #09090c 100%);
+                border: 1px solid rgba(225, 29, 42, 0.36);
             }
 
             .mobile-hero-top {
@@ -933,14 +1092,39 @@
         <div class="portal-grid">
             <section class="brief-panel mobile-collapsed" id="briefPanel">
                 <div>
-                    <div class="eyebrow">
-                        <span class="eyebrow-dot"></span>
-                        <span>Infinite Acuity · Freshers Day {{ year }}</span>
+                    <div class="poster-dept-tag">
+                        <span class="poster-bracket">[</span>
+                        <span>Department of MCA · Organises</span>
+                        <span class="poster-bracket">]</span>
                     </div>
-                    <h2 class="event-title">Freshers Day IT Quiz</h2>
-                    <p class="event-desc">
-                        Welcome to the department IT quiz. Enter your student details to launch your session.
-                    </p>
+
+                    <div class="talentia-banner">
+                        <span class="talentia-word">TALENTIA</span>
+                        <span class="talentia-year">2K26</span>
+                    </div>
+
+                    <div class="slash-badges">
+                        <span class="slash-pill white"><span>Freshers' Day</span></span>
+                        <span class="slash-pill crimson"><span>Day 5</span></span>
+                    </div>
+
+                    <div class="it-quiz-lockup">
+                        <span class="corner-tl"></span><span class="corner-tr"></span>
+                        <span class="corner-bl"></span><span class="corner-br"></span>
+                        <h2 class="event-title">IT <span class="quiz-crimson">QUIZ</span></h2>
+                        <div class="contest-sub">Quiz Contest</div>
+                    </div>
+
+                    <div class="poster-emblem-row">
+                        <div class="poster-date-chip">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff2e3b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span class="poster-date-underline">DEC 11, 2026</span>
+                        </div>
+                        <div class="poster-tv-badge">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2e3b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/><path d="M10.5 11.5a1.5 1.5 0 1 1 2 1.4c-.4.2-.5.5-.5.9V15"/><circle cx="12" cy="17.5" r=".5" fill="#fff"/></svg>
+                            <span>&lt;/&gt; · MCQ</span>
+                        </div>
+                    </div>
 
                     <div class="meta-strip">
                         <div class="meta-item">
@@ -960,14 +1144,14 @@
                 </div>
 
                 <div class="rules-note">
-                    <span>Keep the window in fullscreen throughout the quiz</span>
-                    <span>Tab switching and app switching trigger security strikes</span>
-                    <span>Answers auto-save and submit when the timer ends</span>
+                    <span>Keep the quiz active in fullscreen throughout</span>
+                    <span>Tab switching or app switching auto-submits</span>
+                    <span>Answers auto-save continuously</span>
                 </div>
             </section>
 
             <button type="button" class="mobile-brief-toggle" id="mobileBriefToggle" aria-expanded="false" aria-controls="briefPanel">
-                <span>Quiz Structure &amp; Rules</span>
+                <span>Talentia 2K26 · Structure &amp; Rules</span>
                 <span class="mobile-brief-chevron">&#9662;</span>
             </button>
 
@@ -976,14 +1160,14 @@
                     <div class="mobile-hero-top">
                         <span class="mobile-eyebrow">
                             <span class="eyebrow-dot"></span>
-                            <span>Infinite Acuity · Freshers {{ year }}</span>
+                            <span>TALENTIA 2K26 · DAY 5 · DEC 11</span>
                         </span>
                     </div>
-                    <div class="mobile-hero-title">Freshers Day IT Quiz</div>
+                    <div class="mobile-hero-title">IT <span style="color:#ff2e3b;">QUIZ</span> CONTEST</div>
                     <div class="mobile-chips">
-                        <span class="mobile-chip">Time <strong id="mobileDuration">--</strong> min</span>
+                        <span class="mobile-chip">Dept. of <strong>MCA</strong></span>
+                        <span class="mobile-chip">Time <strong id="mobileDuration">--</strong>m</span>
                         <span class="mobile-chip">Rounds <strong id="mobileRounds">--</strong></span>
-                        <span class="mobile-chip">Course <strong>MCA</strong></span>
                     </div>
                 </div>
                 <div class="form-header">

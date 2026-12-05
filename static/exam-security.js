@@ -495,42 +495,42 @@ class ExamSecurity {
 
         overlay.innerHTML = `
             <div style="
-                background: #131316;
-                border: 1px solid rgba(240, 136, 74, 0.45);
+                background: #0d0d11;
+                border: 1px solid rgba(225, 29, 42, 0.48);
                 border-radius: 14px;
                 padding: 26px 24px;
                 max-width: 420px;
                 width: 100%;
                 text-align: center;
-                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-                color: #f4f4f5;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), 0 0 32px rgba(225, 29, 42, 0.16);
+                color: #ffffff;
             ">
                 <div id="secStrikeTag" style="
                     display: inline-block;
                     font-family: 'JetBrains Mono', monospace;
                     font-size: 0.72rem;
-                    font-weight: 600;
+                    font-weight: 700;
                     letter-spacing: 0.08em;
                     text-transform: uppercase;
-                    color: #f0884a;
-                    background: rgba(240, 136, 74, 0.14);
-                    border: 1px solid rgba(240, 136, 74, 0.35);
+                    color: #ff2e3b;
+                    background: rgba(225, 29, 42, 0.14);
+                    border: 1px solid rgba(225, 29, 42, 0.38);
                     padding: 4px 10px;
                     border-radius: 6px;
                     margin-bottom: 12px;
                 "></div>
                 <h3 style="font-size: 1.2rem; font-weight: 600; margin-bottom: 8px;">Quiz Focus Required</h3>
-                <p id="secViolationMsg" style="font-size: 0.9rem; color: #a1a1aa; line-height: 1.5; margin-bottom: 18px;"></p>
+                <p id="secViolationMsg" style="font-size: 0.9rem; color: #b4b4be; line-height: 1.5; margin-bottom: 18px;"></p>
                 <button id="secResumeBtn" type="button" style="
                     width: 100%;
                     min-height: 46px;
                     border: none;
                     border-radius: 8px;
-                    background: #f3a678;
-                    color: #111113;
+                    background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
+                    color: #ffffff;
                     font-family: inherit;
                     font-size: 0.94rem;
-                    font-weight: 600;
+                    font-weight: 700;
                     cursor: pointer;
                 ">Return to Quiz &rarr;</button>
             </div>
