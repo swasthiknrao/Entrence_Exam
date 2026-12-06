@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Talentia 2K26 — IT Quiz Contest · Acharya Institute of Graduate Studies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+        <script src="/static/security.js?v=4"></script>
+    <script src="/static/init.js?v=4"></script>
+    <style>
+        :root {
+            --bg: #050507;
+            --surface: #0d0d11;
+            --surface-elevated: #15151b;
+            --surface-subtle: #09090c;
+            --ink: #ffffff;
+            --ink-muted: #b4b4be;
+            --ink-faint: #787885;
+            --border: rgba(255, 255, 255, 0.09);
+            --border-strong: rgba(255, 255, 255, 0.18);
+            --copper: #e11d2a;
+            --copper-soft: #ff2e3b;
+            --copper-glow: rgba(225, 29, 42, 0.25);
+            --gold-title: #ffffff;
+            --emerald: #34d399;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 22% 38%, rgba(225, 29, 42, 0.19) 0%, transparent 44%),
+                radial-gradient(circle at 80% 0%, rgba(225, 29, 42, 0.1) 0%, transparent 38%),
+                repeating-radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.015) 0, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 18px),
+                var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Top Institutional Header */
+        .institution-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(8, 8, 10, 0.94);
+            border-bottom: 1px solid rgba(225, 29, 42, 0.25);
+            padding: 13px 28px;
+            padding-top: calc(13px + env(safe-area-inset-top, 0px));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .institution-header-inner {
+            max-width: 1020px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+        }
+
+        .header-logo-left {
+            height: 52px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .header-logo-right {
+            height: 56px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .institution-meta {
+            text-align: center;
+            min-width: 0;
+        }
+
+        .institution-meta h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--gold-title);
+            margin-bottom: 4px;
+            line-height: 1.25;
+        }
+
+        .institution-meta p {
+            font-size: 0.76rem;
+            color: var(--ink-muted);
+            line-height: 1.45;
+        }
+
+        .institution-subtitle-mobile {
+            display: none;
+        }
+
+        /* Main Workspace */
+        .workspace {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 24px calc(48px + env(safe-area-inset-bottom, 0px));
+            width: 100%;
+        }
+
+        .portal-grid {
+            max-width: 990px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.04fr 1fr;
+            background: var(--surface);
+            border: 1px solid rgba(225, 29, 42, 0.28);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), 0 0 42px rgba(225, 29, 42, 0.12);
+        }
+
+        .portal-grid > * {
+            min-width: 0;
+        }
+
+        /* Left Column: Poster Event Brief */
+        .brief-panel {
+            padding: 32px 32px 28px;
+            position: relative;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(225, 29, 42, 0.24) 0%, rgba(225, 29, 42, 0.05) 36%, transparent 62%),
+                linear-gradient(165deg, #0b0b0e 0%, #060608 100%);
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 22px;
+        }
+
+        .poster-dept-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .poster-bracket {
+            color: var(--copper-soft);
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .talentia-banner {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .talentia-word {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-style: italic;
+            color: #ffffff;
+        }
+
+        .talentia-year {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            font-style: italic;
+            color: var(--copper-soft);
+        }
+
+        .slash-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .slash-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 3px 10px;
+            transform: skewX(-10deg);
+            border-radius: 3px;
+        }
+
+        .slash-pill > span {
+            display: inline-block;
+            transform: skewX(10deg);
+        }
+
+        .slash-pill.white {
+            background: #ffffff;
+            color: #09090b;
+        }
+
+        .slash-pill.crimson {
+            background: var(--copper);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(225, 29, 42, 0.35);
+        }
+
+        .it-quiz-lockup {
+            position: relative;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(5, 5, 7, 0.68);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .corner-tl, .corner-tr, .corner-bl, .corner-br {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-color: var(--copper-soft);
+            border-style: solid;
+            pointer-events: none;
+        }
+        .corner-tl { top: -1px; left: -1px; border-width: 2.5px 0 0 2.5px; border-radius: 3px 0 0 0; }
+        .corner-tr { top: -1px; right: -1px; border-width: 2.5px 2.5px 0 0; border-radius: 0 3px 0 0; }
+        .corner-bl { bottom: -1px; left: -1px; border-width: 0 0 2.5px 2.5px; border-radius: 0 0 0 3px; }
+        .corner-br { bottom: -1px; right: -1px; border-width: 0 2.5px 2.5px 0; border-radius: 0 0 3px 0; }
+
+        .event-title {
+            font-size: 2.35rem;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 0.02em;
+            line-height: 1.05;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .event-title .quiz-crimson {
+            color: var(--copper-soft);
+            text-shadow: 0 0 24px rgba(225, 29, 42, 0.4);
+        }
+
+        .contest-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.34em;
+            text-transform: uppercase;
+            color: #d4d4d8;
+        }
+
+        .poster-emblem-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(15, 15, 20, 0.72);
+            margin-bottom: 14px;
+        }
+
+        .poster-date-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.06em;
+        }
+
+        .poster-date-underline {
+            border-bottom: 2px solid var(--copper-soft);
+            padding-bottom: 2px;
+        }
+
+        .poster-tv-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--ink-muted);
+        }
+
+        .eyebrow {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--copper-soft);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .eyebrow-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--copper-soft);
+            box-shadow: 0 0 10px var(--copper-soft);
+            flex-shrink: 0;
+        }
+
+        .event-desc {
+            font-size: 0.88rem;
+            color: var(--ink-muted);
+            line-height: 1.55;
+        }
+
+        .meta-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .meta-item {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .meta-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-faint);
+            margin-bottom: 4px;
+        }
+
+        .meta-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .rounds-block {
+            margin-top: 22px;
+        }
+
+        .rounds-heading {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-faint);
+            margin-bottom: 10px;
+        }
+
+        .subject-grid {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface-subtle);
+            overflow: hidden;
+        }
+
+        .subject-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+        }
+
+        .subject-card:last-child {
+            border-bottom: none;
+        }
+
+        .subject-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .round-index {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--copper);
+            flex-shrink: 0;
+        }
+
+        .subject-name {
+            font-weight: 500;
+            color: var(--ink);
+            overflow-wrap: anywhere;
+        }
+
+        .question-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.76rem;
+            color: var(--ink-muted);
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            padding: 2px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .rules-note {
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .rules-note span {
+            font-size: 0.8rem;
+            color: var(--ink-faint);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.45;
+        }
+
+        .rules-note span::before {
+            content: '—';
+            color: var(--copper);
+            flex-shrink: 0;
+        }
+
+        /* Right Column: Form */
+        .form-panel {
+            padding: 36px 34px;
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        .form-header {
+            margin-bottom: 22px;
+        }
+
+        .step-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--copper);
+            margin-bottom: 6px;
+        }
+
+        .form-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+
+        .form-header p {
+            font-size: 0.88rem;
+            color: var(--ink-muted);
+            line-height: 1.45;
+        }
+
+        .login-form {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 15px;
+            width: 100%;
+        }
+
+        .login-form > * {
+            min-width: 0;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .form-group.full-span,
+        .login-error-banner {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--ink-muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .label-counter {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--ink-faint);
+            letter-spacing: 0.04em;
+        }
+
+        .label-counter.complete {
+            color: var(--emerald);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            max-width: 100%;
+            padding: 11px 13px;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            background: var(--surface-subtle);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 0.94rem;
+            touch-action: manipulation;
+            -webkit-user-select: text;
+            user-select: text;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+
+        .form-group select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 34px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ff2e3b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 11px center;
+            cursor: pointer;
+        }
+
+        .form-group input::placeholder {
+            color: #52525b;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--copper);
+            background: var(--surface-elevated);
+            box-shadow: 0 0 0 3px var(--copper-glow);
+        }
+
+        .form-group input.mono-input {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.94rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* Section Quick-Tap Segmented Control (works cleanly on mobile + desktop) */
+        .section-picker-wrap {
+            position: relative;
+        }
+
+        .sr-select {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .section-segment-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .section-seg-btn {
+            min-height: 44px;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            background: var(--surface-subtle);
+            color: var(--ink-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            touch-action: manipulation;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+        }
+
+        .section-seg-btn:hover {
+            border-color: rgba(225, 29, 42, 0.48);
+            color: var(--ink);
+        }
+
+        .section-seg-btn.active {
+            border-color: var(--copper-soft);
+            background: rgba(225, 29, 42, 0.18);
+            color: #ffffff;
+            box-shadow: 0 0 0 2px rgba(225, 29, 42, 0.2);
+        }
+
+        .section-seg-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Creative 4-Part AUID Pattern Meter */
+        .auid-segments {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .auid-seg {
+            padding: 4px 6px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            text-align: center;
+            color: var(--ink-faint);
+            letter-spacing: 0.05em;
+            transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .auid-seg.match {
+            border-color: rgba(225, 29, 42, 0.48);
+            background: rgba(225, 29, 42, 0.14);
+            color: #ffffff;
+        }
+
+        .auid-seg.valid {
+            border-color: rgba(52, 211, 153, 0.45);
+            background: rgba(52, 211, 153, 0.1);
+            color: var(--emerald);
+        }
+
+        .auid-seg.bad {
+            border-color: rgba(248, 113, 113, 0.45);
+            background: rgba(248, 113, 113, 0.1);
+            color: #fca5a5;
+        }
+
+        .field-hint {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--ink-faint);
+            min-height: 16px;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .field-hint.ok {
+            color: var(--emerald);
+        }
+
+        .field-hint.err {
+            color: #f87171;
+        }
+
+        .login-error-banner {
+            padding: 10px 13px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            background: rgba(248, 113, 113, 0.12);
+            color: #fecaca;
+            line-height: 1.45;
+        }
+
+        .gate-alert-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(8, 8, 10, 0.86);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .gate-alert-modal.open {
+            display: flex;
+        }
+
+        .gate-alert-card {
+            width: 100%;
+            max-width: 390px;
+            background: var(--surface);
+            border: 1px solid rgba(225, 29, 42, 0.48);
+            border-radius: 14px;
+            padding: 24px 22px;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), 0 0 34px rgba(225, 29, 42, 0.18);
+        }
+
+        .gate-alert-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--copper-soft);
+            background: rgba(225, 29, 42, 0.14);
+            border: 1px solid rgba(225, 29, 42, 0.38);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .gate-alert-card h3 {
+            font-size: 1.18rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 8px;
+        }
+
+        .gate-alert-card p {
+            font-size: 0.88rem;
+            color: var(--ink-muted);
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .gate-alert-btn {
+            width: 100%;
+            min-height: 46px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .begin-btn {
+            margin-top: 6px;
+            width: 100%;
+            min-height: 48px;
+            padding: 13px 18px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.96rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: not-allowed;
+            touch-action: manipulation;
+            opacity: 0.36;
+            transition: filter 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+        }
+
+        .begin-btn.enabled {
+            cursor: pointer;
+            opacity: 1;
+            box-shadow: 0 10px 28px rgba(225, 29, 42, 0.34);
+        }
+
+        .begin-btn.enabled:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 12px 32px rgba(225, 29, 42, 0.45);
+        }
+
+        .begin-btn.enabled:active {
+            transform: translateY(1px);
+        }
+
+        /* Creative Mobile Hero + Brief Drawer (hidden on desktop) */
+        .mobile-hero {
+            display: none;
+        }
+
+        .mobile-brief-toggle {
+            display: none;
+        }
+
+        @media (max-width: 860px) {
+            .workspace {
+                padding: 16px 14px calc(28px + env(safe-area-inset-bottom, 0px));
+                align-items: flex-start;
+            }
+
+            .portal-grid {
+                grid-template-columns: 1fr;
+                border-radius: 16px;
+            }
+
+            .form-panel {
+                order: -1;
+                padding: 20px 18px 22px;
+                border-bottom: none;
+            }
+
+            .mobile-hero {
+                display: block;
+                margin-bottom: 18px;
+                padding: 14px;
+                border-radius: 12px;
+                background:
+                    radial-gradient(circle at 100% 0%, rgba(225, 29, 42, 0.22) 0%, transparent 62%),
+                    linear-gradient(155deg, #121217 0%, #09090c 100%);
+                border: 1px solid rgba(225, 29, 42, 0.36);
+            }
+
+            .mobile-hero-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 6px;
+            }
+
+            .mobile-eyebrow {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.66rem;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--copper);
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+            }
+
+            .mobile-hero-title {
+                font-size: 1.28rem;
+                font-weight: 700;
+                letter-spacing: -0.02em;
+                color: var(--ink);
+                margin-bottom: 10px;
+            }
+
+            .mobile-chips {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .mobile-chip {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.72rem;
+                color: var(--ink-muted);
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid var(--border);
+                padding: 5px 9px;
+                border-radius: 999px;
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+            }
+
+            .mobile-chip strong {
+                color: var(--copper-soft);
+                font-weight: 600;
+            }
+
+            .mobile-brief-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                padding: 13px 18px;
+                background: #101014;
+                border: none;
+                border-top: 1px solid var(--border);
+                color: var(--ink-muted);
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.74rem;
+                font-weight: 600;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                cursor: pointer;
+                touch-action: manipulation;
+            }
+
+            .mobile-brief-toggle:hover {
+                color: var(--copper-soft);
+            }
+
+            .mobile-brief-chevron {
+                color: var(--copper);
+                transition: transform 0.2s ease;
+                font-size: 0.9rem;
+            }
+
+            .mobile-brief-toggle[aria-expanded="true"] .mobile-brief-chevron {
+                transform: rotate(180deg);
+            }
+
+            .brief-panel {
+                border-right: none;
+                border-top: 1px solid var(--border);
+                padding: 18px;
+                gap: 18px;
+            }
+
+            .brief-panel.mobile-collapsed {
+                display: none;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .institution-header {
+                padding: 10px 12px;
+                padding-top: calc(10px + env(safe-area-inset-top, 0px));
+            }
+
+            .institution-header-inner {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr) auto;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .header-logo-left {
+                height: 34px;
+            }
+
+            .header-logo-right {
+                height: 36px;
+            }
+
+            .institution-meta h1 {
+                font-size: 0.82rem;
+                letter-spacing: 0.03em;
+                margin-bottom: 2px;
+            }
+
+            .institution-subtitle-desktop {
+                display: none;
+            }
+
+            .institution-subtitle-mobile {
+                display: block;
+                font-size: 0.67rem;
+                color: var(--ink-muted);
+                line-height: 1.3;
+            }
+
+            .form-header {
+                margin-bottom: 16px;
+            }
+
+            .form-header h2 {
+                font-size: 1.24rem;
+            }
+
+            .form-header p {
+                font-size: 0.83rem;
+            }
+
+            .form-group input,
+            .form-group select {
+                font-size: 16px;
+                min-height: 48px;
+                padding: 11px 12px;
+            }
+
+            .section-seg-btn {
+                min-height: 48px;
+                font-size: 0.92rem;
+            }
+
+            .begin-btn {
+                min-height: 50px;
+                font-size: 0.98rem;
+            }
+
+            .event-title {
+                font-size: 1.48rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .workspace {
+                padding: 12px 10px calc(24px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .form-panel {
+                padding: 16px 14px 18px;
+            }
+
+            .login-form {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .header-logo-left {
+                height: 28px;
+            }
+
+            .header-logo-right {
+                height: 30px;
+            }
+
+            .institution-meta h1 {
+                font-size: 0.74rem;
+            }
+
+            .auid-segments {
+                gap: 4px;
+            }
+
+            .auid-seg {
+                font-size: 0.62rem;
+                padding: 4px 3px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="institution-header">
+        <div class="institution-header-inner">
+            <img src="/static/acharya-logo.png" alt="Acharya" class="header-logo-left">
+            <div class="institution-meta">
+                <h1>Acharya Institute of Graduate Studies</h1>
+                <p class="institution-subtitle-desktop">NAAC Re-Accredited 'A+' · Affiliated to Dr. Manmohan Singh Bengaluru City University<br>Soladevanahalli, Bengaluru - 560107</p>
+                <p class="institution-subtitle-mobile">NAAC 'A+' · Infinite Acuity · Bengaluru</p>
+            </div>
+            <img src="/static/infinite-acuity-logo.png" alt="Infinite Acuity" class="header-logo-right">
+        </div>
+    </header>
+
+    <main class="workspace">
+        <div class="portal-grid">
+            <section class="brief-panel mobile-collapsed" id="briefPanel">
+                <div>
+                    <div class="poster-dept-tag">
+                        <span class="poster-bracket">[</span>
+                        <span>Department of MCA · Organises</span>
+                        <span class="poster-bracket">]</span>
+                    </div>
+
+                    <div class="talentia-banner">
+                        <span class="talentia-word">TALENTIA</span>
+                        <span class="talentia-year">2K26</span>
+                    </div>
+
+                    <div class="slash-badges">
+                        <span class="slash-pill white"><span>Freshers' Day</span></span>
+                        <span class="slash-pill crimson"><span>Day 5</span></span>
+                    </div>
+
+                    <div class="it-quiz-lockup">
+                        <span class="corner-tl"></span><span class="corner-tr"></span>
+                        <span class="corner-bl"></span><span class="corner-br"></span>
+                        <h2 class="event-title">IT <span class="quiz-crimson">QUIZ</span></h2>
+                        <div class="contest-sub">Quiz Contest</div>
+                    </div>
+
+                    <div class="poster-emblem-row">
+                        <div class="poster-date-chip">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff2e3b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span class="poster-date-underline">DEC 11, 2026</span>
+                        </div>
+                        <div class="poster-tv-badge">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff2e3b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/><path d="M10.5 11.5a1.5 1.5 0 1 1 2 1.4c-.4.2-.5.5-.5.9V15"/><circle cx="12" cy="17.5" r=".5" fill="#fff"/></svg>
+                            <span>&lt;/&gt; · MCQ</span>
+                        </div>
+                    </div>
+
+                    <div class="meta-strip">
+                        <div class="meta-item">
+                            <div class="meta-label">Time Limit</div>
+                            <div class="meta-value"><span id="examDuration">--</span> min</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">Total Rounds</div>
+                            <div class="meta-value" id="totalRounds">--</div>
+                        </div>
+                    </div>
+
+                    <div class="rounds-block">
+                        <div class="rounds-heading">Quiz Structure</div>
+                        <div class="subject-grid" id="subjectGrid"></div>
+                    </div>
+                </div>
+
+                <div class="rules-note">
+                    <span>Keep the quiz active in fullscreen throughout</span>
+                    <span>Tab switching or app switching auto-submits</span>
+                    <span>Answers auto-save continuously</span>
+                </div>
+            </section>
+
+            <button type="button" class="mobile-brief-toggle" id="mobileBriefToggle" aria-expanded="false" aria-controls="briefPanel">
+                <span>Talentia 2K26 · Structure &amp; Rules</span>
+                <span class="mobile-brief-chevron">&#9662;</span>
+            </button>
+
+            <section class="form-panel">
+                <div class="mobile-hero">
+                    <div class="mobile-hero-top">
+                        <span class="mobile-eyebrow">
+                            <span class="eyebrow-dot"></span>
+                            <span>TALENTIA 2K26 · DAY 5 · DEC 11</span>
+                        </span>
+                    </div>
+                    <div class="mobile-hero-title">IT <span style="color:#ff2e3b;">QUIZ</span> CONTEST</div>
+                    <div class="mobile-chips">
+                        <span class="mobile-chip">Dept. of <strong>MCA</strong></span>
+                        <span class="mobile-chip">Time <strong id="mobileDuration">--</strong>m</span>
+                        <span class="mobile-chip">Rounds <strong id="mobileRounds">--</strong></span>
+                    </div>
+                </div>
+                <div class="form-header">
+                    <div class="step-tag">Step 01</div>
+                    <h2>Participant Check-In</h2>
+                    <p>Enter your full name, MCA section (A or B), and unique 12-character AUID.</p>
+                </div>
+
+                <form class="login-form" action="/submit-login" method="POST" id="loginForm">
+                    <div class="login-error-banner" id="serverErrorBanner" style="display:none;"></div>
+
+                    <div class="form-group full-span">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" placeholder="Enter your full name" autocomplete="name" autocapitalize="words" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentClass">Course</label>
+                        <select id="studentClass" name="studentClass" required>
+                            <option value="MCA" selected>MCA</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="section">Section</label>
+                        <div class="section-picker-wrap">
+                            <select id="section" name="section" class="sr-select" required tabindex="-1" aria-hidden="true">
+                                <option value="">Select Section</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                            </select>
+                            <div class="section-segment-group" role="group" aria-label="Choose Section A or B">
+                                <button type="button" class="section-seg-btn" data-section="A" aria-pressed="false">Sec A</button>
+                                <button type="button" class="section-seg-btn" data-section="B" aria-pressed="false">Sec B</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-span">
+                        <label for="augsId">
+                            <span>AUID</span>
+                            <span class="label-counter" id="auidCounter">0 / 12</span>
+                        </label>
+                        <input type="text" id="augsId" name="augsId" class="mono-input" maxlength="12" placeholder="AGSxxxMCAxxx" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" required>
+                        <div class="auid-segments" aria-hidden="true">
+                            <div class="auid-seg" id="segPrefix">AGS</div>
+                            <div class="auid-seg" id="segMid1">XXX</div>
+                            <div class="auid-seg" id="segMid2">MCA</div>
+                            <div class="auid-seg" id="segSuffix">XXX</div>
+                        </div>
+                        <span class="field-hint" id="auidHint">12 characters · Format: AGSxxxMCAxxx</span>
+                    </div>
+
+                    <input type="hidden" id="deviceType" name="deviceType" value="">
+                    <input type="hidden" id="deviceDetail" name="deviceDetail" value="">
+
+                    <div class="form-group full-span">
+                        <button type="submit" class="begin-btn" id="beginBtn" disabled>
+                            <span id="beginBtnLabel">Start Quiz</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <div class="gate-alert-modal" id="gateAlertModal" role="alertdialog" aria-modal="true" aria-labelledby="gateAlertTitle">
+        <div class="gate-alert-card">
+            <span class="gate-alert-badge">Exam Gate Locked</span>
+            <h3 id="gateAlertTitle">Quiz Not Started Yet</h3>
+            <p>The exam is currently locked by the host. Please wait for the coordinator to open the quiz, then tap <strong>Start Quiz</strong> again.</p>
+            <button type="button" class="gate-alert-btn" onclick="closeGateAlert()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        let examEnabled = false;
+
+        function detectClientDevice() {
+            const ua = navigator.userAgent || '';
+            const isTablet = /iPad|Tablet|PlayBook|Silk/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua));
+            const isMobile = !isTablet && (/Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 768));
+            const deviceType = isTablet ? 'Tablet' : (isMobile ? 'Mobile' : 'Laptop / Desktop');
+
+            let os = 'Unknown OS';
+            if (/Android/i.test(ua)) os = 'Android';
+            else if (/iPhone|iPad|iOS/i.test(ua)) os = 'iOS';
+            else if (/Windows/i.test(ua)) os = 'Windows';
+            else if (/Mac/i.test(ua)) os = 'macOS';
+            else if (/Linux/i.test(ua)) os = 'Linux';
+
+            let browser = 'Browser';
+            if (/Edg/i.test(ua)) browser = 'Edge';
+            else if (/Chrome/i.test(ua)) browser = 'Chrome';
+            else if (/Safari/i.test(ua)) browser = 'Safari';
+            else if (/Firefox/i.test(ua)) browser = 'Firefox';
+
+            return { deviceType, deviceDetail: `${os} · ${browser}` };
+        }
+
+        function showGateAlert() {
+            const modal = document.getElementById('gateAlertModal');
+            if (modal) {
+                modal.classList.add('open');
+            } else {
+                alert('Exam is currently locked by the host. Please wait until it starts.');
+            }
+        }
+
+        function closeGateAlert() {
+            const modal = document.getElementById('gateAlertModal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        async function pollQuizGate() {
+            try {
+                const resp = await fetch("https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api" + '/quiz-status', { cache: 'no-store' });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    examEnabled = Boolean(data.exam_enabled);
+                }
+            } catch (err) {
+                // Keep current state on transient poll failure
+            }
+        }
+
+        function syncSectionPills(selectedSection) {
+            const sectionSelect = document.getElementById('section');
+            if (sectionSelect) {
+                sectionSelect.value = selectedSection;
+            }
+            document.querySelectorAll('.section-seg-btn').forEach(btn => {
+                const active = btn.dataset.section === selectedSection;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            validateForm();
+        }
+
+        function updateAuidSegments(val, isAvailable) {
+            const counter = document.getElementById('auidCounter');
+            if (counter) {
+                counter.textContent = `${val.length} / 12`;
+                counter.classList.toggle('complete', val.length === 12 && isAvailable);
+            }
+
+            const p1 = val.slice(0, 3);
+            const p2 = val.slice(3, 6);
+            const p3 = val.slice(6, 9);
+            const p4 = val.slice(9, 12);
+
+            const applySeg = (id, fallback, text, expectedExact) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = text || fallback;
+                el.className = 'auid-seg';
+                if (!text) return;
+                if (expectedExact) {
+                    if (text.length === 3 && text === expectedExact) {
+                        el.classList.add(isAvailable ? 'valid' : 'match');
+                    } else if (expectedExact.startsWith(text)) {
+                        el.classList.add('match');
+                    } else {
+                        el.classList.add('bad');
+                    }
+                } else if (text.length === 3) {
+                    el.classList.add(isAvailable ? 'valid' : 'match');
+                }
+            };
+
+            applySeg('segPrefix', 'AGS', p1, 'AGS');
+            applySeg('segMid1', 'XXX', p2, null);
+            applySeg('segMid2', 'MCA', p3, 'MCA');
+            applySeg('segSuffix', 'XXX', p4, null);
+        }
+
+        document.addEventListener('DOMContentLoaded', async function() {
+            sessionStorage.removeItem('quizSubmitted');
+            sessionStorage.removeItem('name');
+            sessionStorage.removeItem('studentClass');
+            sessionStorage.removeItem('augsId');
+            sessionStorage.removeItem('section');
+
+            const dev = detectClientDevice();
+            document.getElementById('deviceType').value = dev.deviceType;
+            document.getElementById('deviceDetail').value = dev.deviceDetail;
+            sessionStorage.setItem('deviceType', dev.deviceType);
+            sessionStorage.setItem('deviceDetail', dev.deviceDetail);
+
+            const TALENTIA_API = "https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api";
+            let duration = 30;
+            let sections = {};
+            try {
+                const statusResp = await fetch(TALENTIA_API + '/quiz-status', { cache: 'no-store' });
+                if (statusResp.ok) {
+                    const st = await statusResp.json();
+                    duration = st.duration || 30;
+                    sections = st.sections || {};
+                    examEnabled = Boolean(st.exam_enabled);
+                }
+            } catch (e) {}
+
+            const durationElement = document.getElementById('examDuration');
+            if (durationElement) {
+                durationElement.textContent = duration ? String(duration) : '--';
+            }
+            const mobileDurationEl = document.getElementById('mobileDuration');
+            if (mobileDurationEl) {
+                mobileDurationEl.textContent = duration ? String(duration) : '--';
+            }
+
+            const roundCountStr = String(Object.keys(sections).length).padStart(2, '0');
+            const totalRoundsElement = document.getElementById('totalRounds');
+            if (totalRoundsElement) {
+                totalRoundsElement.textContent = roundCountStr;
+            }
+            const mobileRoundsEl = document.getElementById('mobileRounds');
+            if (mobileRoundsEl) {
+                mobileRoundsEl.textContent = roundCountStr;
+            }
+
+            const subjectGrid = document.getElementById('subjectGrid');
+            if (subjectGrid) {
+                subjectGrid.innerHTML = '';
+                const entries = Object.entries(sections);
+
+                if (entries.length === 0) {
+                    subjectGrid.innerHTML = '<div class="subject-card"><span class="subject-name">No quiz rounds loaded yet</span></div>';
+                } else {
+                    entries.forEach(([roundName, count], index) => {
+                        const card = document.createElement('div');
+                        card.className = 'subject-card';
+                        card.innerHTML = `
+                            <div class="subject-info">
+                                <span class="round-index">${String(index + 1).padStart(2, '0')}</span>
+                                <span class="subject-name">${roundName}</span>
+                            </div>
+                            <span class="question-count">${count} Qs</span>
+                        `;
+                        subjectGrid.appendChild(card);
+                    });
+                }
+            }
+
+            // Collapsible brief drawer toggle on mobile
+            const briefToggle = document.getElementById('mobileBriefToggle');
+            const briefPanel = document.getElementById('briefPanel');
+            if (briefToggle && briefPanel) {
+                briefToggle.addEventListener('click', function() {
+                    const expanded = briefToggle.getAttribute('aria-expanded') === 'true';
+                    briefToggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+                    briefPanel.classList.toggle('mobile-collapsed', expanded);
+                });
+            }
+
+            // Section quick-tap buttons
+            document.querySelectorAll('.section-seg-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    syncSectionPills(this.dataset.section || '');
+                });
+            });
+
+            const form = document.getElementById('loginForm');
+            const submitButton = document.getElementById('beginBtn');
+            let isSubmitting = false;
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                if (isSubmitting) return;
+
+                const auidInput = document.getElementById('augsId');
+                const normalizedAuid = auidInput.value.trim().toUpperCase();
+                auidInput.value = normalizedAuid;
+
+                if (!AUID_REGEX.test(normalizedAuid) || !auidAvailable) {
+                    return;
+                }
+
+                isSubmitting = true;
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<span>Checking...</span>';
+
+                await pollQuizGate();
+
+                if (!examEnabled) {
+                    isSubmitting = false;
+                    submitButton.innerHTML = '<span id="beginBtnLabel">Start Quiz</span><span aria-hidden="true">&rarr;</span>';
+                    validateForm();
+                    showGateAlert();
+                    return;
+                }
+
+                submitButton.innerHTML = '<span>Starting...</span>';
+                try {
+                    const loginResp = await fetch("https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api" + '/submit-login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            name: document.getElementById('name').value.trim(),
+                            studentClass: document.getElementById('studentClass').value.trim(),
+                            augsId: normalizedAuid,
+                            section: document.getElementById('section').value.trim(),
+                            deviceType: document.getElementById('deviceType').value,
+                            deviceDetail: document.getElementById('deviceDetail').value
+                        })
+                    });
+                    const loginData = await loginResp.json().catch(() => ({}));
+                    if (loginResp.status === 403) {
+                        isSubmitting = false;
+                        submitButton.innerHTML = '<span id="beginBtnLabel">Start Quiz</span><span aria-hidden="true">&rarr;</span>';
+                        validateForm();
+                        showGateAlert();
+                        return;
+                    }
+                    if (!loginResp.ok || !loginData.success) {
+                        const errBanner = document.getElementById('serverErrorBanner');
+                        if (errBanner) {
+                            errBanner.textContent = loginData.error || 'Could not enter quiz. Please check your details.';
+                            errBanner.style.display = 'block';
+                        }
+                        isSubmitting = false;
+                        submitButton.innerHTML = '<span id="beginBtnLabel">Start Quiz</span><span aria-hidden="true">&rarr;</span>';
+                        validateForm();
+                        return;
+                    }
+                    sessionStorage.setItem('studentId', loginData.student_id);
+                    sessionStorage.setItem('name', document.getElementById('name').value.trim());
+                    sessionStorage.setItem('studentClass', document.getElementById('studentClass').value.trim());
+                    sessionStorage.setItem('augsId', normalizedAuid);
+                    sessionStorage.setItem('section', document.getElementById('section').value.trim());
+                    window.location.replace('/exam');
+                } catch (err) {
+                    isSubmitting = false;
+                    submitButton.innerHTML = '<span id="beginBtnLabel">Start Quiz</span><span aria-hidden="true">&rarr;</span>';
+                    validateForm();
+                    alert('Network error starting quiz. Please try again.');
+                }
+            });
+
+            validateForm();
+            updateAuidSegments('', false);
+        });
+
+        const AUID_REGEX = /^AGS[A-Z0-9]{3}MCA[A-Z0-9]{3}$/;
+        let auidAvailable = false;
+        let auidCheckTimer = null;
+
+        async function checkAuidAvailability(auid) {
+            const hint = document.getElementById('auidHint');
+            if (!AUID_REGEX.test(auid)) {
+                auidAvailable = false;
+                updateAuidSegments(auid, false);
+                if (hint) {
+                    if (!auid) {
+                        hint.textContent = '12 characters · Format: AGSxxxMCAxxx';
+                        hint.className = 'field-hint';
+                    } else {
+                        hint.textContent = 'Must be 12 alphanumeric chars matching AGSxxxMCAxxx';
+                        hint.className = 'field-hint err';
+                    }
+                }
+                validateForm();
+                return;
+            }
+
+            if (hint) {
+                hint.textContent = 'Checking AUID uniqueness...';
+                hint.className = 'field-hint';
+            }
+
+            try {
+                const resp = await fetch(`https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api/check-auid?auid=${encodeURIComponent(auid)}`, { cache: 'no-store' });
+                const data = await resp.json();
+                auidAvailable = Boolean(data.valid_format && data.available);
+                updateAuidSegments(auid, auidAvailable);
+                if (hint) {
+                    if (auidAvailable) {
+                        hint.textContent = `${auid} · Valid & available`;
+                        hint.className = 'field-hint ok';
+                    } else {
+                        hint.textContent = `${auid} is already registered`;
+                        hint.className = 'field-hint err';
+                    }
+                }
+            } catch (err) {
+                auidAvailable = true;
+                updateAuidSegments(auid, true);
+            }
+            validateForm();
+        }
+
+        function validateForm() {
+            const name = document.getElementById('name').value.trim();
+            const studentClass = document.getElementById('studentClass').value.trim().toUpperCase();
+            const auid = document.getElementById('augsId').value.trim().toUpperCase();
+            const section = document.getElementById('section').value.trim().toUpperCase();
+
+            const beginBtn = document.getElementById('beginBtn');
+            const valid = Boolean(
+                name.length >= 2 &&
+                studentClass === 'MCA' &&
+                (section === 'A' || section === 'B') &&
+                AUID_REGEX.test(auid) &&
+                auidAvailable
+            );
+            beginBtn.disabled = !valid;
+            beginBtn.classList.toggle('enabled', valid);
+        }
+
+        document.getElementById('augsId').addEventListener('input', function() {
+            const cleaned = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+            if (this.value !== cleaned) this.value = cleaned;
+            auidAvailable = false;
+            updateAuidSegments(cleaned, false);
+            validateForm();
+            clearTimeout(auidCheckTimer);
+            auidCheckTimer = setTimeout(() => checkAuidAvailability(cleaned), 250);
+        });
+
+        document.querySelectorAll('.login-form input, .login-form select').forEach(input => {
+            if (input.id !== 'augsId') {
+                input.addEventListener('input', validateForm);
+                input.addEventListener('change', validateForm);
+            }
+        });
+    </script>
+</body>
+</html>

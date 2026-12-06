@@ -1,0 +1,76 @@
+{
+  "hosting": [
+    {
+      "target": "exam",
+      "public": "hosting_exam",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "/login",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/talentia2k26",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/exam",
+          "destination": "/exam.html"
+        },
+        {
+          "source": "/restart",
+          "destination": "/restart.html"
+        }
+      ],
+      "headers": [
+        {
+          "source": "**/*.@(html|js)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-store, max-age=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "target": "admin",
+      "public": "hosting_admin",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "/admin",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/talentia2k26-admin",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/talentia2k26-poster",
+          "destination": "/poster.html"
+        }
+      ],
+      "headers": [
+        {
+          "source": "**/*.@(html|js)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-store, max-age=0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

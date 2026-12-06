@@ -1,0 +1,17 @@
+{
+  "projects": {
+    "default": "exam-fa9b0"
+  },
+  "targets": {
+    "exam-fa9b0": {
+      "hosting": {
+        "exam": [
+          "talentia2k26"
+        ],
+        "admin": [
+          "talentia2k26-admin"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talentia 2K26 Admin Console — IT Quiz Contest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --bg: #050507;
+            --surface: #0d0d11;
+            --surface-elevated: #15151b;
+            --surface-subtle: #09090c;
+            --ink: #ffffff;
+            --ink-muted: #b4b4be;
+            --ink-faint: #787885;
+            --border: rgba(255, 255, 255, 0.09);
+            --border-strong: rgba(255, 255, 255, 0.18);
+            --copper: #e11d2a;
+            --copper-soft: #ff2e3b;
+            --copper-glow: rgba(225, 29, 42, 0.25);
+            --gold-title: #ffffff;
+            --success: #34d399;
+            --success-bg: rgba(52, 211, 153, 0.12);
+            --danger: #f87171;
+            --danger-bg: rgba(248, 113, 113, 0.12);
+            --warn: #fbbf24;
+            --warn-bg: rgba(251, 191, 36, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(225, 29, 42, 0.18) 0%, transparent 45%),
+                repeating-radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.015) 0, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 18px),
+                var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Institutional Header */
+        .institution-header {
+            background: rgba(8, 8, 10, 0.95);
+            border-bottom: 1px solid rgba(225, 29, 42, 0.25);
+            padding: 12px 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .institution-header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+        }
+
+        .header-logo-left {
+            height: 46px;
+            width: auto;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .header-logo-right {
+            height: 50px;
+            width: auto;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .institution-meta {
+            text-align: center;
+        }
+
+        .institution-meta h1 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--gold-title);
+            margin-bottom: 2px;
+        }
+
+        .institution-meta p {
+            font-size: 0.74rem;
+            color: var(--ink-muted);
+            line-height: 1.4;
+        }
+
+        /* Sub-navigation Bar */
+        .admin-subbar {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            background: rgba(16, 16, 19, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 24px;
+        }
+
+        .admin-subbar-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .brand-cluster {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .eyebrow-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--copper);
+            background: rgba(240, 136, 74, 0.12);
+            border: 1px solid rgba(240, 136, 74, 0.35);
+            padding: 3px 10px;
+            border-radius: 6px;
+        }
+
+        .page-title {
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .nav-tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-pill {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--ink-muted);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .nav-pill:hover {
+            border-color: var(--border-strong);
+            color: var(--ink);
+        }
+
+        .nav-pill.active {
+            background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
+            border-color: var(--copper-soft);
+            color: #ffffff;
+        }
+
+        /* Main Shell */
+        .admin-shell {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        .admin-shell > * {
+            min-width: 0;
+            width: 100%;
+        }
+
+        /* Live Quiz Control Strip */
+        .quiz-controls-bar {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .control-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .control-info h4 {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .control-info p {
+            font-size: 0.82rem;
+            color: var(--ink-muted);
+        }
+
+        .control-status-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .pill-on {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+
+        .pill-off {
+            background: rgba(240, 136, 74, 0.14);
+            color: var(--copper);
+            border: 1px solid rgba(240, 136, 74, 0.35);
+        }
+
+        .switch-toggle {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .switch-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: #27272d;
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            transition: 0.2s;
+        }
+
+        .switch-slider::before {
+            content: '';
+            position: absolute;
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: var(--ink);
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+
+        .switch-toggle input:checked + .switch-slider {
+            background: var(--copper-soft);
+            border-color: var(--copper-soft);
+        }
+
+        .switch-toggle input:checked + .switch-slider::before {
+            transform: translateX(24px);
+            background: #ffffff;
+        }
+
+        /* Overview Stats Grid */
+        .overview-cards {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .overview-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .stat-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--ink-faint);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-label i {
+            color: var(--copper);
+        }
+
+        .overview-card h3 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.65rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        /* Panels */
+        .panel-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .live-pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--copper);
+            box-shadow: 0 0 8px var(--copper);
+            display: inline-block;
+        }
+
+        .count-chip {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--copper-soft);
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            padding: 3px 10px;
+            border-radius: 6px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            color: var(--ink);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            min-width: 220px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--copper);
+            box-shadow: 0 0 0 3px var(--copper-glow);
+        }
+
+        .btn-ghost {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            color: var(--ink);
+            border-radius: 8px;
+            padding: 8px 13px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: border-color 0.15s ease;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--copper);
+        }
+
+        .btn-copper {
+            background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
+            border: 1px solid var(--copper-soft);
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-copper:hover {
+            filter: brightness(1.08);
+        }
+
+        /* Security Feed */
+        .security-feed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .alert-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: var(--danger-bg);
+            border: 1px solid rgba(248, 113, 113, 0.28);
+            flex-wrap: wrap;
+        }
+
+        .alert-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--ink);
+            display: block;
+        }
+
+        .alert-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--ink-muted);
+        }
+
+        .alert-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* Badges */
+        .device-pill,
+        .violation-badge,
+        .meta-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--surface-subtle);
+            color: var(--ink-muted);
+        }
+
+        .device-pill.mobile {
+            color: var(--copper-soft);
+            border-color: rgba(240, 136, 74, 0.35);
+            background: rgba(240, 136, 74, 0.1);
+        }
+
+        .violation-clean {
+            color: var(--success);
+            border-color: rgba(52, 211, 153, 0.3);
+            background: var(--success-bg);
+        }
+
+        .violation-warn {
+            color: var(--warn);
+            border-color: rgba(251, 191, 36, 0.35);
+            background: var(--warn-bg);
+        }
+
+        .violation-danger {
+            color: var(--danger);
+            border-color: rgba(248, 113, 113, 0.4);
+            background: var(--danger-bg);
+        }
+
+        /* Participant Cards Grid */
+        .dashboard-student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 12px;
+        }
+
+        .dashboard-student-card {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            transition: border-color 0.15s ease;
+        }
+
+        .dashboard-student-card:hover {
+            border-color: rgba(240, 136, 74, 0.45);
+        }
+
+        .student-info-dashboard {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .student-info-dashboard h3 {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+
+        .student-details-dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .score-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-bar {
+            flex: 1;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .score-progress {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--copper), var(--copper-soft));
+            transition: width 0.4s ease;
+        }
+
+        .score-value-dashboard {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--copper-soft);
+            white-space: nowrap;
+        }
+
+        .quick-view-btn {
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            color: var(--ink-muted);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .quick-view-btn:hover {
+            color: var(--copper-soft);
+            border-color: var(--copper);
+        }
+
+        .card-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-danger-icon {
+            background: var(--surface);
+            border: 1px solid rgba(248, 113, 113, 0.32);
+            color: var(--danger);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+
+        .btn-danger-icon:hover {
+            background: var(--danger-bg);
+            border-color: var(--danger);
+        }
+
+        .btn-danger {
+            background: var(--danger-bg);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            color: var(--danger);
+            border-radius: 8px;
+            padding: 8px 13px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-danger:hover {
+            background: rgba(248, 113, 113, 0.22);
+            border-color: var(--danger);
+        }
+
+        .select-checkbox {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--copper);
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .dashboard-student-card.selected-card {
+            border-color: var(--copper);
+            background: rgba(240, 136, 74, 0.06);
+        }
+
+        .bulk-action-bar {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1500;
+            background: rgba(19, 19, 22, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(240, 136, 74, 0.45);
+            border-radius: 12px;
+            padding: 10px 16px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7);
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .bulk-action-bar.show {
+            display: flex;
+        }
+
+        .bulk-count-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--copper-soft);
+        }
+
+        /* Participants Table */
+        .student-table-container {
+            overflow-x: auto;
+        }
+
+        .student-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .student-table th {
+            text-align: left;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--ink-faint);
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .student-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.88rem;
+            color: var(--ink);
+            vertical-align: middle;
+        }
+
+        .student-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .score-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--copper-soft);
+        }
+
+        .no-data-message {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 20px;
+            color: var(--ink-faint);
+            font-size: 0.88rem;
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            max-width: 780px;
+            margin: 24px auto;
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface-subtle);
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .modal-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .close-modal {
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            color: var(--ink);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .modal-body {
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .section-scores-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+        }
+
+        .section-score-card {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .section-score-card h4 {
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .enhanced-questions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .question-card {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .question-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+        }
+
+        .answers-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 0.84rem;
+        }
+
+        .answer-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+
+        /* Live Alert Toast */
+        .admin-alert-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 4000;
+            background: #1a1215;
+            border: 1px solid rgba(248, 113, 113, 0.55);
+            color: var(--ink);
+            padding: 14px 16px;
+            border-radius: 12px;
+            max-width: 360px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+            display: none;
+        }
+
+        .admin-alert-toast.show {
+            display: block;
+        }
+
+        @media (max-width: 1024px) {
+            .overview-cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .quiz-controls-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .institution-header {
+                padding: 10px 12px;
+            }
+
+            .institution-header-inner {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr) auto;
+                align-items: center;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .header-logo-left {
+                height: 34px;
+            }
+
+            .header-logo-right {
+                height: 36px;
+            }
+
+            .institution-meta h1 {
+                font-size: 0.84rem;
+            }
+
+            .institution-meta p {
+                font-size: 0.65rem;
+            }
+
+            .admin-subbar {
+                padding: 10px 14px;
+            }
+
+            .admin-shell {
+                padding: 14px;
+                gap: 14px;
+            }
+
+            .quiz-controls-bar,
+            .overview-cards,
+            .dashboard-student-grid,
+            .answers-comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .search-input {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .student-table thead {
+                display: none;
+            }
+
+            .student-table tbody tr {
+                display: block;
+                background: var(--surface-subtle);
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 12px;
+                margin-bottom: 10px;
+            }
+
+            .student-table td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 6px 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .student-table td:last-child {
+                border-bottom: none;
+                padding-top: 10px;
+            }
+
+            .student-table td::before {
+                content: attr(data-label);
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.72rem;
+                color: var(--ink-faint);
+                text-transform: uppercase;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="institution-header">
+        <div class="institution-header-inner">
+            <img src="/static/acharya-logo.png" alt="Acharya" class="header-logo-left">
+            <div class="institution-meta">
+                <h1>Acharya Institute of Graduate Studies</h1>
+                <p>NAAC Re-Accredited 'A+' · Affiliated to Dr. Manmohan Singh Bengaluru City University<br>Soladevanahalli, Bengaluru - 560107</p>
+            </div>
+            <img src="/static/infinite-acuity-logo.png" alt="Infinite Acuity" class="header-logo-right">
+        </div>
+    </header>
+
+    <div class="admin-subbar">
+        <div class="admin-subbar-inner">
+            <div class="brand-cluster">
+                <span class="eyebrow-badge">TALENTIA 2K26 · ADMIN</span>
+                <h2 class="page-title" id="pageTitle">IT Quiz Contest</h2>
+            </div>
+            <nav class="nav-tabs-bar">
+                <button type="button" class="nav-pill active" data-page="dashboard" onclick="switchAdminTab('dashboard', this)">
+                    <i class="fas fa-sliders-h"></i> Overview
+                </button>
+                <button type="button" class="nav-pill" data-page="students" onclick="switchAdminTab('students', this)">
+                    <i class="fas fa-users"></i> Participants
+                </button>
+                <a href="/talentia2k26-poster" target="_blank" class="nav-pill" title="Open Projector QR &amp; Live URLs">
+                    <i class="fas fa-qrcode"></i> QR &amp; Links
+                </a>
+            </nav>
+        </div>
+    </div>
+
+    <main class="admin-shell">
+        <div id="dashboardPage" style="display: flex; flex-direction: column; gap: 18px;">
+            <!-- Live Quiz Controls -->
+            <section class="quiz-controls-bar">
+                <div class="control-card">
+                    <div class="control-info">
+                        <h4>
+                            <span>Exam Gate</span>
+                            <span id="examGatePill" class="control-status-pill pill-off">
+                                LOCKED
+                            </span>
+                        </h4>
+                        <p id="examGateDesc">Loading live gate state...</p>
+                    </div>
+                    <label class="switch-toggle" title="Enable or lock exam entry">
+                        <input type="checkbox" id="toggleExamEnabled"  onchange="toggleQuizSetting('exam_enabled', this.checked)">
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-info">
+                        <h4>
+                            <span>Show Score to Students</span>
+                            <span id="showScorePill" class="control-status-pill pill-on">
+                                VISIBLE
+                            </span>
+                        </h4>
+                        <p id="showScoreDesc">Students see total score & feedback on submit.</p>
+                    </div>
+                    <label class="switch-toggle" title="Show or hide scores after submit">
+                        <input type="checkbox" id="toggleShowScore" checked onchange="toggleQuizSetting('show_score', this.checked)">
+                        <span class="switch-slider"></span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Stats Overview -->
+            <section class="overview-cards">
+                <div class="overview-card">
+                    <span class="stat-label"><span>Participants</span><i class="fas fa-users"></i></span>
+                    <h3 id="statTotalStudents">0</h3>
+                </div>
+                <div class="overview-card">
+                    <span class="stat-label"><span>Highest Score</span><i class="fas fa-trophy"></i></span>
+                    <h3 id="statHighestScore">0</h3>
+                </div>
+                <div class="overview-card">
+                    <span class="stat-label"><span>Average Score</span><i class="fas fa-chart-line"></i></span>
+                    <h3 id="statAverageScore">0</h3>
+                </div>
+                <div class="overview-card">
+                    <span class="stat-label"><span>Mobile / Laptop</span><i class="fas fa-mobile-alt"></i></span>
+                    <h3 id="statDevices">0 / 0</h3>
+                </div>
+                <div class="overview-card">
+                    <span class="stat-label"><span>Tab Alerts</span><i class="fas fa-shield-alt"></i></span>
+                    <h3 id="statAlerts">0</h3>
+                </div>
+            </section>
+
+            <!-- Live Tab-Switch & Security Monitor -->
+            <section class="panel-card">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <span class="live-pulse-dot"></span>
+                        <span>Live Tab-Switch &amp; Security Monitor</span>
+                    </h3>
+                    <button type="button" class="btn-ghost" onclick="clearSecurityAlerts()">
+                        <i class="fas fa-trash-alt"></i> Clear Alerts
+                    </button>
+                </div>
+                <div class="security-feed-list" id="securityFeedList">
+                    
+                        <div class="no-data-message">
+                            <i class="fas fa-check-circle"></i>
+                            <span>No tab switches or security alerts recorded.</span>
+                        </div>
+                    
+                </div>
+            </section>
+
+            <!-- Recent Participants Grid -->
+            <section class="panel-card">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <span>Recent Participants</span>
+                        <span class="count-chip" id="recentStudentCount">0 Total</span>
+                    </h3>
+                    <div class="toolbar-actions">
+                        <input type="search" id="searchInput" class="search-input" placeholder="Search full name, course, AUID...">
+                        <button type="button" class="btn-ghost" onclick="selectAllVisible(true)"><i class="fas fa-check-square"></i> Select All</button>
+                        <button type="button" class="btn-danger" onclick="promptDeleteAll()"><i class="fas fa-trash-alt"></i> Delete All</button>
+                    </div>
+                </div>
+                <div class="dashboard-student-grid" id="dashboardStudentGrid">
+                    
+                        <div class="no-data-message">
+                            <i class="fas fa-info-circle"></i>
+                            <span>No participant data available yet.</span>
+                        </div>
+                    
+                </div>
+            </section>
+        </div>
+
+        <!-- Participants Table Page -->
+        <div id="studentsPage" style="display: none;">
+            <section class="panel-card">
+                <div class="panel-header">
+                    <h3 class="panel-title">
+                        <span>Participants List</span>
+                        <span class="count-chip" id="tableStudentCount">0 Total</span>
+                    </h3>
+                    <div class="toolbar-actions">
+                        <button type="button" class="btn-ghost" onclick="sortStudents('nameAsc')"><i class="fas fa-sort-alpha-down"></i> Name</button>
+                        <button type="button" class="btn-ghost" onclick="sortStudents('scoreDesc')"><i class="fas fa-sort-numeric-up"></i> Score</button>
+                        <button type="button" class="btn-copper" onclick="downloadStudentData()"><i class="fas fa-download"></i> Export Excel</button>
+                        <button type="button" class="btn-danger" onclick="promptDeleteAll()"><i class="fas fa-trash-alt"></i> Delete All</button>
+                    </div>
+                </div>
+
+                <div class="student-table-container">
+                    <table class="student-table">
+                        <thead>
+                            <tr>
+                                <th style="width:36px;"><input type="checkbox" class="select-checkbox" id="selectAllCheckbox" onchange="selectAllVisible(this.checked)" title="Select all visible"></th>
+                                <th>Full Name</th>
+                                <th>Course</th>
+                                <th>AUID</th>
+                                <th>Section</th>
+                                <th>Device</th>
+                                <th>Alerts</th>
+                                <th>Score</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="participantsTableBody">
+                            
+                                <tr>
+                                    <td colspan="9">
+                                        <div class="no-data-message">
+                                            <i class="fas fa-info-circle"></i>
+                                            <span>No participant data available</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Question Details Modal -->
+    <div class="modal" id="questionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h3 id="modalStudentName"></h3>
+                    <div class="modal-meta-row">
+                        <span class="meta-pill" id="modalClass"></span>
+                        <span class="meta-pill" id="modalSection"></span>
+                        <span class="meta-pill" id="modalAugsId"></span>
+                        <span class="device-pill" id="modalDevice"></span>
+                        <span class="score-pill" id="modalTotalScore"></span>
+                    </div>
+                </div>
+                <button type="button" class="close-modal" onclick="closeQuestionModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="section-scores-summary" id="modalSectionSummary"></div>
+                <div id="questionsList" class="enhanced-questions-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Selection Floating Bar -->
+    <div class="bulk-action-bar" id="bulkActionBar">
+        <span class="bulk-count-pill" id="bulkCountPill">0 Selected</span>
+        <button type="button" class="btn-ghost" onclick="selectAllVisible(true)">Select All</button>
+        <button type="button" class="btn-ghost" onclick="clearSelection()">Clear</button>
+        <button type="button" class="btn-danger" onclick="promptDeleteSelected()"><i class="fas fa-trash-alt"></i> Delete Selected</button>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteConfirmModal">
+        <div class="modal-content" style="max-width:440px;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="deleteModalTitle" style="margin-bottom:4px;">Confirm Delete</h3>
+                    <span class="meta-pill" id="deleteModalTag">Irreversible</span>
+                </div>
+                <button type="button" class="close-modal" onclick="closeDeleteModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteModalMessage" style="font-size:0.92rem;color:var(--ink-muted);line-height:1.55;"></p>
+                <div style="display:flex;justify-content:flex-end;gap:10px;">
+                    <button type="button" class="btn-ghost" onclick="closeDeleteModal()">Cancel</button>
+                    <button type="button" class="btn-danger" id="confirmDeleteBtn" onclick="executeDeleteAction()"><i class="fas fa-trash-alt"></i> Confirm Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-alert-toast" id="adminAlertToast"></div>
+
+    <script>
+        let knownAlertIds = new Set();
+        let selectedStudentIds = new Set();
+        let pendingDeletePayload = null;
+        let nameAscending = true;
+        let scoreDescending = true;
+
+        function syncSelectionUI() {
+            document.querySelectorAll('.select-checkbox[data-id]').forEach(cb => {
+                cb.checked = selectedStudentIds.has(cb.dataset.id);
+            });
+            document.querySelectorAll('.dashboard-student-card[data-id]').forEach(card => {
+                card.classList.toggle('selected-card', selectedStudentIds.has(card.dataset.id));
+            });
+            const bar = document.getElementById('bulkActionBar');
+            const pill = document.getElementById('bulkCountPill');
+            if (bar && pill) {
+                const count = selectedStudentIds.size;
+                pill.textContent = `${count} Selected`;
+                bar.classList.toggle('show', count > 0);
+            }
+            const selectAllCb = document.getElementById('selectAllCheckbox');
+            if (selectAllCb) {
+                const visibleRows = Array.from(document.querySelectorAll('#participantsTableBody tr[data-id]'))
+                    .filter(r => r.style.display !== 'none');
+                selectAllCb.checked = visibleRows.length > 0 && visibleRows.every(r => selectedStudentIds.has(r.dataset.id));
+            }
+        }
+
+        function toggleStudentSelect(id, checked) {
+            if (!id) return;
+            if (checked) selectedStudentIds.add(id);
+            else selectedStudentIds.delete(id);
+            syncSelectionUI();
+        }
+
+        function selectAllVisible(checked) {
+            const elements = document.querySelectorAll('.dashboard-student-card[data-id], #participantsTableBody tr[data-id]');
+            elements.forEach(el => {
+                if (el.style.display !== 'none' && el.dataset.id) {
+                    if (checked) selectedStudentIds.add(el.dataset.id);
+                    else selectedStudentIds.delete(el.dataset.id);
+                }
+            });
+            syncSelectionUI();
+        }
+
+        function clearSelection() {
+            selectedStudentIds.clear();
+            syncSelectionUI();
+        }
+
+        function openDeleteModal(title, tag, message, payload) {
+            pendingDeletePayload = payload;
+            document.getElementById('deleteModalTitle').textContent = title;
+            document.getElementById('deleteModalTag').textContent = tag;
+            document.getElementById('deleteModalMessage').textContent = message;
+            document.getElementById('deleteConfirmModal').style.display = 'block';
+        }
+
+        function closeDeleteModal() {
+            pendingDeletePayload = null;
+            document.getElementById('deleteConfirmModal').style.display = 'none';
+        }
+
+        function promptDeleteSingle(event, id, name, auid) {
+            event.preventDefault();
+            event.stopPropagation();
+            openDeleteModal(
+                'Delete Participant?',
+                auid || 'Single Record',
+                `Remove ${name || 'this participant'} (${auid || 'no AUID'}) and their quiz scores/alerts from Firestore? Their AUID will be freed to register again.`,
+                { mode: 'single', ids: [id] }
+            );
+        }
+
+        function promptDeleteSelected() {
+            const ids = Array.from(selectedStudentIds);
+            if (ids.length === 0) return;
+            openDeleteModal(
+                `Delete ${ids.length} Participants?`,
+                `${ids.length} Selected`,
+                `Remove ${ids.length} selected participant record(s) and their associated security alerts from Firestore?`,
+                { mode: 'selected', ids: ids }
+            );
+        }
+
+        function promptDeleteAll() {
+            const total = document.getElementById('statTotalStudents')?.textContent || 'all';
+            openDeleteModal(
+                'Delete ALL Participants?',
+                'Full Reset',
+                `This will permanently delete all (${total}) participant records and all security alerts from Firestore.`,
+                { mode: 'all' }
+            );
+        }
+
+        async function executeDeleteAction() {
+            if (!pendingDeletePayload) return;
+            const btn = document.getElementById('confirmDeleteBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+
+            try {
+                const resp = await fetch("https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api" + '/admin/delete-participants', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(pendingDeletePayload)
+                });
+                const data = await resp.json();
+                if (!resp.ok || !data.success) {
+                    throw new Error(data.error || 'Failed to delete participants');
+                }
+                if (pendingDeletePayload.mode === 'all') {
+                    selectedStudentIds.clear();
+                    knownAlertIds.clear();
+                } else {
+                    (pendingDeletePayload.ids || []).forEach(id => selectedStudentIds.delete(id));
+                }
+                closeDeleteModal();
+                await refreshLiveFeed();
+                syncSelectionUI();
+            } catch (err) {
+                alert('Delete error: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-trash-alt"></i> Confirm Delete';
+            }
+        }
+
+        function switchAdminTab(page, btn) {
+            document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('pageTitle').textContent = page === 'dashboard' ? 'Overview' : 'Participants';
+            document.getElementById('dashboardPage').style.display = page === 'dashboard' ? 'flex' : 'none';
+            document.getElementById('studentsPage').style.display = page === 'students' ? 'block' : 'none';
+        }
+
+        function updateProgressBars() {
+            document.querySelectorAll('.dashboard-student-card').forEach(card => {
+                const pct = parseInt(card.dataset.score, 10) || 0;
+                const bar = card.querySelector('.score-progress');
+                if (bar) {
+                    bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+                }
+            });
+        }
+
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                document.querySelectorAll('.dashboard-student-card').forEach(card => {
+                    const hay = [card.dataset.name, card.dataset.class, card.dataset.augsId, card.dataset.section, card.dataset.deviceType]
+                        .join(' ').toLowerCase();
+                    card.style.display = hay.includes(term) ? 'flex' : 'none';
+                });
+                document.querySelectorAll('#participantsTableBody tr[data-name]').forEach(row => {
+                    const hay = [row.dataset.name, row.dataset.class, row.dataset.augsId, row.dataset.section, row.dataset.deviceType]
+                        .join(' ').toLowerCase();
+                    row.style.display = hay.includes(term) ? '' : 'none';
+                });
+            });
+        }
+
+        function sortStudents(mode) {
+            const tbody = document.getElementById('participantsTableBody');
+            const rows = Array.from(tbody.querySelectorAll('tr[data-name]'));
+            if (mode === 'nameAsc') {
+                rows.sort((a, b) => nameAscending
+                    ? (a.dataset.name || '').localeCompare(b.dataset.name || '')
+                    : (b.dataset.name || '').localeCompare(a.dataset.name || ''));
+                nameAscending = !nameAscending;
+            } else {
+                rows.sort((a, b) => scoreDescending
+                    ? (Number(b.dataset.rawScore || 0) - Number(a.dataset.rawScore || 0))
+                    : (Number(a.dataset.rawScore || 0) - Number(b.dataset.rawScore || 0)));
+                scoreDescending = !scoreDescending;
+            }
+            tbody.innerHTML = '';
+            rows.forEach(r => tbody.appendChild(r));
+        }
+
+        function downloadStudentData() {
+            const students = Array.from(document.querySelectorAll('#participantsTableBody tr[data-name]')).map(row => {
+                const details = row.dataset.questionDetails ? JSON.parse(row.dataset.questionDetails) : {};
+                const record = {
+                    'Full Name': row.dataset.name || 'Unknown',
+                    'Course': row.dataset.class || 'MCA',
+                    'AUID': row.dataset.augsId || 'N/A',
+                    'Section': row.dataset.section || 'N/A',
+                    'Device': row.dataset.deviceType || 'Laptop / Desktop',
+                    'Device Info': row.dataset.deviceDetail || '',
+                    'Tab Warnings': row.dataset.violations || '0',
+                    'Exam Date': row.dataset.examDate || '',
+                    'Completion Time': row.dataset.completionTime || '',
+                    'Total Score': `${row.dataset.rawScore || 0}/${row.dataset.totalQuestions || 0} (${row.dataset.score || 0}%)`
+                };
+                Object.entries(details).forEach(([sec, secData]) => {
+                    if (secData && secData.questions) {
+                        const correct = secData.questions.filter(q => q.is_correct).length;
+                        const total = secData.questions.length;
+                        const pct = total ? Math.round((correct / total) * 100) : 0;
+                        record[`${sec} Score`] = `${correct}/${total} (${pct}%)`;
+                    }
+                });
+                return record;
+            });
+
+            if (students.length === 0) {
+                alert('No participant data available to download');
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(students);
+            XLSX.utils.book_append_sheet(wb, ws, 'IT Quiz Results');
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            XLSX.writeFile(wb, `it_quiz_results_${timestamp}.xlsx`);
+        }
+
+        function closeQuestionModal() {
+            document.getElementById('questionModal').style.display = 'none';
+        }
+
+        function showQuestionDetails(event, element) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const card = element.closest('.dashboard-student-card') || element.closest('tr');
+            if (!card) return;
+
+            const details = card.dataset.questionDetails ? JSON.parse(card.dataset.questionDetails) : {};
+            document.getElementById('modalStudentName').textContent = card.dataset.name || 'Unknown Participant';
+            document.getElementById('modalClass').textContent = card.dataset.class || 'MCA';
+            document.getElementById('modalSection').textContent = `Sec ${card.dataset.section || 'N/A'}`;
+            document.getElementById('modalAugsId').textContent = card.dataset.augsId || 'No AUID';
+            document.getElementById('modalDevice').textContent = `${card.dataset.deviceType || 'Laptop / Desktop'}${card.dataset.deviceDetail ? ' · ' + card.dataset.deviceDetail : ''}`;
+            document.getElementById('modalTotalScore').textContent = `${card.dataset.rawScore || 0}/${card.dataset.totalQuestions || 0} (${card.dataset.score || 0}%)`;
+
+            const summary = document.getElementById('modalSectionSummary');
+            const qList = document.getElementById('questionsList');
+            summary.innerHTML = '';
+            qList.innerHTML = '';
+
+            const entries = Object.entries(details);
+            if (entries.length === 0) {
+                qList.innerHTML = '<div class="no-data-message"><i class="fas fa-info-circle"></i><span>No question responses recorded yet.</span></div>';
+            } else {
+                entries.forEach(([section, data]) => {
+                    if (!data || !data.questions) return;
+                    const correct = data.questions.filter(q => q.is_correct).length;
+                    const total = data.questions.length;
+                    const pct = total ? Math.round((correct / total) * 100) : 0;
+
+                    summary.innerHTML += `
+                        <div class="section-score-card">
+                            <h4>${section}</h4>
+                            <span class="score-pill">${correct}/${total} (${pct}%)</span>
+                        </div>
+                    `;
+
+                    data.questions.forEach((q, idx) => {
+                        qList.innerHTML += `
+                            <div class="question-card">
+                                <div class="question-card-top">
+                                    <span style="color: var(--copper-soft);">${section} · Q${idx + 1}</span>
+                                    <span class="violation-badge ${q.is_correct ? 'violation-clean' : 'violation-danger'}">
+                                        ${q.is_correct ? 'Correct' : 'Incorrect'}
+                                    </span>
+                                </div>
+                                <div style="font-size: 0.92rem; font-weight: 500;">${q.question || ''}</div>
+                                <div class="answers-comparison">
+                                    <div class="answer-box">
+                                        <div style="font-size:0.72rem;color:var(--ink-faint);">Participant Answer</div>
+                                        <div>${q.student_answer || 'Unanswered'}</div>
+                                    </div>
+                                    <div class="answer-box">
+                                        <div style="font-size:0.72rem;color:var(--ink-faint);">Correct Answer</div>
+                                        <div style="color:var(--success);">${q.correct_answer || 'N/A'}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                });
+            }
+
+            document.getElementById('questionModal').style.display = 'block';
+        }
+
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('questionModal');
+            if (e.target === modal) closeQuestionModal();
+        });
+
+        function applySettingsUI(settings) {
+            const examOn = Boolean(settings.exam_enabled);
+            const scoreOn = Boolean(settings.show_score);
+
+            const examToggle = document.getElementById('toggleExamEnabled');
+            const scoreToggle = document.getElementById('toggleShowScore');
+            if (examToggle) examToggle.checked = examOn;
+            if (scoreToggle) scoreToggle.checked = scoreOn;
+
+            const gatePill = document.getElementById('examGatePill');
+            const gateDesc = document.getElementById('examGateDesc');
+            if (gatePill) {
+                gatePill.textContent = examOn ? 'LIVE' : 'LOCKED';
+                gatePill.className = `control-status-pill ${examOn ? 'pill-on' : 'pill-off'}`;
+            }
+            if (gateDesc) {
+                gateDesc.textContent = examOn
+                    ? 'Participants can start the quiz now.'
+                    : 'Participants wait until you enable the exam.';
+            }
+
+            const scorePill = document.getElementById('showScorePill');
+            const scoreDesc = document.getElementById('showScoreDesc');
+            if (scorePill) {
+                scorePill.textContent = scoreOn ? 'VISIBLE' : 'HIDDEN';
+                scorePill.className = `control-status-pill ${scoreOn ? 'pill-on' : 'pill-off'}`;
+            }
+            if (scoreDesc) {
+                scoreDesc.textContent = scoreOn
+                    ? 'Students see total score & feedback on submit.'
+                    : 'Students see thank-you screen only (scores hidden).';
+            }
+        }
+
+        async function toggleQuizSetting(key, value) {
+            try {
+                const resp = await fetch("https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api" + '/admin/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ [key]: value })
+                });
+                const data = await resp.json();
+                if (data.success && data.settings) {
+                    applySettingsUI(data.settings);
+                }
+            } catch (err) {
+                console.error('Failed to update setting:', err);
+            }
+        }
+
+        async function clearSecurityAlerts() {
+            try {
+                const resp = await fetch("https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api" + '/admin/clear-alerts', { method: 'POST' });
+                if (resp.ok) {
+                    knownAlertIds = new Set();
+                    await refreshLiveFeed();
+                }
+            } catch (err) {
+                console.error('Failed to clear alerts:', err);
+            }
+        }
+
+        function showAdminToast(alertObj) {
+            const toast = document.getElementById('adminAlertToast');
+            if (!toast) return;
+            toast.innerHTML = `
+                <strong style="color:var(--danger);"><i class="fas fa-exclamation-triangle"></i> Tab / Focus Alert</strong>
+                <div style="font-size:0.88rem;margin-top:4px;">${alertObj.name} (${alertObj.studentClass} · ${alertObj.augsId})</div>
+                <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:2px;">${alertObj.reason} · ${alertObj.device_type} · Strike ${alertObj.warning_count}/3</div>
+            `;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 5000);
+        }
+
+        function renderAlertsFeed(alerts) {
+            const list = document.getElementById('securityFeedList');
+            if (!list) return;
+
+            if (!alerts || alerts.length === 0) {
+                list.innerHTML = '<div class="no-data-message"><i class="fas fa-check-circle"></i><span>No tab switches or security alerts recorded.</span></div>';
+                return;
+            }
+
+            list.innerHTML = alerts.map(a => {
+                const isMobile = a.device_type === 'Mobile' || a.device_type === 'Tablet';
+                const strikeClass = a.warning_count >= 3 ? 'violation-danger' : 'violation-warn';
+                return `
+                    <div class="alert-row">
+                        <div>
+                            <span class="alert-title">${a.name || 'Unknown'} (${a.studentClass || ''} · Sec ${a.section || ''} · ${a.augsId || ''})</span>
+                            <span class="alert-sub">${a.reason || ''} · ${a.timestamp || ''}</span>
+                        </div>
+                        <div class="alert-meta">
+                            <span class="device-pill ${isMobile ? 'mobile' : ''}">
+                                <i class="fas ${isMobile ? 'fa-mobile-alt' : 'fa-laptop'}"></i>
+                                ${a.device_type || 'Laptop / Desktop'} ${a.device_detail ? '(' + a.device_detail + ')' : ''}
+                            </span>
+                            <span class="violation-badge ${strikeClass}">Strike ${a.warning_count || 1}/3</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderStudentsLive(students) {
+            const grid = document.getElementById('dashboardStudentGrid');
+            const tbody = document.getElementById('participantsTableBody');
+            if (!grid || !tbody) return;
+
+            if (!students || students.length === 0) {
+                grid.innerHTML = '<div class="no-data-message"><i class="fas fa-info-circle"></i><span>No participant data available yet.</span></div>';
+                tbody.innerHTML = '<tr><td colspan="9"><div class="no-data-message"><i class="fas fa-info-circle"></i><span>No participant data available</span></div></td></tr>';
+                selectedStudentIds.clear();
+                syncSelectionUI();
+                return;
+            }
+
+            const existingIds = new Set(students.map(s => s.id));
+            selectedStudentIds.forEach(id => {
+                if (!existingIds.has(id)) selectedStudentIds.delete(id);
+            });
+
+            const term = (document.getElementById('searchInput')?.value || '').toLowerCase();
+
+            grid.innerHTML = students.map(s => {
+                const isMobile = s.device_type === 'Mobile' || s.device_type === 'Tablet';
+                const violClass = s.violations >= 3 ? 'violation-danger' : (s.violations > 0 ? 'violation-warn' : 'violation-clean');
+                const detailsJson = JSON.stringify(s.question_details || {}).replace(/'/g, '&#39;');
+                const matches = !term || [s.name, s.student_class, s.augs_id, s.section, s.device_type].join(' ').toLowerCase().includes(term);
+                const checked = selectedStudentIds.has(s.id) ? 'checked' : '';
+                const safeName = (s.name || '').replace(/'/g, "\\'");
+                const safeAuid = (s.augs_id || '').replace(/'/g, "\\'");
+                return `
+                    <div class="dashboard-student-card ${checked ? 'selected-card' : ''}" style="display:${matches ? 'flex' : 'none'}"
+                         data-id="${s.id || ''}"
+                         data-name="${s.name || ''}"
+                         data-class="${s.student_class || ''}"
+                         data-augs-id="${s.augs_id || ''}"
+                         data-section="${s.section || ''}"
+                         data-device-type="${s.device_type || ''}"
+                         data-device-detail="${s.device_detail || ''}"
+                         data-violations="${s.violations || 0}"
+                         data-score="${s.percentage || 0}"
+                         data-raw-score="${s.total_score || 0}"
+                         data-total-questions="${s.total_questions || 0}"
+                         data-exam-date="${s.exam_date || ''}"
+                         data-completion-time="${s.completion_time || ''}"
+                         data-question-details='${detailsJson}'>
+                        <input type="checkbox" class="select-checkbox" data-id="${s.id || ''}" ${checked} onchange="toggleStudentSelect('${s.id || ''}', this.checked)">
+                        <div class="student-info-dashboard">
+                            <h3>${s.name || 'Unnamed Participant'}</h3>
+                            <div class="student-details-dashboard">
+                                <span class="meta-pill">${s.student_class || 'MCA'} · Sec ${s.section || 'N/A'}</span>
+                                <span class="meta-pill">${s.augs_id || 'No AUID'}</span>
+                                <span class="device-pill ${isMobile ? 'mobile' : ''}"><i class="fas ${isMobile ? 'fa-mobile-alt' : 'fa-laptop'}"></i> ${s.device_type || 'Laptop / Desktop'}</span>
+                                <span class="violation-badge ${violClass}">${s.violations || 0} Alerts</span>
+                            </div>
+                            <div class="score-container">
+                                <div class="score-bar"><div class="score-progress"></div></div>
+                                <span class="score-value-dashboard">${s.total_score || 0}/${s.total_questions || 0} (${s.percentage || 0}%)</span>
+                            </div>
+                        </div>
+                        <div class="card-actions">
+                            <button type="button" class="quick-view-btn" onclick="showQuestionDetails(event, this)" title="View details"><i class="fas fa-eye"></i></button>
+                            <button type="button" class="btn-danger-icon" onclick="promptDeleteSingle(event, '${s.id || ''}', '${safeName}', '${safeAuid}')" title="Delete participant"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            tbody.innerHTML = students.map(s => {
+                const isMobile = s.device_type === 'Mobile' || s.device_type === 'Tablet';
+                const violClass = s.violations >= 3 ? 'violation-danger' : (s.violations > 0 ? 'violation-warn' : 'violation-clean');
+                const detailsJson = JSON.stringify(s.question_details || {}).replace(/'/g, '&#39;');
+                const matches = !term || [s.name, s.student_class, s.augs_id, s.section, s.device_type].join(' ').toLowerCase().includes(term);
+                const checked = selectedStudentIds.has(s.id) ? 'checked' : '';
+                const safeName = (s.name || '').replace(/'/g, "\\'");
+                const safeAuid = (s.augs_id || '').replace(/'/g, "\\'");
+                return `
+                    <tr style="display:${matches ? '' : 'none'}"
+                        data-id="${s.id || ''}"
+                        data-name="${s.name || ''}"
+                        data-class="${s.student_class || ''}"
+                        data-augs-id="${s.augs_id || ''}"
+                        data-section="${s.section || ''}"
+                        data-device-type="${s.device_type || ''}"
+                        data-device-detail="${s.device_detail || ''}"
+                        data-violations="${s.violations || 0}"
+                        data-score="${s.percentage || 0}"
+                        data-raw-score="${s.total_score || 0}"
+                        data-total-questions="${s.total_questions || 0}"
+                        data-exam-date="${s.exam_date || ''}"
+                        data-completion-time="${s.completion_time || ''}"
+                        data-question-details='${detailsJson}'>
+                        <td data-label="Select"><input type="checkbox" class="select-checkbox" data-id="${s.id || ''}" ${checked} onchange="toggleStudentSelect('${s.id || ''}', this.checked)"></td>
+                        <td data-label="Full Name">${s.name || 'Unnamed Participant'}</td>
+                        <td data-label="Course">${s.student_class || 'MCA'}</td>
+                        <td data-label="AUID"><span class="meta-pill">${s.augs_id || 'N/A'}</span></td>
+                        <td data-label="Section">${s.section || 'N/A'}</td>
+                        <td data-label="Device"><span class="device-pill ${isMobile ? 'mobile' : ''}"><i class="fas ${isMobile ? 'fa-mobile-alt' : 'fa-laptop'}"></i> ${s.device_type || 'Laptop / Desktop'}</span></td>
+                        <td data-label="Alerts"><span class="violation-badge ${violClass}">${s.violations || 0}</span></td>
+                        <td data-label="Score"><span class="score-pill">${s.total_score || 0}/${s.total_questions || 0} (${s.percentage || 0}%)</span></td>
+                        <td data-label="Actions">
+                            <div style="display:inline-flex;gap:6px;align-items:center;">
+                                <button type="button" class="btn-ghost" onclick="showQuestionDetails(event, this.closest('tr'))"><i class="fas fa-eye"></i> View</button>
+                                <button type="button" class="btn-danger-icon" onclick="promptDeleteSingle(event, '${s.id || ''}', '${safeName}', '${safeAuid}')" title="Delete participant"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateProgressBars();
+            syncSelectionUI();
+        }
+
+        async function refreshLiveFeed() {
+            try {
+                const resp = await fetch("https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api" + '/admin/live-feed', { cache: 'no-store' });
+                if (!resp.ok) return;
+                const payload = await resp.json();
+                if (!payload.success) return;
+
+                applySettingsUI(payload.settings || {});
+
+                const stats = payload.stats || {};
+                document.getElementById('statTotalStudents').textContent = stats.total_students ?? 0;
+                document.getElementById('statHighestScore').textContent = stats.highest_score ?? 0;
+                document.getElementById('statAverageScore').textContent = stats.average_score ?? 0;
+                document.getElementById('statDevices').textContent = `${stats.mobile_count ?? 0} / ${stats.desktop_count ?? 0}`;
+                document.getElementById('statAlerts').textContent = stats.alert_count ?? 0;
+                document.getElementById('recentStudentCount').textContent = `${stats.total_students ?? 0} Total`;
+                document.getElementById('tableStudentCount').textContent = `${stats.total_students ?? 0} Total`;
+
+                const alerts = payload.alerts || [];
+                const newestUnseen = alerts.find(a => a.id && !knownAlertIds.has(a.id));
+                alerts.forEach(a => { if (a.id) knownAlertIds.add(a.id); });
+                if (newestUnseen) {
+                    showAdminToast(newestUnseen);
+                }
+
+                renderAlertsFeed(alerts);
+                renderStudentsLive(payload.students || []);
+            } catch (err) {
+                // Keep UI steady on transient poll errors
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateProgressBars();
+            setInterval(refreshLiveFeed, 4000);
+        });
+    </script>
+</body>
+</html>

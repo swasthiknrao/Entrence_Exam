@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Talentia 2K26 — IT Quiz Contest · Acharya Institute of Graduate Studies</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+        <script src="/static/fullscreen.js?v=6"></script>
+    <script src="/static/exam-security.js?v=6"></script>
+    <script src="/static/security.js?v=6"></script>
+    <script>
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (!isSubmitted) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+        }, true);
+
+        document.addEventListener('selectstart', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        document.addEventListener('copy', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        document.addEventListener('paste', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        document.addEventListener('dragstart', function(e) {
+            e.preventDefault();
+            return false;
+        });
+    </script>
+    <style>
+        :root {
+            --bg: #050507;
+            --surface: #0d0d11;
+            --surface-elevated: #15151b;
+            --surface-subtle: #09090c;
+            --ink: #ffffff;
+            --ink-muted: #b4b4be;
+            --ink-faint: #787885;
+            --border: rgba(255, 255, 255, 0.09);
+            --border-strong: rgba(255, 255, 255, 0.18);
+            --copper: #e11d2a;
+            --copper-soft: #ff2e3b;
+            --copper-glow: rgba(225, 29, 42, 0.25);
+            --gold-title: #ffffff;
+            --answered: #34d399;
+            --answered-bg: rgba(52, 211, 153, 0.12);
+            --answered-border: rgba(52, 211, 153, 0.35);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(225, 29, 42, 0.42) transparent;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(225, 29, 42, 0.38);
+            border-radius: 999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 46, 59, 0.72);
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(225, 29, 42, 0.16) 0%, transparent 45%),
+                repeating-radial-gradient(circle at 0 0, rgba(255, 255, 255, 0.015) 0, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 18px),
+                var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        /* Top Institutional Header */
+        .institution-header {
+            background: rgba(8, 8, 10, 0.94);
+            border-bottom: 1px solid rgba(225, 29, 42, 0.25);
+            padding: 12px 24px;
+            backdrop-filter: blur(10px);
+        }
+
+        .institution-header-inner {
+            max-width: 1020px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+        }
+
+        .header-logo-left {
+            height: 48px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .header-logo-right {
+            height: 52px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .institution-meta {
+            text-align: center;
+        }
+
+        .institution-meta h1 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--gold-title);
+            margin-bottom: 2px;
+        }
+
+        .institution-meta p {
+            font-size: 0.74rem;
+            color: var(--ink-muted);
+            line-height: 1.4;
+        }
+
+        .institution-subtitle-mobile {
+            display: none;
+        }
+
+        /* Sub-bar: Quiz Title + Timer */
+        .quiz-subbar {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            background: rgba(16, 16, 19, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 24px;
+        }
+
+        .subbar-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .palette-toggle-btn {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--ink);
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            padding: 6px 11px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .palette-toggle-btn .palette-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--answered);
+        }
+
+        .strike-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--ink-muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 5px 10px;
+            border-radius: 8px;
+        }
+
+        .strike-badge.has-strikes {
+            color: #fca5a5;
+            background: rgba(248, 113, 113, 0.14);
+            border-color: rgba(248, 113, 113, 0.45);
+        }
+
+        .palette-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(3px);
+            z-index: 1100;
+        }
+
+        .palette-backdrop.open {
+            display: block;
+        }
+
+        .palette-mobile-header {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .palette-close-btn {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            color: var(--ink);
+            border-radius: 7px;
+            padding: 5px 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        .quiz-subbar-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .quiz-title-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .quiz-title-group h2 {
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .round-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--copper);
+            background: var(--surface);
+            border: 1px solid rgba(225, 29, 42, 0.3);
+            padding: 3px 10px;
+            border-radius: 6px;
+        }
+
+        .timer {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: var(--ink);
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timer-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--copper);
+            box-shadow: 0 0 8px var(--copper);
+        }
+
+        /* Main Grid */
+        .exam-container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 1fr 270px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .main-content {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            min-width: 0;
+            max-width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Participant Strip */
+        .student-info {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-field {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .info-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--ink-faint);
+        }
+
+        .info-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--ink);
+            word-break: break-word;
+        }
+
+        .info-value.mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--copper-soft);
+        }
+
+        /* Section Tabs */
+        .sections-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .section-tab {
+            padding: 7px 14px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--surface-subtle);
+            color: var(--ink-muted);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .section-tab:hover {
+            border-color: var(--border-strong);
+            color: var(--ink);
+        }
+
+        .section-tab.active {
+            background: var(--copper-soft);
+            color: #ffffff;
+            border-color: var(--copper-soft);
+        }
+
+        /* Questions */
+        #questionsContainer {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .question {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            background: var(--surface-subtle);
+            min-width: 0;
+            max-width: 100%;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .question.current {
+            border-color: rgba(225, 29, 42, 0.45);
+            box-shadow: 0 0 24px rgba(225, 29, 42, 0.06);
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .question-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: var(--copper);
+        }
+
+        .marks {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--ink-faint);
+        }
+
+        .question-text {
+            font-size: 1.02rem;
+            font-weight: 500;
+            line-height: 1.55;
+            color: var(--ink);
+            margin-bottom: 14px;
+            min-width: 0;
+            overflow-wrap: break-word;
+        }
+
+        .question-prose {
+            white-space: pre-line;
+        }
+
+        .inline-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.87em;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: #1a1a20;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--copper-soft);
+        }
+
+        .code-card {
+            margin-top: 10px;
+            margin-bottom: 4px;
+            background: #0b0b0e;
+            border: 1px solid rgba(225, 29, 42, 0.24);
+            border-radius: 10px;
+            overflow: hidden;
+            max-width: 100%;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+        }
+
+        .code-card:first-child {
+            margin-top: 2px;
+        }
+
+        .code-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 12px;
+            background: #141419;
+            border-bottom: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-faint);
+        }
+
+        .code-card-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-wrap-btn {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--copper-soft);
+            background: rgba(225, 29, 42, 0.1);
+            border: 1px solid rgba(225, 29, 42, 0.28);
+            border-radius: 5px;
+            padding: 2px 7px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .code-wrap-btn:hover {
+            background: rgba(225, 29, 42, 0.2);
+            border-color: var(--copper);
+        }
+
+        .code-card.is-wrapped .code-scroll {
+            overflow-x: hidden;
+        }
+
+        .code-card.is-wrapped .code-line {
+            display: grid;
+            grid-template-columns: 34px minmax(0, 1fr);
+            min-width: 0;
+            width: 100%;
+            padding-right: 10px;
+        }
+
+        .code-card.is-wrapped .code-src {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            min-width: 0;
+        }
+
+        .code-card-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--copper-soft);
+            font-weight: 600;
+        }
+
+        .code-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .code-dots span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .code-dots span:first-child {
+            background: var(--copper);
+            opacity: 0.85;
+        }
+
+        .code-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 11px 0 9px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.62;
+            background: #0b0b0e;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(225, 29, 42, 0.32) transparent;
+        }
+
+        .code-src span,
+        .option-code span {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            font-size: inherit;
+            line-height: inherit;
+        }
+
+        .code-scroll::-webkit-scrollbar,
+        .option-code::-webkit-scrollbar {
+            height: 4px;
+            width: 4px;
+        }
+
+        .code-scroll::-webkit-scrollbar-track,
+        .option-code::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .code-scroll::-webkit-scrollbar-thumb,
+        .option-code::-webkit-scrollbar-thumb {
+            background: rgba(225, 29, 42, 0.32);
+            border-radius: 999px;
+        }
+
+        .code-scroll::-webkit-scrollbar-thumb:hover,
+        .option-code::-webkit-scrollbar-thumb:hover {
+            background: rgba(225, 29, 42, 0.62);
+        }
+
+        .code-line {
+            display: flex;
+            align-items: baseline;
+            min-width: max-content;
+            padding-right: 16px;
+            font-size: 13px;
+            line-height: 1.62;
+        }
+
+        .code-line:hover {
+            background: rgba(225, 29, 42, 0.04);
+        }
+
+        .code-ln {
+            min-width: 34px;
+            padding: 0 10px 0 10px;
+            text-align: right;
+            color: #52525b;
+            font-size: 11.5px;
+            user-select: none;
+            flex-shrink: 0;
+        }
+
+        .code-src {
+            white-space: pre;
+            color: #e4e4e7;
+            font-size: 13px;
+            line-height: 1.62;
+            tab-size: 4;
+        }
+
+        .tok-kw { color: #ff4d5a; font-weight: 600; }
+        .tok-str { color: #34d399; }
+        .tok-num { color: #fbbf24; }
+        .tok-fn { color: #f8fafc; }
+        .tok-com { color: #787885; font-style: italic; }
+        .tok-prep { color: #fb7185; }
+
+        .option-code {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.52;
+            white-space: pre;
+            color: #e4e4e7;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            background: #0b0b0e;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-left: 2.5px solid rgba(225, 29, 42, 0.6);
+            border-radius: 7px;
+            padding: 7px 11px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            max-width: 100%;
+            tab-size: 4;
+        }
+
+        .code-card.option-code-card {
+            margin: 0;
+        }
+
+        .code-card.option-code-card .code-card-header {
+            padding: 5px 10px;
+            font-size: 0.64rem;
+        }
+
+        .code-card.option-code-card .code-scroll {
+            padding: 8px 0;
+            font-size: 0.81rem;
+            line-height: 1.55;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface);
+            cursor: pointer;
+            min-width: 0;
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .option.option-has-block {
+            align-items: flex-start;
+        }
+
+        .option:hover {
+            border-color: var(--border-strong);
+            background: var(--surface-elevated);
+        }
+
+        .option.selected {
+            border-color: var(--copper);
+            background: rgba(225, 29, 42, 0.08);
+            box-shadow: 0 0 18px var(--copper-glow);
+        }
+
+        .option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .option-radio {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border-strong);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: border-color 0.15s ease;
+        }
+
+        .option-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--copper);
+            transform: scale(0);
+            transition: transform 0.15s ease;
+        }
+
+        .option.selected .option-radio {
+            border-color: var(--copper);
+        }
+
+        .option.selected .option-radio::after {
+            transform: scale(1);
+        }
+
+        .option-text {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+            font-size: 0.94rem;
+            color: var(--ink);
+            line-height: 1.45;
+        }
+
+        .option-key {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--ink-faint);
+            padding: 2px 7px;
+            border-radius: 5px;
+            border: 1px solid var(--border);
+            background: var(--surface-subtle);
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-key {
+            color: var(--copper);
+            border-color: rgba(225, 29, 42, 0.45);
+        }
+
+        /* Navigation */
+        .navigation-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .nav-btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .prev-btn {
+            background: var(--surface-subtle);
+            color: var(--ink);
+        }
+
+        .prev-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .next-btn,
+        .submit-btn {
+            background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
+            border-color: var(--copper-soft);
+            color: #ffffff;
+        }
+
+        .next-btn:hover,
+        .submit-btn:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 6px 22px rgba(225, 29, 42, 0.38);
+        }
+
+        /* Sidebar Palette */
+        .sidebar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .palette-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink-muted);
+            margin-bottom: 12px;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .question-box {
+            height: 36px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface-subtle);
+            color: var(--ink-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .question-box.answered {
+            background: var(--answered-bg);
+            border-color: var(--answered-border);
+            color: var(--answered);
+        }
+
+        .question-box.current {
+            border-color: var(--copper);
+            box-shadow: 0 0 0 2px var(--copper-glow);
+        }
+
+        .legend {
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--ink-muted);
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        /* Confirmation Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .confirmation-modal {
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 14px;
+            padding: 24px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+
+        .confirmation-modal h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--ink);
+        }
+
+        .exam-summary {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+        }
+
+        .summary-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--copper);
+            margin-bottom: 8px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.86rem;
+            color: var(--ink-muted);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            color: var(--ink);
+            padding-top: 8px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            padding: 9px 16px;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border-strong);
+        }
+
+        .cancel-btn {
+            background: var(--surface-subtle);
+            color: var(--ink);
+        }
+
+        .confirm-btn {
+            background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
+            border-color: var(--copper-soft);
+            color: #ffffff;
+        }
+
+        /* Thank You Overlay */
+        .thank-you-page {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(225, 29, 42, 0.2) 0%, var(--bg) 55%);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            padding: 24px;
+        }
+
+        .thank-you-page.active {
+            display: flex;
+        }
+
+        .thank-you-content {
+            background: var(--surface);
+            border: 1px solid rgba(225, 29, 42, 0.35);
+            border-radius: 16px;
+            padding: 32px 28px;
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(225, 29, 42, 0.08);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .thank-you-badge {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--copper);
+            background: rgba(225, 29, 42, 0.12);
+            border: 1px solid rgba(225, 29, 42, 0.35);
+            padding: 4px 12px;
+            border-radius: 6px;
+            margin-bottom: 14px;
+        }
+
+        .thank-you-title {
+            font-size: 1.55rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--ink);
+        }
+
+        .thank-you-message {
+            color: var(--ink-muted);
+            font-size: 0.92rem;
+            line-height: 1.55;
+            margin-bottom: 20px;
+        }
+
+        .score-hero-card {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 20px 18px;
+            margin-bottom: 16px;
+        }
+
+        .score-tier-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--copper-soft);
+            margin-bottom: 6px;
+        }
+
+        .score-readout {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .score-big {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: var(--ink);
+            line-height: 1;
+        }
+
+        .score-pct-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: var(--copper);
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .score-bar-track {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--copper), var(--copper-soft));
+            transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .round-breakdown {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .round-score-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.86rem;
+        }
+
+        .round-score-row:last-child {
+            border-bottom: none;
+        }
+
+        .round-score-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            color: var(--copper-soft);
+        }
+
+        .result-student-chip {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--ink-faint);
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .restart-btn {
+            margin-top: 18px;
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+        }
+
+        .restart-btn:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 8px 24px rgba(225, 29, 42, 0.35);
+        }
+
+        .restart-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Save Indicator */
+        .save-indicator {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--ink);
+            padding: 8px 14px;
+            border-radius: 8px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            z-index: 2500;
+        }
+
+        .save-indicator.show {
+            display: flex;
+        }
+
+        @media (max-width: 960px) {
+            .exam-container {
+                grid-template-columns: 1fr;
+                padding: 16px;
+            }
+
+            .student-info {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .palette-toggle-btn {
+                display: inline-flex;
+            }
+
+            .palette-mobile-header {
+                display: flex;
+            }
+
+            .question-palette .palette-title {
+                display: none;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                top: auto;
+                z-index: 1200;
+                border-radius: 18px 18px 0 0;
+                border-bottom: none;
+                max-height: 72vh;
+                overflow-y: auto;
+                transform: translateY(105%);
+                transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+                padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+                box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.65);
+            }
+
+            .sidebar.open {
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 680px) {
+            .institution-header {
+                padding: 7px 10px;
+            }
+
+            .institution-header-inner {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr) auto;
+                align-items: center;
+                gap: 8px;
+                text-align: center;
+            }
+
+            .header-logo-left {
+                height: 28px;
+            }
+
+            .header-logo-right {
+                height: 30px;
+            }
+
+            .institution-meta h1 {
+                font-size: 0.78rem;
+                letter-spacing: 0.03em;
+                margin-bottom: 1px;
+            }
+
+            .institution-subtitle-desktop {
+                display: none;
+            }
+
+            .institution-subtitle-mobile {
+                display: block;
+                font-size: 0.63rem;
+                color: var(--ink-muted);
+                line-height: 1.25;
+            }
+
+            .quiz-subbar {
+                padding: 7px 10px;
+            }
+
+            .quiz-subbar-inner {
+                gap: 7px;
+            }
+
+            .quiz-title-group {
+                gap: 7px;
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .quiz-title-group h2 {
+                font-size: 0.84rem;
+            }
+
+            .round-pill {
+                font-size: 0.68rem;
+                padding: 2px 8px;
+            }
+
+            .subbar-controls {
+                width: 100%;
+                justify-content: space-between;
+                gap: 6px;
+            }
+
+            .strike-badge,
+            .palette-toggle-btn,
+            .timer {
+                font-size: 0.74rem;
+                padding: 4px 8px;
+            }
+
+            .exam-container {
+                padding: 6px 6px calc(76px + env(safe-area-inset-bottom, 0px));
+                gap: 10px;
+            }
+
+            .main-content {
+                background: transparent;
+                border: none;
+                border-radius: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+
+            .student-info {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 8px 10px;
+                margin-bottom: 10px;
+                grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+                gap: 6px 10px;
+            }
+
+            .student-info .info-field:last-child {
+                display: none;
+            }
+
+            .info-label {
+                font-size: 0.6rem;
+            }
+
+            .info-value,
+            .info-value.mono {
+                font-size: 0.78rem;
+            }
+
+            .sections-nav {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                padding-bottom: 2px;
+                margin-bottom: 10px;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .section-tab {
+                white-space: nowrap;
+                flex-shrink: 0;
+                padding: 5px 11px;
+                font-size: 0.78rem;
+            }
+
+            #questionsContainer {
+                gap: 10px;
+            }
+
+            .question {
+                padding: 12px 10px;
+                border-radius: 11px;
+            }
+
+            .question-header {
+                margin-bottom: 8px;
+            }
+
+            .question-text {
+                font-size: 0.94rem;
+                margin-bottom: 10px;
+            }
+
+            .code-card {
+                margin: 8px -2px 2px;
+                border-radius: 8px;
+            }
+
+            .code-card-header {
+                padding: 5px 9px;
+                font-size: 0.63rem;
+            }
+
+            .code-scroll {
+                padding: 8px 0;
+                font-size: 12px;
+                line-height: 1.55;
+            }
+
+            .code-ln {
+                min-width: 24px;
+                padding: 0 6px 0 5px;
+                font-size: 10.5px;
+            }
+
+            .code-src,
+            .code-line {
+                font-size: 12px;
+                line-height: 1.55;
+            }
+
+            .code-card.is-wrapped .code-line {
+                grid-template-columns: 24px minmax(0, 1fr);
+                padding-right: 7px;
+            }
+
+            .options-list {
+                gap: 7px;
+            }
+
+            .option {
+                min-height: 44px;
+                padding: 8px 10px;
+                gap: 9px;
+                border-radius: 9px;
+            }
+
+            .option-radio {
+                display: none;
+            }
+
+            .option-key {
+                order: -1;
+                width: 26px;
+                height: 26px;
+                padding: 0;
+                border-radius: 7px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.72rem;
+                flex-shrink: 0;
+            }
+
+            .option.selected .option-key {
+                background: var(--copper-soft);
+                color: #ffffff;
+                border-color: var(--copper-soft);
+            }
+
+            .option-text {
+                font-size: 0.88rem;
+            }
+
+            .option-code {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+                font-size: 12px;
+                line-height: 1.48;
+                padding: 6px 8px;
+            }
+
+            .navigation-buttons {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 70;
+                margin-top: 0;
+                padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+                background: rgba(13, 13, 16, 0.96);
+                backdrop-filter: blur(12px);
+                border-top: 1px solid var(--border);
+                gap: 8px;
+            }
+
+            .nav-btn {
+                flex: 1;
+                justify-content: center;
+                min-height: 42px;
+                padding: 8px 12px;
+                font-size: 0.86rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .exam-container {
+                padding: 4px 4px calc(72px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .question {
+                padding: 10px 8px;
+            }
+
+            .code-scroll,
+            .code-src,
+            .code-line,
+            .option-code {
+                font-size: 11.5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="institution-header">
+        <div class="institution-header-inner">
+            <img src="/static/acharya-logo.png" alt="Acharya" class="header-logo-left">
+            <div class="institution-meta">
+                <h1>Acharya Institute of Graduate Studies</h1>
+                <p class="institution-subtitle-desktop">NAAC Re-Accredited 'A+' · Affiliated to Dr. Manmohan Singh Bengaluru City University<br>Soladevanahalli, Bengaluru - 560107</p>
+                <p class="institution-subtitle-mobile">Infinite Acuity · Bengaluru</p>
+            </div>
+            <img src="/static/infinite-acuity-logo.png" alt="Infinite Acuity" class="header-logo-right">
+        </div>
+    </header>
+
+    <div class="quiz-subbar">
+        <div class="quiz-subbar-inner">
+            <div class="quiz-title-group">
+                <h2>TALENTIA <span style="color:var(--copper-soft);">2K26</span> · IT QUIZ</h2>
+                <span class="round-pill">Round: <span id="currentSection">Loading...</span></span>
+            </div>
+            <div class="subbar-controls">
+                <span class="strike-badge" id="strikeCounterBadge">Strikes: 0/3</span>
+                <button type="button" class="palette-toggle-btn" id="paletteToggleBtn" onclick="toggleMobilePalette()">
+                    <span class="palette-dot"></span>
+                    <span id="mobilePaletteCount">0/0</span>
+                </button>
+                <div class="timer">
+                    <span class="timer-dot"></span>
+                    <span id="time">45:00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main class="exam-container">
+        <div class="main-content">
+            <div class="student-info">
+                <div class="info-field">
+                    <span class="info-label">Full Name</span>
+                    <span class="info-value" id="studentName">Loading...</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Course</span>
+                    <span class="info-value" id="studentClass">Loading...</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">AUID</span>
+                    <span class="info-value mono" id="augsId">Loading...</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Section</span>
+                    <span class="info-value" id="section">Loading...</span>
+                </div>
+                <div class="info-field">
+                    <span class="info-label">Date</span>
+                    <span class="info-value"><span id="currentDateVal"></span></span>
+                </div>
+            </div>
+
+            <div class="sections-nav" id="sectionsNav"></div>
+
+            <div id="questionsContainer"></div>
+
+            <div class="navigation-buttons">
+                <button class="nav-btn prev-btn" id="prevBtn" disabled>&larr; Previous</button>
+                <button class="nav-btn next-btn" id="nextBtn">Next &rarr;</button>
+                <button class="nav-btn submit-btn" id="submitBtn" style="display: none;">Submit Quiz &rarr;</button>
+            </div>
+        </div>
+
+        <div class="palette-backdrop" id="paletteBackdrop" onclick="closeMobilePalette()"></div>
+        <aside class="sidebar" id="paletteSidebar">
+            <div class="palette-mobile-header">
+                <span class="palette-title" style="margin-bottom: 0;">Question Palette</span>
+                <button type="button" class="palette-close-btn" onclick="closeMobilePalette()">Done</button>
+            </div>
+            <div class="question-palette">
+                <h3 class="palette-title">Question Palette</h3>
+                <div class="palette-grid" id="questionPalette"></div>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="border: 1.5px solid #ff2e3b; background: #101013;"></div>
+                    <span>Current</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #101013; border: 1px solid rgba(255,255,255,0.08);"></div>
+                    <span>Unanswered</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.35);"></div>
+                    <span>Answered</span>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="confirmationModal">
+        <div class="confirmation-modal">
+            <h3>Submit IT Quiz?</h3>
+            <div class="exam-summary">
+                <h4 class="summary-title">Quiz Summary</h4>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel-btn" onclick="closeConfirmationModal()">Cancel</button>
+                <button class="modal-btn confirm-btn" onclick="submitExam()">Confirm Submit &rarr;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thank You / Result Screen -->
+    <div class="thank-you-page" id="thankYouPage">
+        <div class="thank-you-content">
+            <span class="thank-you-badge" id="resultStatusBadge">Completed</span>
+            <h1 class="thank-you-title" id="resultHeading">Quiz Completed</h1>
+            <p class="thank-you-message" id="resultFeedback">
+                Calculating your score...
+            </p>
+
+            <div class="score-hero-card" id="scoreHeroCard" style="display: none;">
+                <div class="score-tier-label" id="scoreTierLabel">Result</div>
+                <div class="score-readout">
+                    <span class="score-big" id="totalScoreDisplay">0 / 0</span>
+                    <span class="score-pct-pill" id="scorePercentDisplay">0%</span>
+                </div>
+                <div class="score-bar-track">
+                    <div class="score-bar-fill" id="scoreBarFill"></div>
+                </div>
+            </div>
+
+            <div class="round-breakdown" id="roundBreakdown" style="display: none;"></div>
+
+            <div class="result-student-chip" id="resultStudentChip"></div>
+
+            <button type="button" class="restart-btn" id="restartBtn" onclick="restartToLogin()">
+                <span>Restart / Back to Login</span>
+                <span aria-hidden="true">&rarr;</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Save Indicator -->
+    <div class="save-indicator" id="saveIndicator">
+        <span>Changes saved</span>
+    </div>
+
+    <script>
+        let currentSection = '';
+        let currentQuestion = 1;
+        let questions = {};
+        let totalQuestions = 0;
+        let userAnswers = {};
+        let examDuration = 30;
+        let timerInterval = null;
+        let autoSaveInterval = null;
+        let gateCheckInterval = null;
+        let isSubmitted = false;
+
+        async function loadQuestions() {
+            try {
+                const response = await fetch("https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api" + '/questions', { cache: 'no-store' });
+                if (!response.ok) {
+                    throw new Error('Failed to load questions');
+                }
+                questions = await response.json();
+                userAnswers = {};
+                setupSections();
+                displayQuestions();
+                updateQuestionPalette();
+            } catch (error) {
+                console.error('Error loading questions:', error);
+                alert('Failed to load questions. Please refresh the page.');
+            }
+        }
+
+        function setupSections() {
+            const sectionsNav = document.getElementById('sectionsNav');
+            sectionsNav.innerHTML = '';
+
+            const sectionKeys = Object.keys(questions);
+            sectionsNav.style.display = sectionKeys.length <= 1 ? 'none' : 'flex';
+
+            sectionKeys.forEach((section, index) => {
+                const button = document.createElement('button');
+                button.className = `section-tab ${index === 0 ? 'active' : ''}`;
+                button.textContent = section;
+                button.setAttribute('data-section', section);
+                button.onclick = () => switchSection(section);
+                sectionsNav.appendChild(button);
+            });
+
+            if (sectionKeys.length > 0) {
+                currentSection = sectionKeys[0];
+                document.getElementById('currentSection').textContent = currentSection;
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatInlineProse(text) {
+            const escaped = escapeHtml(text);
+            return escaped.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
+        }
+
+        function isLikelyCodeLine(line) {
+            const trimmed = line.trim();
+            if (!trimmed) return false;
+            if (/^\s{2,}/.test(line)) return true;
+            if (/^(def |class |import |from |if\b.*:|elif\b.*:|else:|for\b.*:|while\b.*:|return\b|try:|except\b|with |#include\b|#define\b|int |float |double |char |void |bool |public |private |protected |static |const |let |var |function |SELECT |CREATE |INSERT |UPDATE |DELETE )/i.test(trimmed)) return true;
+            if (/^(\/\/|\/\*|\*\/|#[^0-9])/.test(trimmed)) return true;
+            if (/[{};]\s*$/.test(trimmed)) return true;
+            if (/^[A-Za-z_][\w.[\]]*\s*([+\-*/]?=|=>|->)\s*.+/.test(trimmed)) return true;
+            if (/\b[A-Za-z_]\w*\([^)]*\)/.test(trimmed) && !/[?]\s*$/.test(trimmed)) return true;
+            return false;
+        }
+
+        function isLikelyCodeBlock(lines) {
+            const nonEmpty = lines.filter(l => l.trim().length > 0);
+            if (nonEmpty.length < 2) return false;
+            let score = 0;
+            nonEmpty.forEach(line => {
+                if (isLikelyCodeLine(line)) score += 1;
+            });
+            return score >= Math.max(2, Math.ceil(nonEmpty.length * 0.5));
+        }
+
+        function dedentCode(raw) {
+            const lines = raw.replace(/\r\n/g, '\n').replace(/\t/g, '    ').split('\n');
+            while (lines.length && !lines[0].trim()) lines.shift();
+            while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+            if (!lines.length) return [];
+
+            // Handle Excel snippets where line 1 lost leading indentation while lines 2..N kept common spaces
+            const restNonEmpty = lines.slice(1).filter(l => l.trim().length > 0);
+            const firstIndent = (lines[0].match(/^ */) || [''])[0].length;
+            const firstTrimmed = lines[0].trim();
+            if (restNonEmpty.length > 0) {
+                const restMinIndent = Math.min(...restNonEmpty.map(l => (l.match(/^ */) || [''])[0].length));
+                if (firstIndent === 0 && restMinIndent >= 4 && !/[:{]\s*$/.test(firstTrimmed)) {
+                    return [lines[0], ...lines.slice(1).map(l => (l.trim() ? l.slice(restMinIndent) : ''))];
+                }
+            }
+
+            const nonEmpty = lines.filter(l => l.trim().length > 0);
+            const minIndent = Math.min(...nonEmpty.map(l => (l.match(/^ */) || [''])[0].length));
+            return minIndent > 0 ? lines.map(l => (l.trim() ? l.slice(minIndent) : '')) : lines;
+        }
+
+        function highlightCodeLine(line) {
+            if (!line) return '&nbsp;';
+            const TOKEN_RE = /(#include\b.*|#define\b.*|\/\/.*|#.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b0x[0-9a-fA-F]+\b|\b\d+(?:\.\d+)?\b|\b(?:def|class|return|if|elif|else|for|while|break|continue|pass|import|from|as|try|except|finally|with|lambda|yield|async|await|True|False|None|int|float|double|char|void|bool|long|short|unsigned|signed|struct|typedef|const|static|public|private|protected|final|new|this|super|extends|implements|throw|throws|catch|switch|case|default|do|sizeof|using|namespace|std|let|var|function|true|false|null|undefined|SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|JOIN|ON|GROUP|BY|ORDER|HAVING|AND|OR|NOT|IN|NULL|print|printf|scanf|cout|cin|println|console)\b|\b[A-Za-z_]\w*(?=\s*\())/g;
+
+            let result = '';
+            let lastIndex = 0;
+            let match;
+            while ((match = TOKEN_RE.exec(line)) !== null) {
+                if (match.index > lastIndex) {
+                    result += escapeHtml(line.slice(lastIndex, match.index));
+                }
+                const tok = match[0];
+                let cls = 'tok-fn';
+                if (/^#(include|define)\b/.test(tok)) {
+                    cls = 'tok-prep';
+                } else if (tok.startsWith('//') || tok.startsWith('#')) {
+                    cls = 'tok-com';
+                } else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith('`')) {
+                    cls = 'tok-str';
+                } else if (/^(0x[0-9a-fA-F]+|\d)/.test(tok)) {
+                    cls = 'tok-num';
+                } else if (/^(def|class|return|if|elif|else|for|while|break|continue|pass|import|from|as|try|except|finally|with|lambda|yield|async|await|True|False|None|int|float|double|char|void|bool|long|short|unsigned|signed|struct|typedef|const|static|public|private|protected|final|new|this|super|extends|implements|throw|throws|catch|switch|case|default|do|sizeof|using|namespace|std|let|var|function|true|false|null|undefined|SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|JOIN|ON|GROUP|BY|ORDER|HAVING|AND|OR|NOT|IN|NULL|print|printf|scanf|cout|cin|println|console)$/.test(tok)) {
+                    cls = 'tok-kw';
+                }
+                result += `<span class="${cls}">${escapeHtml(tok)}</span>`;
+                lastIndex = TOKEN_RE.lastIndex;
+            }
+            if (lastIndex < line.length) {
+                result += escapeHtml(line.slice(lastIndex));
+            }
+            return result || '&nbsp;';
+        }
+
+        function toggleCodeWrap(event, btn) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            const card = btn ? btn.closest('.code-card') : null;
+            if (!card) return;
+            card.dataset.manualWrap = '1';
+            const wrapped = card.classList.toggle('is-wrapped');
+            btn.textContent = wrapped ? 'Scroll' : 'Wrap';
+            btn.setAttribute('aria-pressed', wrapped ? 'true' : 'false');
+        }
+
+        window.addEventListener('resize', () => {
+            const narrow = window.innerWidth <= 680;
+            document.querySelectorAll('.code-card:not([data-manual-wrap="1"])').forEach(card => {
+                card.classList.toggle('is-wrapped', narrow);
+                const btn = card.querySelector('.code-wrap-btn');
+                if (btn) {
+                    btn.textContent = narrow ? 'Scroll' : 'Wrap';
+                    btn.setAttribute('aria-pressed', narrow ? 'true' : 'false');
+                }
+            });
+        });
+
+        function buildCodeCardHtml(lines, extraClass) {
+            const wrapDefault = typeof window !== 'undefined' && window.innerWidth <= 680;
+            const rowsHtml = lines.map((line, idx) => `
+                <div class="code-line">
+                    <span class="code-ln">${String(idx + 1).padStart(2, '0')}</span>
+                    <span class="code-src">${highlightCodeLine(line)}</span>
+                </div>
+            `).join('');
+
+            return `
+                <div class="code-card${extraClass ? ' ' + extraClass : ''}${wrapDefault ? ' is-wrapped' : ''}">
+                    <div class="code-card-header">
+                        <span class="code-dots"><span></span><span></span><span></span></span>
+                        <span class="code-card-meta">
+                            <span>${lines.length} ${lines.length === 1 ? 'line' : 'lines'}</span>
+                            <button type="button" class="code-wrap-btn" aria-pressed="${wrapDefault ? 'true' : 'false'}" onclick="toggleCodeWrap(event, this)">${wrapDefault ? 'Scroll' : 'Wrap'}</button>
+                        </span>
+                    </div>
+                    <div class="code-scroll">${rowsHtml}</div>
+                </div>
+            `;
+        }
+
+        function renderCodeCard(codeText) {
+            const lines = dedentCode(codeText);
+            if (!lines.length) return '';
+            return buildCodeCardHtml(lines, '');
+        }
+
+        function formatPlainSegment(segmentText) {
+            const normalized = segmentText.replace(/\r\n/g, '\n');
+            const lines = normalized.split('\n');
+            if (lines.length >= 2) {
+                // Separate leading and trailing natural-language prompt lines from raw Excel code blocks
+                let firstCodeIdx = -1;
+                for (let i = 0; i < lines.length; i++) {
+                    if (isLikelyCodeLine(lines[i])) {
+                        firstCodeIdx = i;
+                        break;
+                    }
+                }
+                let lastCodeIdx = -1;
+                for (let i = lines.length - 1; i >= 0; i--) {
+                    if (isLikelyCodeLine(lines[i])) {
+                        lastCodeIdx = i;
+                        break;
+                    }
+                }
+                if (firstCodeIdx !== -1 && lastCodeIdx >= firstCodeIdx && isLikelyCodeBlock(lines.slice(firstCodeIdx, lastCodeIdx + 1))) {
+                    const proseBefore = lines.slice(0, firstCodeIdx).join('\n').trim();
+                    const codePart = lines.slice(firstCodeIdx, lastCodeIdx + 1).join('\n');
+                    const proseAfter = lines.slice(lastCodeIdx + 1).join('\n').trim();
+                    return (
+                        (proseBefore ? `<div class="question-prose">${formatInlineProse(proseBefore)}</div>` : '') +
+                        renderCodeCard(codePart) +
+                        (proseAfter ? `<div class="question-prose" style="margin-top:10px;">${formatInlineProse(proseAfter)}</div>` : '')
+                    );
+                }
+            }
+            const trimmed = normalized.trim();
+            return trimmed ? `<div class="question-prose">${formatInlineProse(trimmed)}</div>` : '';
+        }
+
+        function formatQuestionContent(rawText) {
+            const text = String(rawText ?? '');
+            if (!text.trim()) return '';
+
+            const FENCE_RE = /```([a-zA-Z0-9_+#.-]*)[ \t]*\r?\n?([\s\S]*?)```/g;
+            let html = '';
+            let lastIndex = 0;
+            let match;
+            let foundFence = false;
+
+            while ((match = FENCE_RE.exec(text)) !== null) {
+                foundFence = true;
+                const before = text.slice(lastIndex, match.index);
+                if (before.trim()) {
+                    html += formatPlainSegment(before);
+                }
+                html += renderCodeCard(match[2]);
+                lastIndex = FENCE_RE.lastIndex;
+            }
+
+            if (foundFence) {
+                const after = text.slice(lastIndex);
+                if (after.trim()) {
+                    html += formatPlainSegment(after);
+                }
+                return html;
+            }
+
+            return formatPlainSegment(text);
+        }
+
+        function renderOptionCodeCard(codeText) {
+            const lines = dedentCode(codeText);
+            if (!lines.length) return '';
+            if (lines.length === 1) {
+                return `<code class="option-code">${highlightCodeLine(lines[0])}</code>`;
+            }
+            return buildCodeCardHtml(lines, 'option-code-card');
+        }
+
+        function isLikelyOptionCode(rawText) {
+            const t = (rawText || '').trim();
+            if (!t) return false;
+            if (/^`[^`\n]+`$/.test(t)) return true;
+            if (t.includes('`')) return false;
+            if (isLikelyCodeLine(rawText)) return true;
+            if (/(->|=>|::|<<|>>|\+\+|--|!=|==|<=|>=|[a-zA-Z_]\w*\[[^\]]+\]|<[a-zA-Z0-9_.*]+>|\{[^}]*\}|\blambda\b)/.test(t)) return true;
+            return false;
+        }
+
+        function formatOptionContent(rawText) {
+            const text = String(rawText ?? '');
+            if (!text.trim()) return { html: '', isBlock: false };
+
+            const trimmedFence = text.trim().match(/^```(?:[a-zA-Z0-9_+#.-]*)[ \t]*\r?\n?([\s\S]*?)```$/);
+            if (trimmedFence) {
+                const codeHtml = renderOptionCodeCard(trimmedFence[1]);
+                return { html: codeHtml, isBlock: codeHtml.includes('option-code-card') };
+            }
+
+            if (text.includes('\n') && isLikelyCodeBlock(text.replace(/\r\n/g, '\n').split('\n'))) {
+                return { html: renderOptionCodeCard(text), isBlock: true };
+            }
+
+            if (text.includes('\n')) {
+                const lines = dedentCode(text);
+                const rendered = lines.map(l => highlightCodeLine(l)).join('\n');
+                return { html: `<code class="option-code">${rendered}</code>`, isBlock: true };
+            }
+
+            if (isLikelyOptionCode(text)) {
+                const unwrapped = text.trim().replace(/^`([^`\n]+)`$/, '$1');
+                return { html: `<code class="option-code">${highlightCodeLine(unwrapped)}</code>`, isBlock: false };
+            }
+
+            return { html: formatInlineProse(text), isBlock: false };
+        }
+
+        function displayQuestions() {
+            const container = document.getElementById('questionsContainer');
+            if (!container || !currentSection || !questions[currentSection]) return;
+
+            container.innerHTML = '';
+            const sectionQuestions = questions[currentSection];
+            totalQuestions = sectionQuestions.length;
+
+            sectionQuestions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.id = `question-${index + 1}`;
+                questionDiv.setAttribute('data-original-id', question.original_id);
+
+                questionDiv.innerHTML = `
+                    <div class="question-header">
+                        <span class="question-number">Q${String(index + 1).padStart(2, '0')} / ${String(totalQuestions).padStart(2, '0')}</span>
+                        <span class="marks">1 Mark</span>
+                    </div>
+                    <div class="question-text">${formatQuestionContent(question.Question || '')}</div>
+                    <div class="options-list">
+                        ${['A', 'B', 'C', 'D'].map(option => {
+                            const formattedOpt = formatOptionContent(question['Option ' + option] ?? '');
+                            return `
+                            <label class="option${formattedOpt.isBlock ? ' option-has-block' : ''}" data-option="${option}">
+                                <input type="radio" name="q${question.original_id}" value="${option}">
+                                <span class="option-radio"></span>
+                                <span class="option-text">${formattedOpt.html}</span>
+                                <span class="option-key">${option}</span>
+                            </label>
+                        `;
+                        }).join('')}
+                    </div>
+                `;
+
+                container.appendChild(questionDiv);
+            });
+
+            setupOptionListeners();
+            restoreAnsweredState();
+            updateQuestionPalette();
+
+            const isLastSection = Object.keys(questions).indexOf(currentSection) === Object.keys(questions).length - 1;
+            document.getElementById('nextBtn').style.display = isLastSection ? 'none' : 'inline-flex';
+            document.getElementById('submitBtn').style.display = isLastSection ? 'inline-flex' : 'none';
+        }
+
+        function switchSection(newSection) {
+            if (!questions[newSection]) return;
+
+            currentSection = newSection;
+            document.getElementById('currentSection').textContent = currentSection;
+
+            document.querySelectorAll('.section-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.getAttribute('data-section') === currentSection);
+            });
+
+            displayQuestions();
+            updateNavigationButtons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startTimer(duration) {
+            let timer = duration * 60;
+            const display = document.querySelector('#time');
+            autoSaveInterval = setInterval(autoSaveAnswers, 30000);
+
+            timerInterval = setInterval(async function () {
+                const minutes = parseInt(timer / 60, 10);
+                const seconds = parseInt(timer % 60, 10);
+
+                display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                if (timer === 60) {
+                    await autoSaveAnswers();
+                }
+
+                if (--timer < 0) {
+                    clearInterval(timerInterval);
+                    clearInterval(autoSaveInterval);
+                    await autoSubmitExam();
+                }
+            }, 1000);
+        }
+
+        function getStudentInfo() {
+            return {
+                studentId: sessionStorage.getItem('studentId') || '',
+                name: sessionStorage.getItem('name') || '',
+                studentClass: sessionStorage.getItem('studentClass') || '',
+                augsId: sessionStorage.getItem('augsId') || '',
+                section: sessionStorage.getItem('section') || '',
+                deviceType: sessionStorage.getItem('deviceType') || '',
+                deviceDetail: sessionStorage.getItem('deviceDetail') || ''
+            };
+        }
+        window.getStudentInfo = getStudentInfo;
+
+        async function autoSubmitExam() {
+            await finalizeSubmission({ submissionType: 'timeout', violations: window.examSecurity ? window.examSecurity.warningCount : 0 });
+        }
+
+        window.forceSubmitQuiz = function(submissionType, violations) {
+            finalizeSubmission({ submissionType: submissionType || 'security_violation', violations: violations || 0 });
+        };
+
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted || sessionStorage.getItem('quizSubmitted') === '1') {
+                window.location.replace('/restart');
+            }
+        });
+
+        window.addEventListener('popstate', function() {
+            if (isSubmitted || sessionStorage.getItem('quizSubmitted') === '1') {
+                restartToLogin();
+            }
+        });
+
+        window.onload = function() {
+            if (sessionStorage.getItem('quizSubmitted') === '1') {
+                window.location.replace('/restart');
+                return;
+            }
+
+            const studentInfo = {
+                name: sessionStorage.getItem('name'),
+                studentClass: sessionStorage.getItem('studentClass'),
+                augsId: sessionStorage.getItem('augsId'),
+                section: sessionStorage.getItem('section')
+            };
+
+            if (!studentInfo.name || !sessionStorage.getItem('studentId')) {
+                window.location.replace('/');
+                return;
+            }
+            const dateEl = document.getElementById('currentDateVal');
+            if (dateEl) {
+                dateEl.textContent = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+            }
+
+            document.getElementById('studentName').textContent = studentInfo.name || 'N/A';
+            document.getElementById('studentClass').textContent = studentInfo.studentClass || 'N/A';
+            document.getElementById('augsId').textContent = studentInfo.augsId || 'N/A';
+            document.getElementById('section').textContent = studentInfo.section || 'N/A';
+
+            userAnswers = {};
+            fetch("https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api" + '/quiz-status', { cache: 'no-store' })
+                .then(r => r.ok ? r.json() : null)
+                .then(st => {
+                    if (st && st.exam_enabled === false) {
+                        window.location.replace('/restart');
+                        return;
+                    }
+                    examDuration = (st && st.duration) ? Number(st.duration) : 30;
+                    startTimer(examDuration);
+                })
+                .catch(() => startTimer(examDuration));
+            loadQuestions();
+            startExamGateWatcher();
+
+            if (window.examSecurity) {
+                window.examSecurity.startExam();
+            }
+
+            document.addEventListener('pointerdown', function enterOnFirstTap() {
+                if (!isSubmitted && window.examSecurity) {
+                    window.examSecurity.enterFullscreen();
+                }
+            }, { once: true });
+
+            window.addEventListener('beforeunload', function(e) {
+                if (isSubmitted) return;
+                autoSaveAnswers();
+                e.preventDefault();
+                e.returnValue = '';
+            });
+        };
+
+        function setupOptionListeners() {
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', () => {
+                    const questionContainer = option.closest('.question');
+                    const originalId = questionContainer.getAttribute('data-original-id');
+                    const allOptions = questionContainer.querySelectorAll('.option');
+
+                    allOptions.forEach(opt => opt.classList.remove('selected'));
+                    option.classList.add('selected');
+
+                    if (!userAnswers[currentSection]) {
+                        userAnswers[currentSection] = {};
+                    }
+
+                    const selectedValue = option.querySelector('input').value;
+                    userAnswers[currentSection][originalId] = selectedValue;
+
+                    autoSaveAnswers();
+                    updateQuestionPalette();
+
+                    const radioInput = option.querySelector('input[type="radio"]');
+                    if (radioInput) {
+                        radioInput.checked = true;
+                    }
+                });
+            });
+        }
+
+        function toggleMobilePalette() {
+            const sidebar = document.getElementById('paletteSidebar');
+            const backdrop = document.getElementById('paletteBackdrop');
+            if (!sidebar || !backdrop) return;
+            const willOpen = !sidebar.classList.contains('open');
+            sidebar.classList.toggle('open', willOpen);
+            backdrop.classList.toggle('open', willOpen);
+        }
+
+        function closeMobilePalette() {
+            const sidebar = document.getElementById('paletteSidebar');
+            const backdrop = document.getElementById('paletteBackdrop');
+            if (sidebar) sidebar.classList.remove('open');
+            if (backdrop) backdrop.classList.remove('open');
+        }
+
+        function updateQuestionPalette() {
+            const palette = document.getElementById('questionPalette');
+            palette.innerHTML = '';
+
+            const sectionQuestions = questions[currentSection];
+            if (!sectionQuestions) return;
+
+            let answeredInSection = 0;
+
+            sectionQuestions.forEach((question, index) => {
+                const box = document.createElement('div');
+                box.className = 'question-box';
+                const questionNumber = index + 1;
+                box.textContent = questionNumber;
+
+                const originalId = question.original_id;
+                box.setAttribute('data-question', originalId);
+
+                if (userAnswers[currentSection]?.[originalId]) {
+                    answeredInSection += 1;
+                    box.classList.add('answered');
+                    box.setAttribute('data-answer', userAnswers[currentSection][originalId]);
+                } else {
+                    box.classList.add('not-visited');
+                }
+
+                box.onclick = () => {
+                    closeMobilePalette();
+                    const questionElement = document.getElementById(`question-${questionNumber}`);
+                    if (questionElement) {
+                        questionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                };
+
+                palette.appendChild(box);
+            });
+
+            const mobileCount = document.getElementById('mobilePaletteCount');
+            if (mobileCount) {
+                mobileCount.textContent = `${answeredInSection}/${sectionQuestions.length}`;
+            }
+        }
+
+        window.addEventListener('scroll', () => {
+            const questionEls = document.querySelectorAll('.question');
+            questionEls.forEach(question => {
+                const rect = question.getBoundingClientRect();
+                if (rect.top >= 0 && rect.top <= window.innerHeight / 2) {
+                    questionEls.forEach(q => q.classList.remove('current'));
+                    question.classList.add('current');
+
+                    const questionNumber = parseInt(question.querySelector('.question-number').textContent.replace('Q', '').split('/')[0], 10);
+                    document.querySelectorAll('.question-box').forEach((box, index) => {
+                        box.classList.toggle('current', index + 1 === questionNumber);
+                    });
+                }
+            });
+        });
+
+        function showConfirmationModal() {
+            const summary = generateExamSummary();
+            const modal = document.getElementById('confirmationModal');
+            const modalContent = modal.querySelector('.confirmation-modal');
+
+            modalContent.innerHTML = `
+                <h3>Submit IT Quiz?</h3>
+                <div class="exam-summary">
+                    <h4 class="summary-title">Quiz Summary</h4>
+                    ${summary}
+                </div>
+                <div class="modal-buttons">
+                    <button class="modal-btn cancel-btn" onclick="closeConfirmationModal()">Cancel</button>
+                    <button class="modal-btn confirm-btn" onclick="submitExam()">Confirm Submit &rarr;</button>
+                </div>
+            `;
+
+            modal.classList.add('active');
+        }
+
+        function closeConfirmationModal() {
+            document.getElementById('confirmationModal').classList.remove('active');
+        }
+
+        function stopTimersAndAutoSave() {
+            isSubmitted = true;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            if (autoSaveInterval) {
+                clearInterval(autoSaveInterval);
+                autoSaveInterval = null;
+            }
+            if (gateCheckInterval) {
+                clearInterval(gateCheckInterval);
+                gateCheckInterval = null;
+            }
+        }
+
+        function startExamGateWatcher() {
+            if (gateCheckInterval) clearInterval(gateCheckInterval);
+            gateCheckInterval = setInterval(async () => {
+                if (isSubmitted) return;
+                try {
+                    const resp = await fetch("https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api" + '/quiz-status', { cache: 'no-store' });
+                    if (!resp.ok) return;
+                    const data = await resp.json();
+                    if (data.exam_enabled === false && !isSubmitted) {
+                        await finalizeSubmission({
+                            submissionType: 'admin_closed',
+                            violations: window.examSecurity ? window.examSecurity.warningCount : 0
+                        });
+                    }
+                } catch (err) {
+                    // Keep active on transient network error
+                }
+            }, 4000);
+        }
+
+        function getCreativeFeedback(percentage, submissionType) {
+            if (submissionType === 'admin_closed') {
+                return {
+                    badge: 'Quiz Closed · Auto-Saved',
+                    heading: 'Quiz Ended by Host',
+                    tier: 'Auto-Saved',
+                    message: 'The host closed the quiz. All of your responses were automatically saved to the database.'
+                };
+            }
+            if (submissionType === 'security_violation') {
+                return {
+                    badge: 'Auto-Submitted · Focus Rule',
+                    heading: 'Session Locked & Submitted',
+                    tier: 'Security Enforcement',
+                    message: 'Multiple tab or window switches were detected, so your quiz was automatically submitted to protect exam integrity.'
+                };
+            }
+            if (percentage >= 90) {
+                return {
+                    badge: 'Top Performer',
+                    heading: 'Outstanding Acuity',
+                    tier: 'Infinite Acuity · Elite',
+                    message: 'Sharpness, vision, and speed — you crushed the Freshers Day IT Quiz with remarkable precision.'
+                };
+            }
+            if (percentage >= 70) {
+                return {
+                    badge: submissionType === 'timeout' ? 'Time Up · Submitted' : 'Completed',
+                    heading: 'Strong Performance',
+                    tier: 'Sharp Thinker',
+                    message: 'Solid command across the quiz rounds — great technical instincts and quick problem-solving.'
+                };
+            }
+            if (percentage >= 50) {
+                return {
+                    badge: submissionType === 'timeout' ? 'Time Up · Submitted' : 'Completed',
+                    heading: 'Good Effort',
+                    tier: 'Rising Coder',
+                    message: 'Nice momentum under the clock. Keep sharpening your core fundamentals and building projects.'
+                };
+            }
+            return {
+                badge: submissionType === 'timeout' ? 'Time Up · Submitted' : 'Completed',
+                heading: 'Thanks for Competing',
+                tier: 'Fresh Start',
+                message: 'Every top developer starts with curiosity. Keep exploring tech at Infinite Acuity!'
+            };
+        }
+
+        function renderScoreScreen(result, submissionType) {
+            const thankYouPage = document.getElementById('thankYouPage');
+            const info = getStudentInfo();
+            document.getElementById('resultStudentChip').textContent =
+                `${info.name} · ${info.studentClass} · Sec ${info.section} · ${info.augsId}`;
+
+            const showScore = result.show_score !== false && result.total_score !== undefined;
+
+            if (!showScore) {
+                const isViolation = submissionType === 'security_violation';
+                const isAdminClosed = submissionType === 'admin_closed';
+                document.getElementById('resultStatusBadge').textContent = isViolation
+                    ? 'Auto-Submitted · Focus Rule'
+                    : (isAdminClosed ? 'Quiz Closed · Auto-Saved' : (submissionType === 'timeout' ? 'Time Up · Submitted' : 'Submitted'));
+                document.getElementById('resultHeading').textContent = isAdminClosed ? 'Quiz Ended by Host' : 'Responses Recorded';
+                document.getElementById('resultFeedback').textContent = isViolation
+                    ? 'Multiple tab or window switches were detected, so your quiz was automatically submitted. Results will be announced by the organizers.'
+                    : (isAdminClosed
+                        ? 'The host closed the quiz. Your answers were automatically saved to the database. Results will be announced by the organizers.'
+                        : 'Thank you for participating in the Freshers Day IT Quiz by Infinite Acuity. Results will be announced by the organizers.');
+                document.getElementById('scoreHeroCard').style.display = 'none';
+                document.getElementById('roundBreakdown').style.display = 'none';
+                thankYouPage.classList.add('active');
+                return;
+            }
+
+            const totalScore = Number(result.total_score || 0);
+            const totalQuestionsCount = Number(result.total_questions || 0);
+            const percentage = Number(result.percentage || 0);
+            const fb = getCreativeFeedback(percentage, submissionType);
+
+            document.getElementById('resultStatusBadge').textContent = fb.badge;
+            document.getElementById('resultHeading').textContent = fb.heading;
+            document.getElementById('resultFeedback').textContent = fb.message;
+            document.getElementById('scoreTierLabel').textContent = fb.tier;
+            document.getElementById('totalScoreDisplay').textContent = `${totalScore} / ${totalQuestionsCount}`;
+            document.getElementById('scorePercentDisplay').textContent = `${percentage}%`;
+            document.getElementById('scoreHeroCard').style.display = 'block';
+
+            setTimeout(() => {
+                document.getElementById('scoreBarFill').style.width = `${Math.max(0, Math.min(100, percentage))}%`;
+            }, 60);
+
+            const breakdownEl = document.getElementById('roundBreakdown');
+            const sectionScores = result.section_scores || {};
+            const entries = Object.entries(sectionScores);
+            if (entries.length > 0) {
+                breakdownEl.innerHTML = entries.map(([secName, secData]) => `
+                    <div class="round-score-row">
+                        <span>${secName}</span>
+                        <span class="round-score-val">${secData.correct} / ${secData.total} (${secData.percentage}%)</span>
+                    </div>
+                `).join('');
+                breakdownEl.style.display = 'block';
+            }
+
+            thankYouPage.classList.add('active');
+        }
+
+        function restartToLogin() {
+            isSubmitted = true;
+            sessionStorage.removeItem('name');
+            sessionStorage.removeItem('studentClass');
+            sessionStorage.removeItem('augsId');
+            sessionStorage.removeItem('section');
+            sessionStorage.removeItem('quizSubmitted');
+            localStorage.removeItem('examAnswers');
+            localStorage.removeItem('lastSaveTime');
+            window.location.replace('/restart');
+        }
+
+        async function finalizeSubmission({ submissionType = 'manual', violations = 0 } = {}) {
+            if (isSubmitted) return;
+            closeConfirmationModal();
+            closeMobilePalette();
+            showSaveIndicator(true);
+
+            const submitBody = JSON.stringify({
+                studentId: sessionStorage.getItem('studentId') || '',
+                answers: userAnswers,
+                studentInfo: getStudentInfo(),
+                submissionType: submissionType,
+                violations: violations
+            });
+
+            try {
+                const response = await fetch("https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api" + '/submit-exam', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    keepalive: true,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: submitBody
+                });
+
+                const body = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(body.error || 'Failed to submit quiz');
+                }
+
+                // Unlock timers and strict exam security ONLY after successful submission
+                stopTimersAndAutoSave();
+                if (window.examSecurity) {
+                    window.examSecurity.endExam();
+                }
+                sessionStorage.setItem('quizSubmitted', '1');
+                localStorage.removeItem('examAnswers');
+                localStorage.removeItem('lastSaveTime');
+                try {
+                    history.replaceState({ quizCompleted: true }, '', window.location.href);
+                    history.pushState({ quizCompleted: true }, '', window.location.href);
+                } catch (e) {
+                    // Ignore history limits
+                }
+
+                showSaveIndicator(false);
+                renderScoreScreen(body, submissionType);
+            } catch (error) {
+                console.error('Submission error:', error);
+                if (submissionType !== 'manual' && navigator.sendBeacon) {
+                    try {
+                        navigator.sendBeacon("https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api" + '/submit-exam', new Blob([submitBody], { type: 'application/json' }));
+                    } catch (e) {}
+                }
+                showSaveIndicator(false);
+                if (submissionType === 'manual') {
+                    alert('Could not submit quiz yet: ' + error.message + '. Please try again.');
+                }
+            }
+        }
+
+        function submitExam() {
+            finalizeSubmission({
+                submissionType: 'manual',
+                violations: window.examSecurity ? window.examSecurity.warningCount : 0
+            });
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', showConfirmationModal);
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            const sections = Object.keys(questions);
+            const currentIndex = sections.indexOf(currentSection);
+            if (currentIndex < sections.length - 1) {
+                switchSection(sections[currentIndex + 1]);
+            }
+        });
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            const sections = Object.keys(questions);
+            const currentIndex = sections.indexOf(currentSection);
+            if (currentIndex > 0) {
+                switchSection(sections[currentIndex - 1]);
+            }
+        });
+
+        function updateNavigationButtons() {
+            const sections = Object.keys(questions);
+            const currentIndex = sections.indexOf(currentSection);
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === sections.length - 1;
+
+            document.querySelectorAll('.section-tab').forEach((tab, index) => {
+                tab.classList.toggle('active', index === currentIndex);
+            });
+        }
+
+        function generateExamSummary() {
+            let totalQ = 0;
+            let totalAnswered = 0;
+            let summaryHTML = '';
+
+            Object.keys(questions).forEach(section => {
+                const sectionQuestions = questions[section].length;
+                const sectionAnswered = Object.keys(userAnswers[section] || {}).length;
+                totalQ += sectionQuestions;
+                totalAnswered += sectionAnswered;
+
+                summaryHTML += `
+                    <div class="summary-item">
+                        <span>${section}</span>
+                        <span>${sectionAnswered}/${sectionQuestions} answered</span>
+                    </div>
+                `;
+            });
+
+            summaryHTML += `
+                <div class="summary-item">
+                    <span>Total Progress</span>
+                    <span>${totalAnswered}/${totalQ} answered</span>
+                </div>
+            `;
+
+            return summaryHTML;
+        }
+
+        function restoreAnsweredState() {
+            if (!currentSection || !userAnswers[currentSection]) return;
+
+            Object.entries(userAnswers[currentSection]).forEach(([originalId, answer]) => {
+                const questionDiv = document.querySelector(`.question[data-original-id="${originalId}"]`);
+                if (questionDiv) {
+                    questionDiv.querySelectorAll('.option').forEach(opt => {
+                        opt.classList.remove('selected');
+                        const radio = opt.querySelector('input[type="radio"]');
+                        if (radio) radio.checked = false;
+                    });
+
+                    const option = questionDiv.querySelector(`.option[data-option="${answer}"]`);
+                    if (option) {
+                        option.classList.add('selected');
+                        const radioInput = option.querySelector('input[type="radio"]');
+                        if (radioInput) {
+                            radioInput.checked = true;
+                        }
+                    }
+                }
+            });
+        }
+
+        function autoSaveAnswers() {
+            if (isSubmitted) return;
+            try {
+                localStorage.setItem('examAnswers', JSON.stringify(userAnswers));
+                localStorage.setItem('lastSaveTime', new Date().toISOString());
+                saveAnswersToServer();
+            } catch (error) {
+                console.error('Error in auto-save:', error);
+            }
+        }
+
+        async function saveAnswersToServer() {
+            try {
+                const response = await fetch("https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api" + '/save-answers', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        studentId: sessionStorage.getItem('studentId') || '',
+                        answers: userAnswers,
+                        timeRemaining: document.querySelector('#time').textContent,
+                        currentSection: currentSection
+                    })
+                });
+                if (!response.ok) {
+                    throw new Error('Failed to save answers');
+                }
+            } catch (error) {
+                localStorage.setItem('examAnswers', JSON.stringify(userAnswers));
+            }
+        }
+
+        function showSaveIndicator(saving = false) {
+            const indicator = document.getElementById('saveIndicator');
+            const text = indicator.querySelector('span');
+            text.textContent = saving ? 'Submitting quiz...' : 'Quiz submitted';
+            indicator.classList.add('show');
+            if (!saving) {
+                setTimeout(() => indicator.classList.remove('show'), 5000);
+            }
+        }
+    </script>
+</body>
+</html>
