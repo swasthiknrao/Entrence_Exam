@@ -1509,6 +1509,194 @@
                 font-size: 11.5px;
             }
         }
+
+        /* Pre-Quiz Security Briefing Modal (after login, before quiz starts) */
+        .disclaimer-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2600;
+            background: rgba(5, 5, 7, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .disclaimer-modal.open {
+            display: flex;
+        }
+
+        .disclaimer-card {
+            width: 100%;
+            max-width: 560px;
+            max-height: 92dvh;
+            overflow-y: auto;
+            background: #0d0d11;
+            border: 1px solid rgba(225, 29, 42, 0.48);
+            border-radius: 16px;
+            padding: 22px 22px 20px;
+            box-shadow: 0 28px 72px rgba(0, 0, 0, 0.85), 0 0 40px rgba(225, 29, 42, 0.16);
+        }
+
+        .disclaimer-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .disclaimer-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--copper-soft);
+            background: rgba(225, 29, 42, 0.14);
+            border: 1px solid rgba(225, 29, 42, 0.35);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .disclaimer-detected {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: var(--answered);
+            background: var(--answered-bg);
+            border: 1px solid var(--answered-border);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .disclaimer-card h3 {
+            font-size: 1.24rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .disclaimer-sub {
+            font-size: 0.84rem;
+            color: var(--ink-muted);
+            line-height: 1.45;
+            margin-bottom: 14px;
+        }
+
+        .disclaimer-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .disclaimer-tab {
+            padding: 9px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-subtle);
+            color: var(--ink-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            touch-action: manipulation;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .disclaimer-tab.active {
+            border-color: var(--copper-soft);
+            background: rgba(225, 29, 42, 0.16);
+            color: #ffffff;
+            box-shadow: 0 0 0 1px rgba(225, 29, 42, 0.25);
+        }
+
+        .disclaimer-pane {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .disclaimer-pane.active {
+            display: flex;
+        }
+
+        .rule-row {
+            background: var(--surface-subtle);
+            border: 1px solid var(--border);
+            border-left: 2.5px solid var(--copper-soft);
+            border-radius: 9px;
+            padding: 10px 12px;
+        }
+
+        .rule-row-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .rule-strike-pill {
+            font-size: 0.64rem;
+            color: #fca5a5;
+            background: rgba(248, 113, 113, 0.12);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            padding: 1px 7px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .rule-row p {
+            font-size: 0.81rem;
+            color: var(--ink-muted);
+            line-height: 1.45;
+            margin: 0;
+        }
+
+        .disclaimer-tip {
+            font-size: 0.78rem;
+            color: #e4e4e7;
+            background: rgba(225, 29, 42, 0.08);
+            border: 1px dashed rgba(225, 29, 42, 0.35);
+            border-radius: 8px;
+            padding: 9px 11px;
+            line-height: 1.45;
+        }
+
+        .disclaimer-start-btn {
+            width: 100%;
+            min-height: 48px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.96rem;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
+            box-shadow: 0 10px 26px rgba(225, 29, 42, 0.35);
+        }
+
+        @media (max-width: 520px) {
+            .disclaimer-card {
+                padding: 18px 14px 16px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1607,6 +1795,61 @@
             </div>
         </aside>
     </main>
+
+    <!-- Pre-Quiz Security Briefing Modal -->
+    <div class="disclaimer-modal" id="disclaimerModal" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle">
+        <div class="disclaimer-card">
+            <div class="disclaimer-top">
+                <span class="disclaimer-tag">[ Security Briefing ]</span>
+                <span class="disclaimer-detected" id="disclaimerDetectedBadge">Device: Checking...</span>
+            </div>
+            <h3 id="disclaimerTitle">Talentia 2K26 · Fair Play &amp; Strike Rules</h3>
+            <p class="disclaimer-sub">Your timer is paused until you review the strike rules below and start the quiz.</p>
+
+            <div class="disclaimer-tabs" role="tablist">
+                <button type="button" class="disclaimer-tab" id="tabMobileRules" onclick="switchDisclaimerTab('mobile')">Mobile Rules (2 Strikes)</button>
+                <button type="button" class="disclaimer-tab" id="tabDesktopRules" onclick="switchDisclaimerTab('desktop')">Windows / PC (3 Strikes)</button>
+            </div>
+
+            <div class="disclaimer-pane" id="paneMobileRules">
+                <div class="rule-row">
+                    <div class="rule-row-title"><span>01 · Zero App / Tab Switching</span><span class="rule-strike-pill">Instant Auto-Submit</span></div>
+                    <p>Switching to another app, browser tab, or pressing Home immediately blurs questions, logs a violation, and auto-submits your quiz.</p>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-row-title"><span>02 · System Overlays &amp; Focus Loss</span><span class="rule-strike-pill">Max 2 Strikes · 2.5s</span></div>
+                    <p>Opening Control Center, Notification Center, Spotlight, or App Switcher triggers a strike and blacks out questions. Staying away &gt; 2.5s auto-submits.</p>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-row-title"><span>03 · No Split-Screen or Floating Apps</span><span class="rule-strike-pill">Strike Triggered</span></div>
+                    <p>Resizing the browser into split-screen or picture-in-picture mode logs an immediate security strike.</p>
+                </div>
+                <div class="disclaimer-tip">
+                    <strong>iPhone / iPad Tip:</strong> Enable <strong>Guided Access</strong> (<em>Settings &rarr; Accessibility &rarr; Guided Access</em>, triple-click Side Button) before tapping Start so accidental swipes never end your quiz.
+                </div>
+            </div>
+
+            <div class="disclaimer-pane" id="paneDesktopRules">
+                <div class="rule-row">
+                    <div class="rule-row-title"><span>01 · Cursor-Only Mode (Keyboard Locked)</span><span class="rule-strike-pill">Max 3 Strikes</span></div>
+                    <p>All keyboard input is blocked during the quiz. Pressing <strong>Win</strong>, <strong>Alt+Tab</strong>, <strong>Ctrl</strong> shortcuts, <strong>Esc</strong>, or <strong>F1–F12</strong> triggers a strike.</p>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-row-title"><span>02 · Fullscreen &amp; Window Focus</span><span class="rule-strike-pill">5s Away = Auto-Submit</span></div>
+                    <p>Keep the quiz in fullscreen. Exiting fullscreen, switching tabs/windows, or leaving focus for over 5 seconds auto-submits your quiz.</p>
+                </div>
+                <div class="rule-row">
+                    <div class="rule-row-title"><span>03 · Anti-Tamper &amp; Navigation Lock</span><span class="rule-strike-pill">Locked Until Submit</span></div>
+                    <p>Right-click, copy/paste, text selection, DevTools, and browser Back/Forward navigation are disabled until you submit.</p>
+                </div>
+                <div class="disclaimer-tip">
+                    <strong>Windows Tip:</strong> Close background notifications and use only your mouse or trackpad after starting.
+                </div>
+            </div>
+
+            <button type="button" class="disclaimer-start-btn" onclick="acceptDisclaimerAndBegin()">I Agree &amp; Start Quiz &rarr;</button>
+        </div>
+    </div>
 
     <!-- Confirmation Modal -->
     <div class="modal-overlay" id="confirmationModal">
@@ -2083,6 +2326,54 @@
             }
         });
 
+        let quizStarted = false;
+
+        function switchDisclaimerTab(mode) {
+            const isMobileTab = mode === 'mobile';
+            document.getElementById('tabMobileRules')?.classList.toggle('active', isMobileTab);
+            document.getElementById('tabDesktopRules')?.classList.toggle('active', !isMobileTab);
+            document.getElementById('paneMobileRules')?.classList.toggle('active', isMobileTab);
+            document.getElementById('paneDesktopRules')?.classList.toggle('active', !isMobileTab);
+        }
+
+        function openExamDisclaimer() {
+            const devType = sessionStorage.getItem('deviceType') || (window.examSecurity && window.examSecurity.isMobileTouch ? 'Mobile' : 'Laptop / Desktop');
+            const devDetail = sessionStorage.getItem('deviceDetail') || devType;
+            const isMob = devType === 'Mobile' || devType === 'Tablet' || (window.examSecurity && window.examSecurity.isMobileTouch);
+            const badge = document.getElementById('disclaimerDetectedBadge');
+            if (badge) {
+                badge.textContent = `Detected: ${devDetail}`;
+            }
+            const timeEl = document.getElementById('time');
+            if (timeEl) {
+                timeEl.textContent = `${String(examDuration).padStart(2, '0')}:00`;
+            }
+            const container = document.querySelector('.exam-container');
+            if (container) {
+                container.style.filter = 'blur(16px)';
+                container.style.pointerEvents = 'none';
+            }
+            switchDisclaimerTab(isMob ? 'mobile' : 'desktop');
+            document.getElementById('disclaimerModal')?.classList.add('open');
+        }
+
+        function acceptDisclaimerAndBegin() {
+            if (quizStarted) return;
+            quizStarted = true;
+            document.getElementById('disclaimerModal')?.classList.remove('open');
+            const container = document.querySelector('.exam-container');
+            if (container) {
+                container.style.filter = '';
+                container.style.pointerEvents = '';
+            }
+            startTimer(examDuration);
+            startExamGateWatcher();
+            if (window.examSecurity) {
+                window.examSecurity.startExam();
+                window.examSecurity.enterFullscreen();
+            }
+        }
+
         window.onload = function() {
             if (sessionStorage.getItem('quizSubmitted') === '1') {
                 window.location.replace('/restart');
@@ -2107,22 +2398,11 @@
             document.getElementById('section').textContent = studentInfo.section || 'N/A';
 
             userAnswers = {};
-            startTimer(examDuration);
             loadQuestions();
-            startExamGateWatcher();
-
-            if (window.examSecurity) {
-                window.examSecurity.startExam();
-            }
-
-            document.addEventListener('pointerdown', function enterOnFirstTap() {
-                if (!isSubmitted && window.examSecurity) {
-                    window.examSecurity.enterFullscreen();
-                }
-            }, { once: true });
+            openExamDisclaimer();
 
             window.addEventListener('beforeunload', function(e) {
-                if (isSubmitted) return;
+                if (isSubmitted || !quizStarted) return;
                 autoSaveAnswers();
                 e.preventDefault();
                 e.returnValue = '';

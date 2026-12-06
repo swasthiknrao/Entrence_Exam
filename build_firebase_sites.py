@@ -177,8 +177,8 @@ def build_exam_page() -> str:
     assert old_onload in html, "Could not locate onload guard in index.html"
     html = html.replace(old_onload, new_onload)
 
-    # Fetch duration from /quiz-status in window.onload before startTimer
-    old_start_timer = "            startTimer(examDuration);"
+    # Fetch duration from /quiz-status in window.onload before opening disclaimer
+    old_start_timer = "            openExamDisclaimer();"
     new_start_timer = f"""            fetch({json.dumps(TALENTIA_API)} + '/quiz-status', {{ cache: 'no-store' }})
                 .then(r => r.ok ? r.json() : null)
                 .then(st => {{
@@ -187,10 +187,10 @@ def build_exam_page() -> str:
                         return;
                     }}
                     examDuration = (st && st.duration) ? Number(st.duration) : 30;
-                    startTimer(examDuration);
+                    openExamDisclaimer();
                 }})
-                .catch(() => startTimer(examDuration));"""
-    assert old_start_timer in html, "Could not locate startTimer in index.html"
+                .catch(() => openExamDisclaimer());"""
+    assert old_start_timer in html, "Could not locate openExamDisclaimer in index.html"
     html = html.replace(old_start_timer, new_start_timer)
 
     # Point endpoints to TALENTIA_API and pass studentId
