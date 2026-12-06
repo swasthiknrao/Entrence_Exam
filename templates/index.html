@@ -2447,8 +2447,10 @@
             window.allowCleanReload = false;
             window.restartQuizFromLock = function() {
                 window.allowCleanReload = true;
-                sessionStorage.removeItem('quizSubmitted');
-                window.location.reload();
+                sessionStorage.removeItem('studentId');
+                sessionStorage.removeItem('deviceType');
+                sessionStorage.removeItem('deviceDetail');
+                restartToLogin();
             };
 
             window.addEventListener('beforeunload', function(e) {
