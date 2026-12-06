@@ -690,6 +690,21 @@ class ExamSecurity {
                         cursor: pointer;
                     ">Verify &amp; Resume Quiz &rarr;</button>
                 </div>
+
+                <button id="restartQuizLockBtn" type="button" style="
+                    width: 100%;
+                    min-height: 44px;
+                    margin-top: 10px;
+                    border: 1px solid rgba(255, 255, 255, 0.18);
+                    border-radius: 10px;
+                    background: rgba(255, 255, 255, 0.04);
+                    color: #d4d4dc;
+                    font-family: inherit;
+                    font-size: 0.9rem;
+                    font-weight: 600;
+                    cursor: pointer;
+                    touch-action: manipulation;
+                ">Restart Quiz</button>
             </div>
         `;
 
@@ -700,6 +715,17 @@ class ExamSecurity {
         const pinInput = modal.querySelector('#seniorPinInput');
         const pinErr = modal.querySelector('#seniorPinError');
         const verifyBtn = modal.querySelector('#seniorVerifyBtn');
+        const restartBtn = modal.querySelector('#restartQuizLockBtn');
+
+        restartBtn.addEventListener('click', () => {
+            this.isExamActive = false;
+            this.isSeniorLocked = false;
+            if (typeof window.restartQuizFromLock === 'function') {
+                window.restartQuizFromLock();
+            } else {
+                window.location.reload();
+            }
+        });
 
         callBtn.addEventListener('click', () => {
             callBtn.style.display = 'none';

@@ -2444,8 +2444,15 @@
             openExamDisclaimer();
             loadQuestions();
 
+            window.allowCleanReload = false;
+            window.restartQuizFromLock = function() {
+                window.allowCleanReload = true;
+                sessionStorage.removeItem('quizSubmitted');
+                window.location.reload();
+            };
+
             window.addEventListener('beforeunload', function(e) {
-                if (isSubmitted || !quizStarted) return;
+                if (isSubmitted || !quizStarted || window.allowCleanReload) return;
                 autoSaveAnswers();
                 e.preventDefault();
                 e.returnValue = '';
