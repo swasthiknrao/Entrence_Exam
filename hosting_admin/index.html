@@ -1648,10 +1648,13 @@
         function showAdminToast(alertObj) {
             const toast = document.getElementById('adminAlertToast');
             if (!toast) return;
+            const alertName = alertObj.name || alertObj.student_name || 'Unknown';
+            const alertClass = alertObj.studentClass || 'MCA';
+            const alertAuid = alertObj.augsId || alertObj.auid || '';
             toast.innerHTML = `
                 <strong style="color:var(--danger);"><i class="fas fa-exclamation-triangle"></i> Tab / Focus Alert</strong>
-                <div style="font-size:0.88rem;margin-top:4px;">${alertObj.name} (${alertObj.studentClass} · ${alertObj.augsId})</div>
-                <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:2px;">${alertObj.reason} · ${alertObj.device_type} · Strike ${alertObj.warning_count}/3</div>
+                <div style="font-size:0.88rem;margin-top:4px;">${alertName} (${alertClass} · ${alertAuid})</div>
+                <div style="font-size:0.76rem;color:var(--ink-muted);margin-top:2px;">${alertObj.reason || ''} · ${alertObj.device_type || 'Desktop'} · Strike ${alertObj.warning_count || 1}/3</div>
             `;
             toast.classList.add('show');
             setTimeout(() => toast.classList.remove('show'), 5000);
@@ -1669,10 +1672,13 @@
             list.innerHTML = alerts.map(a => {
                 const isMobile = a.device_type === 'Mobile' || a.device_type === 'Tablet';
                 const strikeClass = a.warning_count >= 3 ? 'violation-danger' : 'violation-warn';
+                const alertName = a.name || a.student_name || 'Unknown';
+                const alertClass = a.studentClass || 'MCA';
+                const alertAuid = a.augsId || a.auid || '';
                 return `
                     <div class="alert-row">
                         <div>
-                            <span class="alert-title">${a.name || 'Unknown'} (${a.studentClass || ''} · Sec ${a.section || ''} · ${a.augsId || ''})</span>
+                            <span class="alert-title">${alertName} (${alertClass} · Sec ${a.section || ''} · ${alertAuid})</span>
                             <span class="alert-sub">${a.reason || ''} · ${a.timestamp || ''}</span>
                         </div>
                         <div class="alert-meta">

@@ -432,16 +432,9 @@ class ExamSecurity {
                 deviceDetail: studentInfo.deviceDetail || ''
             });
 
-            if (navigator.sendBeacon) {
-                const blob = new Blob([payload], { type: 'application/json' });
-                if (navigator.sendBeacon('/api/report-violation', blob)) {
-                    return;
-                }
-            }
-
             fetch('/api/report-violation', {
                 method: 'POST',
-                credentials: 'same-origin',
+                credentials: 'omit',
                 headers: { 'Content-Type': 'application/json' },
                 keepalive: true,
                 body: payload
