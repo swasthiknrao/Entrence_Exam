@@ -62,17 +62,37 @@ def build_exam_login() -> str:
     html = html.replace("fetch('/api/quiz-status'", f"fetch({json.dumps(TALENTIA_API)} + '/quiz-status'")
     html = html.replace("fetch(`/api/check-auid?auid=", f"fetch(`{TALENTIA_API}/check-auid?auid=")
 
-    # Replace form.submit() with API POST to TALENTIA_API + '/submit-login'
-    old_submit_block = """                submitButton.innerHTML = '<span>Starting...</span>';
+    # Skip redundant pollQuizGate() round-trip before /submit-login (server checks exam_enabled directly)
+    old_submit_flow = """                isSubmitting = true;
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<span>Checking...</span>';
+
+                await pollQuizGate();
+
+                if (!examEnabled) {
+                    isSubmitting = false;
+                    submitButton.innerHTML = '<span id="beginBtnLabel">Start Quiz</span><span aria-hidden="true">&rarr;</span>';
+                    validateForm();
+                    showGateAlert();
+                    return;
+                }
+
+                submitButton.innerHTML = '<span>Starting...</span>';
                 sessionStorage.setItem('name', document.getElementById('name').value.trim());
                 sessionStorage.setItem('studentClass', document.getElementById('studentClass').value.trim());
                 sessionStorage.setItem('augsId', normalizedAuid);
                 sessionStorage.setItem('section', document.getElementById('section').value.trim());
                 form.submit();"""
-    new_submit_block = f"""                submitButton.innerHTML = '<span>Starting...</span>';
+
+    new_submit_flow = f"""                isSubmitting = true;
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<span>Starting...</span>';
+                const ctrl = new AbortController();
+                const reqTimer = setTimeout(() => ctrl.abort(), 9000);
                 try {{
                     const loginResp = await fetch({json.dumps(TALENTIA_API)} + '/submit-login', {{
                         method: 'POST',
+                        signal: ctrl.signal,
                         headers: {{ 'Content-Type': 'application/json' }},
                         body: JSON.stringify({{
                             name: document.getElementById('name').value.trim(),
@@ -83,6 +103,7 @@ def build_exam_login() -> str:
                             deviceDetail: document.getElementById('deviceDetail').value
                         }})
                     }});
+                    clearTimeout(reqTimer);
                     const loginData = await loginResp.json().catch(() => ({{}}));
                     if (loginResp.status === 403) {{
                         isSubmitting = false;
@@ -109,13 +130,14 @@ def build_exam_login() -> str:
                     sessionStorage.setItem('section', document.getElementById('section').value.trim());
                     window.location.replace('/exam');
                 }} catch (err) {{
+                    clearTimeout(reqTimer);
                     isSubmitting = false;
                     submitButton.innerHTML = '<span id="beginBtnLabel">Start Quiz</span><span aria-hidden="true">&rarr;</span>';
                     validateForm();
-                    alert('Network error starting quiz. Please try again.');
+                    alert(err && err.name === 'AbortError' ? 'Connection timed out. Please tap Start Quiz again.' : 'Network error starting quiz. Please try again.');
                 }}"""
-    assert old_submit_block in html, "Could not locate form.submit() block in login.html"
-    html = html.replace(old_submit_block, new_submit_block)
+    assert old_submit_flow in html, "Could not locate submit flow block in login.html"
+    html = html.replace(old_submit_flow, new_submit_flow)
 
     # Remove unneeded firebase-config.js module script in static login (uses TALENTIA_API)
     html = html.replace('<script type="module" src="/static/firebase-config.js?v=4"></script>\n', '')

@@ -1448,22 +1448,13 @@
 
                 isSubmitting = true;
                 submitButton.disabled = true;
-                submitButton.innerHTML = '<span>Checking...</span>';
-
-                await pollQuizGate();
-
-                if (!examEnabled) {
-                    isSubmitting = false;
-                    submitButton.innerHTML = '<span id="beginBtnLabel">Start Quiz</span><span aria-hidden="true">&rarr;</span>';
-                    validateForm();
-                    showGateAlert();
-                    return;
-                }
-
                 submitButton.innerHTML = '<span>Starting...</span>';
+                const ctrl = new AbortController();
+                const reqTimer = setTimeout(() => ctrl.abort(), 9000);
                 try {
                     const loginResp = await fetch("https://hdajljrpnnxiopflrmkd.supabase.co/functions/v1/talentia-api" + '/submit-login', {
                         method: 'POST',
+                        signal: ctrl.signal,
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             name: document.getElementById('name').value.trim(),
@@ -1474,6 +1465,7 @@
                             deviceDetail: document.getElementById('deviceDetail').value
                         })
                     });
+                    clearTimeout(reqTimer);
                     const loginData = await loginResp.json().catch(() => ({}));
                     if (loginResp.status === 403) {
                         isSubmitting = false;
@@ -1500,10 +1492,11 @@
                     sessionStorage.setItem('section', document.getElementById('section').value.trim());
                     window.location.replace('/exam');
                 } catch (err) {
+                    clearTimeout(reqTimer);
                     isSubmitting = false;
                     submitButton.innerHTML = '<span id="beginBtnLabel">Start Quiz</span><span aria-hidden="true">&rarr;</span>';
                     validateForm();
-                    alert('Network error starting quiz. Please try again.');
+                    alert(err && err.name === 'AbortError' ? 'Connection timed out. Please tap Start Quiz again.' : 'Network error starting quiz. Please try again.');
                 }
             });
 
