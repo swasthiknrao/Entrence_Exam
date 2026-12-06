@@ -1797,7 +1797,7 @@
     </main>
 
     <!-- Pre-Quiz Security Briefing Modal -->
-    <div class="disclaimer-modal" id="disclaimerModal" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle">
+    <div class="disclaimer-modal open" id="disclaimerModal" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle">
         <div class="disclaimer-card">
             <div class="disclaimer-top">
                 <span class="disclaimer-tag">[ Security Briefing ]</span>
@@ -2374,7 +2374,7 @@
             }
         }
 
-        window.onload = function() {
+        function initExamFlow() {
             if (sessionStorage.getItem('quizSubmitted') === '1') {
                 window.location.replace('/restart');
                 return;
@@ -2398,8 +2398,8 @@
             document.getElementById('section').textContent = studentInfo.section || 'N/A';
 
             userAnswers = {};
-            loadQuestions();
             openExamDisclaimer();
+            loadQuestions();
 
             window.addEventListener('beforeunload', function(e) {
                 if (isSubmitted || !quizStarted) return;
@@ -2407,7 +2407,13 @@
                 e.preventDefault();
                 e.returnValue = '';
             });
-        };
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initExamFlow);
+        } else {
+            initExamFlow();
+        }
 
         function setupOptionListeners() {
             document.querySelectorAll('.option').forEach(option => {
