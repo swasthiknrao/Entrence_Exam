@@ -11,7 +11,7 @@ class ExamSecurity {
             /Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua)
         );
         this.warningCount = 0;
-        this.maxWarnings = this.isMobileTouch ? 2 : 3;
+        this.maxWarnings = 3;
         this.awayLimitMs = this.isMobileTouch ? 2500 : 5000;
         this.isExamActive = false;
         this.isSeniorLocked = false;

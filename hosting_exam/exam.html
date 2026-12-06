@@ -1809,36 +1809,36 @@
             <p class="disclaimer-sub">Your timer is paused until you review the strike rules below and start the quiz.</p>
 
             <div class="disclaimer-tabs" role="tablist">
-                <button type="button" class="disclaimer-tab" id="tabMobileRules" onclick="switchDisclaimerTab('mobile')">Mobile Rules (2 Strikes)</button>
+                <button type="button" class="disclaimer-tab" id="tabMobileRules" onclick="switchDisclaimerTab('mobile')">Mobile Rules (3 Strikes)</button>
                 <button type="button" class="disclaimer-tab" id="tabDesktopRules" onclick="switchDisclaimerTab('desktop')">Windows / PC (3 Strikes)</button>
             </div>
 
             <div class="disclaimer-pane" id="paneMobileRules">
                 <div class="rule-row">
-                    <div class="rule-row-title"><span>01 · Zero App / Tab Switching</span><span class="rule-strike-pill">Instant Auto-Submit</span></div>
-                    <p>Switching to another app, browser tab, or pressing Home immediately blurs questions, logs a violation, and auto-submits your quiz.</p>
+                    <div class="rule-row-title"><span>01 · Zero App / Tab Switching</span><span class="rule-strike-pill">Instant Senior Lock</span></div>
+                    <p>Switching to another app, browser tab, or pressing Home immediately blurs questions, logs a violation, and freezes your quiz until a senior unlocks it.</p>
                 </div>
                 <div class="rule-row">
-                    <div class="rule-row-title"><span>02 · System Overlays &amp; Focus Loss</span><span class="rule-strike-pill">Max 2 Strikes · 2.5s</span></div>
-                    <p>Opening Control Center, Notification Center, Spotlight, or App Switcher triggers a strike and blacks out questions. Staying away &gt; 2.5s auto-submits.</p>
+                    <div class="rule-row-title"><span>02 · System Overlays &amp; Focus Loss</span><span class="rule-strike-pill">Max 3 Strikes · 2.5s</span></div>
+                    <p>Opening Control Center, Notification Center, Spotlight, or App Switcher triggers a strike and blacks out questions. At 3 strikes (or &gt; 2.5s away), a senior passcode is required to resume.</p>
                 </div>
                 <div class="rule-row">
                     <div class="rule-row-title"><span>03 · No Split-Screen or Floating Apps</span><span class="rule-strike-pill">Strike Triggered</span></div>
                     <p>Resizing the browser into split-screen or picture-in-picture mode logs an immediate security strike.</p>
                 </div>
                 <div class="disclaimer-tip">
-                    <strong>iPhone / iPad Tip:</strong> Enable <strong>Guided Access</strong> (<em>Settings &rarr; Accessibility &rarr; Guided Access</em>, triple-click Side Button) before tapping Start so accidental swipes never end your quiz.
+                    <strong>iPhone / iPad Tip:</strong> Enable <strong>Guided Access</strong> (<em>Settings &rarr; Accessibility &rarr; Guided Access</em>, triple-click Side Button) before tapping Start so accidental swipes never freeze your quiz.
                 </div>
             </div>
 
             <div class="disclaimer-pane" id="paneDesktopRules">
                 <div class="rule-row">
                     <div class="rule-row-title"><span>01 · Cursor-Only Mode (Keyboard Locked)</span><span class="rule-strike-pill">Max 3 Strikes</span></div>
-                    <p>All keyboard input is blocked during the quiz. Pressing <strong>Win</strong>, <strong>Alt+Tab</strong>, <strong>Ctrl</strong> shortcuts, <strong>Esc</strong>, or <strong>F1–F12</strong> triggers a strike.</p>
+                    <p>All keyboard input is blocked during the quiz. Pressing <strong>Win</strong>, <strong>Alt+Tab</strong>, <strong>Ctrl</strong> shortcuts, <strong>Esc</strong>, or <strong>F1–F12</strong> triggers a strike. At 3 strikes, a senior passcode is required to resume.</p>
                 </div>
                 <div class="rule-row">
-                    <div class="rule-row-title"><span>02 · Fullscreen &amp; Window Focus</span><span class="rule-strike-pill">5s Away = Auto-Submit</span></div>
-                    <p>Keep the quiz in fullscreen. Exiting fullscreen, switching tabs/windows, or leaving focus for over 5 seconds auto-submits your quiz.</p>
+                    <div class="rule-row-title"><span>02 · Fullscreen &amp; Window Focus</span><span class="rule-strike-pill">5s Away = Senior Lock</span></div>
+                    <p>Keep the quiz in fullscreen. Exiting fullscreen, switching tabs/windows, or leaving focus for over 5 seconds freezes your quiz until a senior unlocks it.</p>
                 </div>
                 <div class="rule-row">
                     <div class="rule-row-title"><span>03 · Anti-Tamper &amp; Navigation Lock</span><span class="rule-strike-pill">Locked Until Submit</span></div>
