@@ -14,6 +14,7 @@ class ExamSecurity {
         this.maxWarnings = this.isMobileTouch ? 2 : 3;
         this.awayLimitMs = this.isMobileTouch ? 2500 : 5000;
         this.isExamActive = false;
+        this.isSeniorLocked = false;
         this.lastViolationAt = 0;
         this.violationCooldownMs = 800;
         this.hiddenAt = null;
@@ -147,7 +148,7 @@ class ExamSecurity {
         const freezeThresholdMs = this.isMobileTouch ? 1400 : 2500;
 
         this.heartbeatTimer = setInterval(() => {
-            if (!this.isExamActive) return;
+            if (!this.isExamActive || this.isSeniorLocked) return;
             const now = Date.now();
             const gap = now - this.lastTickAt;
             this.lastTickAt = now;
@@ -246,6 +247,7 @@ class ExamSecurity {
     handleFullscreenChange() {
         if (
             this.isExamActive &&
+            !this.isSeniorLocked &&
             !document.fullscreenElement &&
             !document.webkitFullscreenElement &&
             !document.mozFullScreenElement &&
@@ -256,7 +258,7 @@ class ExamSecurity {
     }
 
     handleAppSwitchImmediate(reason) {
-        if (!this.isExamActive) return;
+        if (!this.isExamActive || this.isSeniorLocked) return;
         this.setPrivacyBlur(true);
         if (this.isMobileTouch) {
             this.warningCount = this.maxWarnings;
@@ -270,7 +272,7 @@ class ExamSecurity {
     }
 
     handleAppBackgrounded(reason) {
-        if (!this.isExamActive) return;
+        if (!this.isExamActive || this.isSeniorLocked) return;
         this.setPrivacyBlur(true);
         if (!this.hiddenAt) {
             this.hiddenAt = Date.now();
@@ -291,7 +293,7 @@ class ExamSecurity {
     }
 
     handleReturnToQuiz() {
-        if (!this.isExamActive) return;
+        if (!this.isExamActive || this.isSeniorLocked) return;
         this.focusLostSince = null;
         if (this.awayTimer) {
             clearTimeout(this.awayTimer);
@@ -327,7 +329,7 @@ class ExamSecurity {
     }
 
     handleVisibilityChange() {
-        if (!this.isExamActive) return;
+        if (!this.isExamActive || this.isSeniorLocked) return;
         if (document.hidden) {
             this.handleAppSwitchImmediate('Tab or app switch detected');
         } else {
@@ -336,7 +338,7 @@ class ExamSecurity {
     }
 
     handleWindowBlur() {
-        if (this.isExamActive) {
+        if (this.isExamActive && !this.isSeniorLocked) {
             this.setPrivacyBlur(true);
             this.handleAppBackgrounded('Switched away from quiz window');
         }
@@ -365,6 +367,7 @@ class ExamSecurity {
 
     blockAnyKey(e) {
         if (!this.isExamActive) return;
+        if (this.isSeniorLocked && e.target && e.target.id === 'seniorPinInput') return;
         e.preventDefault();
         e.stopPropagation();
         return false;
@@ -372,6 +375,7 @@ class ExamSecurity {
 
     handleSystemKeyUp(e) {
         if (!this.isExamActive) return;
+        if (this.isSeniorLocked && e.target && e.target.id === 'seniorPinInput') return;
         e.preventDefault();
         e.stopPropagation();
         if (this.isWindowsOrSystemKey(e) || e.key === 'Alt' || e.key === 'Tab' || e.key === 'Escape') {
@@ -382,6 +386,7 @@ class ExamSecurity {
 
     handleKeydown(e) {
         if (!this.isExamActive) return;
+        if (this.isSeniorLocked && e.target && e.target.id === 'seniorPinInput') return;
 
         // Cursor/touch-only mode: block every keyboard input on the quiz page
         e.preventDefault();
@@ -454,7 +459,7 @@ class ExamSecurity {
     }
 
     handleSecurityViolation(message) {
-        if (!this.isExamActive) return;
+        if (!this.isExamActive || this.isSeniorLocked) return;
 
         const now = Date.now();
         if (now - this.lastViolationAt < this.violationCooldownMs) {
@@ -567,15 +572,245 @@ class ExamSecurity {
         }
     }
 
-    submitExamAutomatically() {
-        if (typeof window.forceSubmitQuiz === 'function') {
-            window.forceSubmitQuiz('security_violation', this.warningCount);
-            return;
+    ensureSeniorModal() {
+        if (this.seniorModalEl) return this.seniorModalEl;
+
+        const modal = document.createElement('div');
+        modal.id = 'seniorLockModal';
+        modal.style.cssText = `
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 7, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            z-index: 10050;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+            font-family: 'DM Sans', -apple-system, sans-serif;
+        `;
+
+        const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'CLR', '0', 'DEL'];
+        modal.innerHTML = `
+            <div style="
+                background: #0d0d11;
+                border: 1px solid rgba(225, 29, 42, 0.55);
+                border-radius: 16px;
+                padding: 24px 22px;
+                max-width: 410px;
+                width: 100%;
+                text-align: center;
+                box-shadow: 0 28px 72px rgba(0, 0, 0, 0.85), 0 0 40px rgba(225, 29, 42, 0.2);
+                color: #ffffff;
+            ">
+                <div style="
+                    display: inline-block;
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 0.7rem;
+                    font-weight: 700;
+                    letter-spacing: 0.08em;
+                    text-transform: uppercase;
+                    color: #ff2e3b;
+                    background: rgba(225, 29, 42, 0.14);
+                    border: 1px solid rgba(225, 29, 42, 0.4);
+                    padding: 4px 10px;
+                    border-radius: 999px;
+                    margin-bottom: 10px;
+                ">[ Session Frozen · Max Strikes ]</div>
+                <h3 style="font-size: 1.24rem; font-weight: 700; margin-bottom: 6px;">Quiz Paused — Call Senior</h3>
+                <p id="seniorLockReason" style="font-size: 0.85rem; color: #b4b4be; line-height: 1.48; margin-bottom: 16px;"></p>
+
+                <button id="callSeniorToggleBtn" type="button" style="
+                    width: 100%;
+                    min-height: 46px;
+                    border: none;
+                    border-radius: 10px;
+                    background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
+                    color: #ffffff;
+                    font-family: inherit;
+                    font-size: 0.94rem;
+                    font-weight: 700;
+                    cursor: pointer;
+                    box-shadow: 0 10px 24px rgba(225, 29, 42, 0.35);
+                ">Call Senior / Enter Passcode &rarr;</button>
+
+                <div id="seniorUnlockPanel" style="display: none; margin-top: 14px; text-align: left;">
+                    <label for="seniorPinInput" style="
+                        display: block;
+                        font-family: 'JetBrains Mono', monospace;
+                        font-size: 0.72rem;
+                        text-transform: uppercase;
+                        letter-spacing: 0.06em;
+                        color: #b4b4be;
+                        margin-bottom: 6px;
+                    ">Senior Unlock Passcode</label>
+                    <input id="seniorPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Enter passcode" style="
+                        width: 100%;
+                        padding: 10px 12px;
+                        border-radius: 9px;
+                        border: 1px solid rgba(255, 255, 255, 0.2);
+                        background: #09090c;
+                        color: #ffffff;
+                        font-family: 'JetBrains Mono', monospace;
+                        font-size: 1.05rem;
+                        letter-spacing: 0.18em;
+                        text-align: center;
+                        margin-bottom: 10px;
+                        outline: none;
+                    ">
+                    <div id="seniorKeypad" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;">
+                        ${digits.map(d => `
+                            <button type="button" data-pin-key="${d}" style="
+                                min-height: 40px;
+                                border-radius: 8px;
+                                border: 1px solid rgba(255, 255, 255, 0.12);
+                                background: #15151b;
+                                color: ${d === 'CLR' || d === 'DEL' ? '#ff2e3b' : '#ffffff'};
+                                font-family: 'JetBrains Mono', monospace;
+                                font-size: 0.88rem;
+                                font-weight: 700;
+                                cursor: pointer;
+                                touch-action: manipulation;
+                            ">${d}</button>
+                        `).join('')}
+                    </div>
+                    <div id="seniorPinError" style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #fca5a5; min-height: 18px; margin-bottom: 8px; text-align: center;"></div>
+                    <button id="seniorVerifyBtn" type="button" style="
+                        width: 100%;
+                        min-height: 46px;
+                        border: none;
+                        border-radius: 9px;
+                        background: linear-gradient(135deg, #ff2e3b 0%, #c81020 100%);
+                        color: #ffffff;
+                        font-family: inherit;
+                        font-size: 0.94rem;
+                        font-weight: 700;
+                        cursor: pointer;
+                    ">Verify &amp; Resume Quiz &rarr;</button>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        const callBtn = modal.querySelector('#callSeniorToggleBtn');
+        const panel = modal.querySelector('#seniorUnlockPanel');
+        const pinInput = modal.querySelector('#seniorPinInput');
+        const pinErr = modal.querySelector('#seniorPinError');
+        const verifyBtn = modal.querySelector('#seniorVerifyBtn');
+
+        callBtn.addEventListener('click', () => {
+            callBtn.style.display = 'none';
+            panel.style.display = 'block';
+            pinErr.textContent = '';
+            pinInput.value = '';
+            pinInput.focus();
+        });
+
+        modal.querySelectorAll('[data-pin-key]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const k = btn.getAttribute('data-pin-key');
+                pinErr.textContent = '';
+                if (k === 'CLR') {
+                    pinInput.value = '';
+                } else if (k === 'DEL') {
+                    pinInput.value = pinInput.value.slice(0, -1);
+                } else if (pinInput.value.length < 12) {
+                    pinInput.value += k;
+                }
+            });
+        });
+
+        verifyBtn.addEventListener('click', async () => {
+            const passcode = pinInput.value.trim();
+            if (!passcode) {
+                pinErr.textContent = 'Please enter senior passcode.';
+                return;
+            }
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'Verifying...';
+            pinErr.textContent = '';
+            try {
+                const studentId = typeof window.getStudentInfo === 'function'
+                    ? (window.getStudentInfo().studentId || sessionStorage.getItem('studentId') || '')
+                    : (sessionStorage.getItem('studentId') || '');
+                const resp = await fetch('/api/verify-senior-passcode', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ passcode, studentId })
+                });
+                const res = await resp.json().catch(() => ({}));
+                if (!resp.ok || !res.success) {
+                    pinErr.textContent = res.error || 'Incorrect senior passcode.';
+                    verifyBtn.disabled = false;
+                    verifyBtn.innerHTML = 'Verify &amp; Resume Quiz &rarr;';
+                    return;
+                }
+                this.resetAfterSeniorUnlock();
+            } catch (err) {
+                pinErr.textContent = 'Network error. Please try again.';
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.innerHTML = 'Verify &amp; Resume Quiz &rarr;';
+            }
+        });
+
+        this.seniorModalEl = modal;
+        return modal;
+    }
+
+    triggerSeniorLock(reason) {
+        if (!this.isExamActive || this.isSeniorLocked) return;
+        this.isSeniorLocked = true;
+        this.warningCount = this.maxWarnings;
+        this.updateStrikeBadge();
+        this.hiddenAt = null;
+        this.focusLostSince = null;
+        if (this.awayTimer) {
+            clearTimeout(this.awayTimer);
+            this.awayTimer = null;
         }
-        const submitButton = document.querySelector('#submitBtn');
-        if (submitButton) {
-            submitButton.click();
+        this.setPrivacyBlur(true);
+        this.hideLockOverlay();
+
+        if (typeof window.pauseQuizForSeniorLock === 'function') {
+            window.pauseQuizForSeniorLock();
         }
+
+        const modal = this.ensureSeniorModal();
+        modal.querySelector('#seniorLockReason').textContent =
+            `${reason || 'Maximum security strikes reached'}. Your answers and timer are paused. Call a senior coordinator to unlock and continue.`;
+        modal.querySelector('#callSeniorToggleBtn').style.display = 'block';
+        modal.querySelector('#seniorUnlockPanel').style.display = 'none';
+        modal.querySelector('#seniorPinInput').value = '';
+        modal.querySelector('#seniorPinError').textContent = '';
+        modal.style.display = 'flex';
+    }
+
+    resetAfterSeniorUnlock() {
+        this.isSeniorLocked = false;
+        this.warningCount = 0;
+        this.lastViolationAt = Date.now();
+        this.hiddenAt = null;
+        this.focusLostSince = null;
+        this.lastTickAt = Date.now();
+        this.updateStrikeBadge();
+        if (this.seniorModalEl) {
+            this.seniorModalEl.style.display = 'none';
+        }
+        this.setPrivacyBlur(false);
+        this.enterFullscreen();
+        this.requestWakeLock();
+        if (typeof window.resumeQuizAfterSeniorUnlock === 'function') {
+            window.resumeQuizAfterSeniorUnlock();
+        }
+    }
+
+    submitExamAutomatically(reason) {
+        this.triggerSeniorLock(reason || 'Maximum security strikes reached');
     }
 }
 

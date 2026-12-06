@@ -216,6 +216,7 @@ def build_exam_page() -> str:
 def build_exam_security_js() -> str:
     js = open(os.path.join(ROOT, "static", "exam-security.js"), encoding="utf-8").read()
     js = js.replace("'/api/report-violation'", f"{json.dumps(TALENTIA_API)} + '/report-violation'")
+    js = js.replace("'/api/verify-senior-passcode'", f"{json.dumps(TALENTIA_API)} + '/verify-senior-passcode'")
     return js
 
 

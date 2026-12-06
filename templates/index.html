@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
     <script type="module" src="/static/firebase-config.js?v=6"></script>
     <script src="/static/fullscreen.js?v=6"></script>
-    <script src="/static/exam-security.js?v=6"></script>
+    <script src="/static/exam-security.js?v=7"></script>
     <script src="/static/security.js?v=6"></script>
     <script>
         document.addEventListener('contextmenu', function(e) {
@@ -19,6 +19,9 @@
 
         document.addEventListener('keydown', function(e) {
             if (!isSubmitted) {
+                if (e.target && e.target.id === 'seniorPinInput') {
+                    return;
+                }
                 e.preventDefault();
                 e.stopPropagation();
                 return false;
@@ -2271,26 +2274,66 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        let remainingSeconds = null;
+
+        window.pauseQuizForSeniorLock = function() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            if (autoSaveInterval) {
+                clearInterval(autoSaveInterval);
+                autoSaveInterval = null;
+            }
+            const quizForm = document.getElementById('quizForm');
+            if (quizForm) {
+                quizForm.style.filter = 'blur(8px)';
+                quizForm.style.pointerEvents = 'none';
+            }
+        };
+
+        window.resumeQuizAfterSeniorUnlock = function() {
+            const quizForm = document.getElementById('quizForm');
+            if (quizForm) {
+                quizForm.style.filter = '';
+                quizForm.style.pointerEvents = '';
+            }
+            if (!isSubmitted && remainingSeconds !== null && remainingSeconds >= 0 && !timerInterval) {
+                startTimer(remainingSeconds / 60);
+            }
+        };
+
         function startTimer(duration) {
-            let timer = duration * 60;
+            if (remainingSeconds === null) {
+                remainingSeconds = Math.max(0, Math.round(duration * 60));
+            }
             const display = document.querySelector('#time');
+            if (autoSaveInterval) clearInterval(autoSaveInterval);
             autoSaveInterval = setInterval(autoSaveAnswers, 30000);
+            if (timerInterval) clearInterval(timerInterval);
 
-            timerInterval = setInterval(async function () {
-                const minutes = parseInt(timer / 60, 10);
-                const seconds = parseInt(timer % 60, 10);
-
+            const renderTimer = () => {
+                const minutes = parseInt(remainingSeconds / 60, 10);
+                const seconds = parseInt(remainingSeconds % 60, 10);
                 display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            };
 
-                if (timer === 60) {
+            renderTimer();
+            timerInterval = setInterval(async function () {
+                if (remainingSeconds === 60) {
                     await autoSaveAnswers();
                 }
 
-                if (--timer < 0) {
+                if (--remainingSeconds < 0) {
                     clearInterval(timerInterval);
+                    timerInterval = null;
                     clearInterval(autoSaveInterval);
+                    autoSaveInterval = null;
                     await autoSubmitExam();
+                    return;
                 }
+
+                renderTimer();
             }, 1000);
         }
 

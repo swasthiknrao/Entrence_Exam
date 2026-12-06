@@ -125,6 +125,26 @@ def check_auid():
     })
 
 
+@app.route('/api/verify-senior-passcode', methods=['POST'])
+def verify_senior_passcode():
+    data = request.get_json(silent=True) or {}
+    entered = str(data.get('passcode', '')).strip()
+    settings = get_quiz_settings(db)
+    expected = str(settings.get('senior_passcode', '2626')).strip()
+    if not entered or entered != expected:
+        return jsonify({'success': False, 'error': 'Incorrect senior passcode.'}), 403
+    student_id = data.get('studentId') or session.get('student_id')
+    if student_id:
+        try:
+            db.collection('students').document(student_id).update({
+                'violations': 0,
+                'status': 'in_progress',
+            })
+        except Exception:
+            pass
+    return jsonify({'success': True})
+
+
 @app.route('/api/quiz-status')
 def quiz_status():
     settings = get_quiz_settings(db)

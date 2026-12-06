@@ -222,6 +222,7 @@ def _find_service_account_path() -> str | None:
 DEFAULT_QUIZ_SETTINGS = {
     "exam_enabled": False,
     "show_score": True,
+    "senior_passcode": "2626",
 }
 
 
@@ -236,6 +237,8 @@ def get_quiz_settings(db) -> dict:
                 settings["exam_enabled"] = bool(data["exam_enabled"])
             if "show_score" in data:
                 settings["show_score"] = bool(data["show_score"])
+            if "senior_passcode" in data and str(data["senior_passcode"]).strip():
+                settings["senior_passcode"] = str(data["senior_passcode"]).strip()
     except Exception as exc:
         print(f"Warning reading quiz settings: {exc}")
     return settings
@@ -247,6 +250,8 @@ def update_quiz_settings(db, updates: dict) -> dict:
     for key in ("exam_enabled", "show_score"):
         if key in updates:
             current[key] = bool(updates[key])
+    if "senior_passcode" in updates and str(updates["senior_passcode"]).strip():
+        current["senior_passcode"] = str(updates["senior_passcode"]).strip()
     current["updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     db.collection("settings").document("quiz").set(current)
     return current

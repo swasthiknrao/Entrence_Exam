@@ -1067,6 +1067,25 @@
                         <span class="switch-slider"></span>
                     </label>
                 </div>
+
+                <div class="control-card">
+                    <div class="control-info">
+                        <h4>
+                            <span>Senior Unlock PIN</span>
+                            <span id="seniorPinPill" class="control-status-pill pill-on">
+                                PIN: {{ data.settings.senior_passcode or '2626' }}
+                            </span>
+                        </h4>
+                        <p>Required to unlock &amp; resume a student frozen at max strikes.</p>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                        <input type="text" id="seniorPasscodeInput" value="{{ data.settings.senior_passcode or '2626' }}" maxlength="12" autocomplete="off"
+                            style="width:92px;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.14);background:rgba(0,0,0,0.35);color:#f3f4f6;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;letter-spacing:0.12em;text-align:center;">
+                        <button type="button" id="seniorPinSaveBtn" class="btn-outline" onclick="saveSeniorPasscode()" style="padding:7px 12px;font-size:12px;">
+                            Save
+                        </button>
+                    </div>
+                </div>
             </section>
 
             <!-- Stats Overview -->
@@ -1678,6 +1697,32 @@
                 scoreDesc.textContent = scoreOn
                     ? 'Students see total score & feedback on submit.'
                     : 'Students see thank-you screen only (scores hidden).';
+            }
+
+            if (settings.senior_passcode) {
+                const pinPill = document.getElementById('seniorPinPill');
+                const pinInput = document.getElementById('seniorPasscodeInput');
+                if (pinPill) pinPill.textContent = `PIN: ${settings.senior_passcode}`;
+                if (pinInput && document.activeElement !== pinInput) {
+                    pinInput.value = settings.senior_passcode;
+                }
+            }
+        }
+
+        async function saveSeniorPasscode() {
+            const pinInput = document.getElementById('seniorPasscodeInput');
+            const btn = document.getElementById('seniorPinSaveBtn');
+            if (!pinInput) return;
+            const val = pinInput.value.trim();
+            if (!val) {
+                pinInput.focus();
+                return;
+            }
+            if (btn) btn.textContent = 'Saving...';
+            await toggleQuizSetting('senior_passcode', val);
+            if (btn) {
+                btn.textContent = 'Saved';
+                setTimeout(() => { btn.textContent = 'Save'; }, 1400);
             }
         }
 
