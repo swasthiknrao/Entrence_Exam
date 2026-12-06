@@ -460,6 +460,18 @@
             overflow-y: auto;
         }
 
+        .alert-group {
+            border-radius: 10px;
+            background: var(--danger-bg);
+            border: 1px solid rgba(248, 113, 113, 0.28);
+            overflow: hidden;
+            transition: border-color 0.2s ease;
+        }
+
+        .alert-group:hover {
+            border-color: rgba(248, 113, 113, 0.52);
+        }
+
         .alert-row {
             display: flex;
             align-items: center;
@@ -470,6 +482,57 @@
             background: var(--danger-bg);
             border: 1px solid rgba(248, 113, 113, 0.28);
             flex-wrap: wrap;
+        }
+
+        .alert-group .alert-row {
+            border: none;
+            border-radius: 0;
+            background: transparent;
+            cursor: pointer;
+            width: 100%;
+            text-align: left;
+        }
+
+        .alert-reasons-drawer {
+            display: none;
+            padding: 8px 14px 12px 14px;
+            border-top: 1px solid rgba(248, 113, 113, 0.18);
+            background: rgba(0, 0, 0, 0.24);
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .alert-group.open .alert-reasons-drawer {
+            display: flex;
+        }
+
+        .alert-reason-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.78rem;
+            color: var(--ink);
+            padding: 6px 10px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.03);
+            flex-wrap: wrap;
+        }
+
+        .alert-reason-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--ink-muted);
+        }
+
+        .alert-chevron {
+            color: var(--ink-muted);
+            font-size: 0.8rem;
+            transition: transform 0.2s ease;
+        }
+
+        .alert-group.open .alert-chevron {
+            transform: rotate(180deg);
         }
 
         .alert-title {
@@ -1769,6 +1832,18 @@
             setTimeout(() => toast.classList.remove('show'), 5000);
         }
 
+        const expandedAlertKeys = new Set();
+
+        function toggleAlertGroup(key) {
+            if (expandedAlertKeys.has(key)) {
+                expandedAlertKeys.delete(key);
+            } else {
+                expandedAlertKeys.add(key);
+            }
+            const el = document.querySelector(`[data-alert-key="${CSS.escape(key)}"]`);
+            if (el) el.classList.toggle('open', expandedAlertKeys.has(key));
+        }
+
         function renderAlertsFeed(alerts) {
             const list = document.getElementById('securityFeedList');
             if (!list) return;
@@ -1778,24 +1853,72 @@
                 return;
             }
 
-            list.innerHTML = alerts.map(a => {
-                const isMobile = a.device_type === 'Mobile' || a.device_type === 'Tablet';
-                const strikeClass = a.warning_count >= 3 ? 'violation-danger' : 'violation-warn';
+            const grouped = new Map();
+            alerts.forEach(a => {
                 const alertName = a.name || a.student_name || 'Unknown';
                 const alertClass = a.studentClass || 'MCA';
                 const alertAuid = a.augsId || a.auid || '';
-                return `
-                    <div class="alert-row">
-                        <div>
-                            <span class="alert-title">${alertName} (${alertClass} · Sec ${a.section || ''} · ${alertAuid})</span>
-                            <span class="alert-sub">${a.reason || ''} · ${a.timestamp || ''}</span>
+                const key = (alertAuid || a.student_id || alertName).toString().trim().toUpperCase();
+                if (!grouped.has(key)) {
+                    grouped.set(key, {
+                        key,
+                        name: alertName,
+                        studentClass: alertClass,
+                        section: a.section || '',
+                        auid: alertAuid,
+                        device_type: a.device_type || 'Laptop / Desktop',
+                        device_detail: a.device_detail || '',
+                        maxStrike: Number(a.warning_count || 1),
+                        latest: a,
+                        items: []
+                    });
+                }
+                const g = grouped.get(key);
+                g.items.push(a);
+                const w = Number(a.warning_count || 1);
+                if (w > g.maxStrike) g.maxStrike = w;
+            });
+
+            list.innerHTML = Array.from(grouped.values()).map(g => {
+                const isMobile = g.device_type === 'Mobile' || g.device_type === 'Tablet';
+                const strikeClass = g.maxStrike >= 3 ? 'violation-danger' : 'violation-warn';
+                const isOpen = expandedAlertKeys.has(g.key);
+                const latestReason = g.latest.reason || 'Security violation';
+                const latestTime = g.latest.timestamp || '';
+                const countLabel = g.items.length === 1 ? '1 alert' : `${g.items.length} alerts`;
+
+                const reasonsHtml = g.items.map(item => {
+                    const w = Number(item.warning_count || 1);
+                    const badgeCls = w >= 3 ? 'violation-danger' : 'violation-warn';
+                    return `
+                        <div class="alert-reason-item">
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <span class="violation-badge ${badgeCls}" style="font-size:0.68rem;padding:2px 7px;">Strike ${w}/3</span>
+                                <span>${item.reason || 'Security violation'}</span>
+                            </div>
+                            <span class="alert-reason-time">${item.timestamp || ''}</span>
                         </div>
-                        <div class="alert-meta">
-                            <span class="device-pill ${isMobile ? 'mobile' : ''}">
-                                <i class="fas ${isMobile ? 'fa-mobile-alt' : 'fa-laptop'}"></i>
-                                ${a.device_type || 'Laptop / Desktop'} ${a.device_detail ? '(' + a.device_detail + ')' : ''}
-                            </span>
-                            <span class="violation-badge ${strikeClass}">Strike ${a.warning_count || 1}/3</span>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="alert-group ${isOpen ? 'open' : ''}" data-alert-key="${g.key.replace(/"/g, '&quot;')}">
+                        <button type="button" class="alert-row" onclick="toggleAlertGroup('${g.key.replace(/'/g, "\\'")}')">
+                            <div>
+                                <span class="alert-title">${g.name} (${g.studentClass} · Sec ${g.section} · ${g.auid})</span>
+                                <span class="alert-sub">${latestReason} · ${latestTime} · Click to view why (${countLabel})</span>
+                            </div>
+                            <div class="alert-meta">
+                                <span class="device-pill ${isMobile ? 'mobile' : ''}">
+                                    <i class="fas ${isMobile ? 'fa-mobile-alt' : 'fa-laptop'}"></i>
+                                    ${g.device_type} ${g.device_detail ? '(' + g.device_detail + ')' : ''}
+                                </span>
+                                <span class="violation-badge ${strikeClass}">Strike ${g.maxStrike}/3</span>
+                                <i class="fas fa-chevron-down alert-chevron"></i>
+                            </div>
+                        </button>
+                        <div class="alert-reasons-drawer">
+                            ${reasonsHtml}
                         </div>
                     </div>
                 `;
