@@ -12,6 +12,7 @@
     <script src="/static/init.js?v=4"></script>
     <style>
         :root {
+            color-scheme: dark;
             --bg: #050507;
             --surface: #0d0d11;
             --surface-elevated: #15151b;
@@ -588,6 +589,17 @@
             border-color: var(--copper);
             background: var(--surface-elevated);
             box-shadow: 0 0 0 3px var(--copper-glow);
+        }
+
+        .form-group input:-webkit-autofill,
+        .form-group input:-webkit-autofill:hover,
+        .form-group input:-webkit-autofill:focus,
+        .form-group input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 1000px var(--surface-elevated) inset !important;
+            box-shadow: 0 0 0 1000px var(--surface-elevated) inset !important;
+            -webkit-text-fill-color: #ffffff !important;
+            caret-color: #ffffff;
+            transition: background-color 5000s ease-in-out 0s;
         }
 
         .form-group input.mono-input {
@@ -1382,7 +1394,7 @@
 
                     <div class="form-group full-span">
                         <label for="name">Full Name</label>
-                        <input type="text" id="name" name="name" placeholder="Enter your full name" autocomplete="name" autocapitalize="words" required>
+                        <input type="text" id="name" name="name" placeholder="Enter your full name" autocomplete="off" autocapitalize="words" spellcheck="false" required>
                     </div>
 
                     <div class="form-group">
